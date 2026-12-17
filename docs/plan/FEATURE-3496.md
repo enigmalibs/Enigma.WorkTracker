@@ -186,7 +186,7 @@ Files under `src/Enigma.WorkTracker.Assistant/Tools/`.
 
 ## PHASE03 — Task, follow-up & reminder tools
 
-**Status:** TODO
+**Status:** DONE
 **Branch:** `feature/feature-3496-phase03-task-followup-tools`
 
 ### Steps

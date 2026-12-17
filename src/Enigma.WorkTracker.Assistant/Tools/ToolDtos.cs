@@ -23,6 +23,66 @@ public sealed record ProjectDto(string Id, string Name, string? Description, boo
 /// <summary>A topic with its whole description, its project and its counts.</summary>
 public sealed record TopicDto(string Id, string Name, string? Description, bool IsArchived, string ProjectId, string Project, int OpenTasks, int ClosedTasks, int FollowUps);
 
+/// <summary>A task as the assistant sees it, with where it lives.</summary>
+/// <param name="Description">Cut to 300 characters in lists; whole from <c>get_task</c> and the write tools.</param>
+/// <param name="DescriptionTruncated"><see langword="true"/> when <paramref name="Description"/> was cut.</param>
+public sealed record TaskDto(
+    string Id,
+    string Title,
+    string Status,
+    string Priority,
+    string? Requester,
+    string? DueDate,
+    IReadOnlyList<string> Tags,
+    string? Description,
+    bool DescriptionTruncated,
+    string TopicId,
+    string Topic,
+    string ProjectId,
+    string Project,
+    string CreatedAt,
+    string? CompletedAt);
+
+/// <summary>A follow-up as the assistant sees it, with where it lives.</summary>
+/// <param name="OccurredAt"><c>yyyy-MM-ddTHH:mm</c> (local) when <paramref name="Precision"/> is <c>Exact</c>; <c>yyyy-MM-dd</c> otherwise.</param>
+/// <param name="Precision"><c>Exact</c>, <c>Day</c> or <c>Approximate</c>.</param>
+/// <param name="Description">Cut to 300 characters unless whole was asked (<c>get_follow_up</c>, <c>includeDescriptions</c>).</param>
+/// <param name="DescriptionTruncated"><see langword="true"/> when <paramref name="Description"/> was cut.</param>
+public sealed record FollowUpDto(
+    string Id,
+    string Title,
+    string OccurredAt,
+    string Precision,
+    string? Description,
+    bool DescriptionTruncated,
+    string TopicId,
+    string Topic,
+    string ProjectId,
+    string Project);
+
+/// <summary>Something that needs attention, about a task.</summary>
+public sealed record ReminderDto(
+    string Kind,
+    string Severity,
+    string Title,
+    string Detail,
+    string? Date,
+    string TaskId,
+    string TopicId,
+    string Topic,
+    string ProjectId,
+    string Project);
+
+/// <summary>A tag and the number of tasks that carry it.</summary>
+public sealed record TagDto(string Tag, int Count);
+
+/// <summary>One deleted task or follow-up, with its title so the model can tell the user what went.</summary>
+public sealed record DeletedItemDto(string Id, string Title);
+
+/// <summary>The result of a delete tool.</summary>
+/// <param name="NotFound">The ids that matched nothing (already deleted, or never existed).</param>
+public sealed record DeleteResult(IReadOnlyList<DeletedItemDto> Deleted, IReadOnlyList<string> NotFound);
+
 /// <summary>What deleting a project or a topic removed with it, so the model can tell the user.</summary>
 /// <param name="Name">The name of the deleted project or topic.</param>
 /// <param name="Topics">Topics deleted: 1 for a topic.</param>

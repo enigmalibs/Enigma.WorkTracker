@@ -25,6 +25,7 @@ public sealed class WorkTrackerServices : IAsyncDisposable
         FollowUps = new FollowUpService(store, Notifier, time, WriteLock);
         Reminders = new ReminderService(store, Settings, time);
         WorkspaceTools = new AssistantWorkspaceToolService(Workspace, Projects, Topics);
+        Tools = new AssistantToolService(Tasks, FollowUps, Reminders, Workspace);
     }
 
     public AppPaths Paths { get; }
@@ -53,6 +54,8 @@ public sealed class WorkTrackerServices : IAsyncDisposable
     public ReminderService Reminders { get; }
 
     public AssistantWorkspaceToolService WorkspaceTools { get; }
+
+    public AssistantToolService Tools { get; }
 
     public static async Task<WorkTrackerServices> CreateAsync()
     {

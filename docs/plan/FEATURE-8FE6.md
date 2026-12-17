@@ -1,6 +1,6 @@
 # FEATURE-8FE6 — Dashboard
 
-**Status:** IN PROGRESS
+**Status:** DONE
 **Type:** FEATURE
 **Branch:** one per phase — `feature/feature-8fe6-phase01-reminder-list`, `feature/feature-8fe6-phase02-filters-reminder-settings`
 **Run:** feature/2026-12-17-feature-0f8a-plus-6
@@ -93,7 +93,7 @@ They apply to every step that says "port".
 
 ## PHASE02 — Filters & reminder settings
 
-**Status:** TODO
+**Status:** DONE
 **Branch:** `feature/feature-8fe6-phase02-filters-reminder-settings`
 
 ### Steps

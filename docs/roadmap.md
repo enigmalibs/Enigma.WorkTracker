@@ -1,33 +1,33 @@
-| ID           | Title                            | Status      | Plan                      |
-|--------------|----------------------------------|-------------|---------------------------|
-| FEATURE-0F8A | Solution bootstrap & app shell   | DONE        | docs/plan/FEATURE-0F8A.md |
-| - PHASE01    | Repo config & solution skeleton  | DONE        | (in FEATURE-0F8A.md)      |
-| - PHASE02    | App paths & settings store       | DONE        | (in FEATURE-0F8A.md)      |
-| - PHASE03    | Desktop shell & navigation       | DONE        | (in FEATURE-0F8A.md)      |
-| FEATURE-4B5E | Domain model & services          | DONE        | docs/plan/FEATURE-4B5E.md |
-| - PHASE01    | Domain model & store contracts   | DONE        | (in FEATURE-4B5E.md)      |
-| - PHASE02    | Project & topic services         | DONE        | (in FEATURE-4B5E.md)      |
-| - PHASE03    | Task & follow-up services        | DONE        | (in FEATURE-4B5E.md)      |
-| - PHASE04    | Reminder engine                  | DONE        | (in FEATURE-4B5E.md)      |
-| FEATURE-7CD8 | Storage back-ends                | DONE        | docs/plan/FEATURE-7CD8.md |
-| - PHASE01    | JSON file storage                | DONE        | (in FEATURE-7CD8.md)      |
-| - PHASE02    | SQL storage on SQLite            | DONE        | (in FEATURE-7CD8.md)      |
-| - PHASE03    | PostgreSQL, SQL Server & MySQL   | DONE        | (in FEATURE-7CD8.md)      |
-| - PHASE04    | Storage settings & wiring        | DONE        | (in FEATURE-7CD8.md)      |
-| - PHASE05    | Storage settings UI & startup    | DONE        | (in FEATURE-7CD8.md)      |
-| FEATURE-71C3 | Projects page                    | DONE        | docs/plan/FEATURE-71C3.md |
-| - PHASE01    | Project & topic tree             | DONE        | (in FEATURE-71C3.md)      |
-| - PHASE02    | Topic task list & task editor    | DONE        | (in FEATURE-71C3.md)      |
-| - PHASE03    | Topic follow-up timeline         | DONE        | (in FEATURE-71C3.md)      |
-| FEATURE-8FE6 | Dashboard                        | IN PROGRESS | docs/plan/FEATURE-8FE6.md |
-| - PHASE01    | Reminder list & tiles            | DONE        | (in FEATURE-8FE6.md)      |
-| - PHASE02    | Filters & reminder settings      | TODO        | (in FEATURE-8FE6.md)      |
-| FEATURE-3496 | AI assistant via Claude Code     | TODO        | docs/plan/FEATURE-3496.md |
-| - PHASE01    | Claude CLI client                | TODO        | (in FEATURE-3496.md)      |
-| - PHASE02    | Project & topic tool operations  | TODO        | (in FEATURE-3496.md)      |
-| - PHASE03    | Task, follow-up & reminder tools | TODO        | (in FEATURE-3496.md)      |
-| - PHASE04    | File tools                       | TODO        | (in FEATURE-3496.md)      |
-| - PHASE05    | MCP server & conversation        | TODO        | (in FEATURE-3496.md)      |
-| - PHASE06    | Assistant panel                  | TODO        | (in FEATURE-3496.md)      |
-| - PHASE07    | Assistant settings               | TODO        | (in FEATURE-3496.md)      |
-| FEATURE-5D93 | Project README                   | TODO        | docs/plan/FEATURE-5D93.md |
+| ID           | Title                            | Status | Plan                      |
+|--------------|----------------------------------|--------|---------------------------|
+| FEATURE-0F8A | Solution bootstrap & app shell   | DONE   | docs/plan/FEATURE-0F8A.md |
+| - PHASE01    | Repo config & solution skeleton  | DONE   | (in FEATURE-0F8A.md)      |
+| - PHASE02    | App paths & settings store       | DONE   | (in FEATURE-0F8A.md)      |
+| - PHASE03    | Desktop shell & navigation       | DONE   | (in FEATURE-0F8A.md)      |
+| FEATURE-4B5E | Domain model & services          | DONE   | docs/plan/FEATURE-4B5E.md |
+| - PHASE01    | Domain model & store contracts   | DONE   | (in FEATURE-4B5E.md)      |
+| - PHASE02    | Project & topic services         | DONE   | (in FEATURE-4B5E.md)      |
+| - PHASE03    | Task & follow-up services        | DONE   | (in FEATURE-4B5E.md)      |
+| - PHASE04    | Reminder engine                  | DONE   | (in FEATURE-4B5E.md)      |
+| FEATURE-7CD8 | Storage back-ends                | DONE   | docs/plan/FEATURE-7CD8.md |
+| - PHASE01    | JSON file storage                | DONE   | (in FEATURE-7CD8.md)      |
+| - PHASE02    | SQL storage on SQLite            | DONE   | (in FEATURE-7CD8.md)      |
+| - PHASE03    | PostgreSQL, SQL Server & MySQL   | DONE   | (in FEATURE-7CD8.md)      |
+| - PHASE04    | Storage settings & wiring        | DONE   | (in FEATURE-7CD8.md)      |
+| - PHASE05    | Storage settings UI & startup    | DONE   | (in FEATURE-7CD8.md)      |
+| FEATURE-71C3 | Projects page                    | DONE   | docs/plan/FEATURE-71C3.md |
+| - PHASE01    | Project & topic tree             | DONE   | (in FEATURE-71C3.md)      |
+| - PHASE02    | Topic task list & task editor    | DONE   | (in FEATURE-71C3.md)      |
+| - PHASE03    | Topic follow-up timeline         | DONE   | (in FEATURE-71C3.md)      |
+| FEATURE-8FE6 | Dashboard                        | DONE   | docs/plan/FEATURE-8FE6.md |
+| - PHASE01    | Reminder list & tiles            | DONE   | (in FEATURE-8FE6.md)      |
+| - PHASE02    | Filters & reminder settings      | DONE   | (in FEATURE-8FE6.md)      |
+| FEATURE-3496 | AI assistant via Claude Code     | TODO   | docs/plan/FEATURE-3496.md |
+| - PHASE01    | Claude CLI client                | TODO   | (in FEATURE-3496.md)      |
+| - PHASE02    | Project & topic tool operations  | TODO   | (in FEATURE-3496.md)      |
+| - PHASE03    | Task, follow-up & reminder tools | TODO   | (in FEATURE-3496.md)      |
+| - PHASE04    | File tools                       | TODO   | (in FEATURE-3496.md)      |
+| - PHASE05    | MCP server & conversation        | TODO   | (in FEATURE-3496.md)      |
+| - PHASE06    | Assistant panel                  | TODO   | (in FEATURE-3496.md)      |
+| - PHASE07    | Assistant settings               | TODO   | (in FEATURE-3496.md)      |
+| FEATURE-5D93 | Project README                   | TODO   | docs/plan/FEATURE-5D93.md |

@@ -6,4 +6,5 @@ namespace Enigma.WorkTracker.Desktop.ViewModels.Settings;
 /// </summary>
 public sealed record SettingsSections(
     AppearanceSettingsViewModel Appearance,
-    StorageSettingsViewModel Storage);
+    StorageSettingsViewModel Storage,
+    ReminderSettingsViewModel Reminders);

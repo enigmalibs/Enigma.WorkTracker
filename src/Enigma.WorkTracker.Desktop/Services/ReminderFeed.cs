@@ -6,8 +6,15 @@ using Avalonia.Threading;
 using Enigma.WorkTracker.Core.Domain;
 using Enigma.WorkTracker.Core.Reminders;
 using Enigma.WorkTracker.Core.Services;
+using Enigma.WorkTracker.Core.Settings;
 
 namespace Enigma.WorkTracker.Desktop.Services;
+
+/// <summary>
+/// What makes the reminders stale: a data change, or a settings save (the thresholds). Resolved together so
+/// that <see cref="ReminderFeed"/>'s constructor stays within the house limit of four dependencies.
+/// </summary>
+public sealed record ReminderFeedTriggers(IDataChangeNotifier Notifier, IAppSettingsStore Settings);
 
 /// <summary>The Dashboard's data gateway: the current reminders, completing a task, and staleness notifications.</summary>
 public sealed class ReminderFeed
@@ -20,17 +27,19 @@ public sealed class ReminderFeed
     private DispatcherTimer? _timer;
     private int _invalidationPending;
 
-    public ReminderFeed(IReminderService reminders, ITaskService tasks, IDataChangeNotifier notifier, TimeProvider time)
+    public ReminderFeed(IReminderService reminders, ITaskService tasks, ReminderFeedTriggers triggers, TimeProvider time)
     {
+        ArgumentNullException.ThrowIfNull(triggers);
         _reminders = reminders;
         _tasks = tasks;
         _time = time;
-        notifier.Changed += (_, _) => RaiseInvalidated();
+        triggers.Notifier.Changed += (_, _) => RaiseInvalidated();
+        triggers.Settings.Changed += (_, _) => RaiseInvalidated();
     }
 
     /// <summary>
-    /// Raised on the UI thread after any data change, and every 15 minutes so that the reminders follow the
-    /// change of day; notifications arriving before it runs raise it once.
+    /// Raised on the UI thread after any data change or settings save, and every 15 minutes so that the
+    /// reminders follow the change of day; notifications arriving before it runs raise it once.
     /// </summary>
     public event EventHandler? Invalidated;
 

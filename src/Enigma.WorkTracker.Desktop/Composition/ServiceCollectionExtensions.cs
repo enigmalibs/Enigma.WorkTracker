@@ -41,6 +41,7 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<IUserFeedback, UserFeedback>();
             services.AddSingleton<IPageNavigator, PageNavigator>();
             services.AddSingleton<StartupService>();
+            services.AddSingleton<ReminderFeedTriggers>();
             services.AddSingleton<ReminderFeed>();
             services.AddSingleton<IWorkspaceEditor, WorkspaceEditor>();
             services.AddSingleton<ITaskEditorDialog, TaskEditorDialog>();
@@ -62,6 +63,7 @@ public static class ServiceCollectionExtensions
 
             services.AddSingleton<AppearanceSettingsViewModel>();
             services.AddSingleton<StorageSettingsViewModel>();
+            services.AddSingleton<ReminderSettingsViewModel>();
             services.AddSingleton<SettingsSections>();
             return services;
         }

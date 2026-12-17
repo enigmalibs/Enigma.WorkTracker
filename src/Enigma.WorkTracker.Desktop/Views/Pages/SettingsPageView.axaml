@@ -10,6 +10,7 @@
       <StackPanel Spacing="16">
         <settings:AppearanceSettingsView DataContext="{Binding Appearance}" />
         <settings:StorageSettingsView DataContext="{Binding Storage}" />
+        <settings:ReminderSettingsView DataContext="{Binding Reminders}" />
       </StackPanel>
     </ScrollViewer>
   </DockPanel>

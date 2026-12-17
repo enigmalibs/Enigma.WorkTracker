@@ -2,6 +2,7 @@ using Enigma.Avalonia.Desktop.Services;
 using Enigma.WorkTracker.Desktop.Navigation;
 using Enigma.WorkTracker.Desktop.Services;
 using Enigma.WorkTracker.Desktop.ViewModels;
+using Enigma.WorkTracker.Desktop.ViewModels.Assistant;
 using Enigma.WorkTracker.Desktop.ViewModels.FollowUps;
 using Enigma.WorkTracker.Desktop.ViewModels.Pages;
 using Enigma.WorkTracker.Desktop.ViewModels.Projects;
@@ -50,6 +51,8 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<IFollowUpEditorDialog, FollowUpEditorDialog>();
             services.AddTransient<FollowUpEditorViewModel>();
             services.AddTransient<FollowUpEditorView>();
+            services.AddSingleton<IAssistantAppContext, AssistantAppContext>();
+            services.AddSingleton<AssistantPanelViewModel>();
 
             services.AddTransient<DashboardPageView>();
             services.AddSingleton<DashboardPageViewModel>();

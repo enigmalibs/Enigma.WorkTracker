@@ -6,6 +6,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Enigma.Avalonia.Desktop.Services;
+using Enigma.WorkTracker.Assistant;
 using Enigma.WorkTracker.Core;
 using Enigma.WorkTracker.Core.Settings;
 using Enigma.WorkTracker.Desktop.Composition;
@@ -45,6 +46,7 @@ public partial class App : Application
                 rollingInterval: RollingInterval.Day,
                 retainedFileCountLimit: 7));
         builder.Services.AddWorkTrackerCore(paths);
+        builder.Services.AddWorkTrackerAssistant();
         builder.Services.AddEnigmaServices();
         builder.Services.AddWorkTrackerDesktop();
 

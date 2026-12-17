@@ -330,7 +330,7 @@ Files under `src/Enigma.WorkTracker.Assistant/Tools/`.
 
 ## PHASE06 — Assistant panel
 
-**Status:** TODO
+**Status:** DONE
 **Branch:** `feature/feature-3496-phase06-assistant-panel`
 
 ### Steps

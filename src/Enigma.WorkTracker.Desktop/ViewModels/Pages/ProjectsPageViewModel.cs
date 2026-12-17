@@ -153,9 +153,21 @@ public sealed class ProjectsPageViewModel : ObservableObject, INavigationViewMod
     /// <summary>Selects a node in the tree, expanding its project.</summary>
     public RelayCommand<WorkspaceNodeViewModel?> SelectNodeCommand { get; }
 
-    public Task OnAppearingAsync(object? parameter = null) => ReloadAsync();
+    /// <summary>Whether this page is the visible one: between its appearing and its disappearing.</summary>
+    public bool IsActive { get; private set; }
 
-    public Task<bool> OnDisappearingAsync() => Task.FromResult(true);
+    public Task OnAppearingAsync(object? parameter = null)
+    {
+        IsActive = true;
+        return ReloadAsync();
+    }
+
+    public Task<bool> OnDisappearingAsync()
+    {
+        // The page never refuses to be left, so it is no longer visible from here on.
+        IsActive = false;
+        return Task.FromResult(true);
+    }
 
     /// <summary>
     /// Reloads, turns <see cref="ShowArchived"/> on when the topic or its project is archived, expands the

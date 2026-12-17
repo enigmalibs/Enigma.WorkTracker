@@ -37,6 +37,7 @@ public sealed class DashboardPageViewModel : ObservableObject, INavigationViewMo
         _navigator = navigator;
         _feedback = feedback;
         RefreshCommand = new AsyncRelayCommand(ReloadAsync);
+        AskAssistantCommand = new RelayCommand(() => _navigator.OpenAssistant("What should I focus on today?"));
         ClearFiltersCommand = new RelayCommand(ClearFilters);
         ProjectOptions = [AllProjects];
         TopicOptions = [AllTopics];
@@ -143,6 +144,9 @@ public sealed class DashboardPageViewModel : ObservableObject, INavigationViewMo
     public bool HasOverdue { get; private set => SetProperty(ref field, value); }
 
     public AsyncRelayCommand RefreshCommand { get; }
+
+    /// <summary>Opens the assistant panel with "What should I focus on today?" suggested in its input box, ready to send.</summary>
+    public RelayCommand AskAssistantCommand { get; }
 
     IAsyncRelayCommand IRefreshablePage.RefreshCommand => RefreshCommand;
 

@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Enigma.Avalonia.Desktop.Controls.InfoBar;
 using Enigma.Avalonia.Desktop.Controls.Navigation;
 using Enigma.Avalonia.Desktop.Services;
+using Enigma.WorkTracker.Desktop.ViewModels.Assistant;
 using Enigma.WorkTracker.Desktop.ViewModels.Pages;
 using Enigma.WorkTracker.Desktop.Views.Pages;
 using Enigma.Icons.Avalonia;
@@ -62,6 +63,11 @@ public sealed class PageNavigator : IPageNavigator
     {
         NavigateTo(AppPage.Projects);
         _ = _services.GetRequiredService<ProjectsPageViewModel>().SelectTopicAsync(topicId);
+    }
+
+    public void OpenAssistant(string suggestedPrompt)
+    {
+        _services.GetRequiredService<AssistantPanelViewModel>().Open(suggestedPrompt);
     }
 
     private void Add(AppPage page, string header, PhosphorIcon icon, Type pageType, Type viewModelType, bool footer)

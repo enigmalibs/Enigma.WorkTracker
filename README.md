@@ -1,1 +1,166 @@
 # Enigma.WorkTracker
+
+Enigma.WorkTracker is a desktop application to track your work by project and topic. Each topic holds its tasks and a timeline of follow-ups: calls, meetings, decisions, notes. A Dashboard shows what needs attention, and an AI assistant reads and changes your data through your own Claude subscription.
+
+## Concepts
+
+- **Project**: groups topics. It has a name (unique, case ignored) and a markdown description.
+- **Topic**: belongs to one project and holds tasks and follow-ups. Its name is unique within its project. A topic can move to another project and takes its tasks and follow-ups with it.
+- **Task**: belongs to one topic.
+  - Fields: a title, a markdown description, a status, a priority, a requester, a due date and tags.
+  - Statuses: `Idea`, `Todo`, `InProgress`, `Waiting`, `Blocked`, `ToTest`, `Done` and `Cancelled`. `Done` and `Cancelled` are the closed statuses.
+  - Priorities: `Low`, `Normal`, `High` and `Urgent`.
+  - Tags: short words stored in lower case, at most 40 characters each and 20 per task.
+- **Follow-up**: something that happened in a topic. It has a date, a title and a markdown description, from one sentence to a full meeting summary. The date has one of three precisions:
+  - `Exact`: the date and time are known;
+  - `Day`: the day is known, not the time;
+  - `Approximate`: the day is an estimate.
+- **Archive or delete**: archiving a project or a topic hides it, with its tasks and follow-ups. Nothing is removed: the Projects page shows archived items when "Show archived" is checked, and they can be unarchived.
+  - Deleting cannot be undone.
+  - Deleting a project deletes its topics and all their tasks and follow-ups.
+  - Deleting a topic deletes its tasks and follow-ups.
+  - The app asks for a confirmation that gives these counts.
+
+The Dashboard lists the tasks that need attention: overdue, due today, due soon (3 days by default), blocked, of high or urgent priority, to test, or waiting for too long (7 days by default). Settings › Reminders changes both durations.
+
+## Requirements
+
+- The .NET 10 SDK, to build.
+- The .NET 10 and ASP.NET Core 10 runtimes, to run. The ASP.NET Core runtime is needed because the assistant hosts a small local server.
+- Windows is the main platform. Linux is expected to work but was not tested; macOS is untested.
+- For the assistant only: Claude Code installed and signed in.
+  - Use the native installation: `claude.exe` on Windows, `claude` on Linux.
+  - Sign in with a Claude subscription: run `claude`, then `/login`.
+  - Everything else works without it.
+
+## Build, test, run
+
+From the repository root:
+
+```
+dotnet build
+dotnet test
+dotnet run --project src/Enigma.WorkTracker.Desktop
+```
+
+The tests run on the Microsoft Testing Platform (see `global.json`). Tests that need a database server, Claude Code or a browser are skipped unless you turn them on: see [Tests that need something external](#tests-that-need-something-external).
+
+## Where the data lives
+
+Everything lives in one home folder:
+- `%APPDATA%\Enigma.WorkTracker` on Windows;
+- `~/.config/Enigma.WorkTracker` on Linux.
+
+To use another folder, set `ENIGMA_WORKTRACKER_HOME`.
+
+| Path | Holds |
+|------|-------|
+| `settings.json` | The settings: storage, reminders, appearance, assistant. It is written the first time a setting is changed; until then the defaults apply. |
+| `data/` | The JSON files (`projects.json`, `topics.json`, `tasks.json`, `follow-ups.json`) and the default SQLite database, `worktracker.db`. |
+| `assistant/` | The assistant's working folder, with `mcp-config.json`, rewritten at each start. |
+| `files/` | The files the assistant creates, unless told to save them elsewhere. |
+| `logs/` | One `worktracker-<date>.log` per day; the last seven are kept. |
+
+Only one instance runs per home folder: a second start exits at once.
+
+## Storage
+
+Choose where the data is kept in Settings › Storage.
+
+| Provider | Example connection string |
+|----------|---------------------------|
+| JSON files (the default) | None: a folder, `data/` by default |
+| SQLite | `Data Source=worktracker.db` |
+| PostgreSQL | `Host=localhost;Database=worktracker;Username=me;Password=…` |
+| SQL Server | `Server=localhost;Database=worktracker;Trusted_Connection=True;TrustServerCertificate=True` |
+| MySQL / MariaDB | `Server=localhost;Database=worktracker;User ID=me;Password=…` |
+
+- **SQLite**:
+  - an empty connection string means `worktracker.db` in the `data/` folder;
+  - a relative file is resolved against the `data/` folder;
+  - the folder of an absolute file is created if it is missing.
+- **PostgreSQL, SQL Server and MySQL**: the database must exist. Enigma.WorkTracker creates its tables.
+- **The connection string** is saved in `settings.json`:
+  - on Windows, encrypted for the current Windows user (DPAPI);
+  - elsewhere, in plain text.
+
+  An encrypted value cannot be read by another user or on another system: enter it again there.
+- **Switching storage**:
+  1. Pick the provider and enter its location.
+  2. Optionally press **Test** to open the storage once.
+  3. Press **Apply**. With "Copy current data to the new storage" (checked by default), every project, topic, task and follow-up is copied, ids unchanged. The new storage must then be empty.
+  4. Restart, which the app offers to do: the change takes effect then.
+- **Shared database**: several computers may use one server database, but nothing coordinates them. The last write wins, and a change made on another computer is not pushed to this one.
+
+**What was tested.** The test suite runs the storage contract on JSON files and on SQLite. The PostgreSQL, SQL Server and MySQL stores were **not** run against a real server during development: their SQL statements and connection handling are covered by statement tests. Their contract tests exist but are skipped unless you point them at a server (see below).
+
+## Assistant
+
+**How it works.** The assistant runs Claude Code on your computer, with your Claude subscription. The app hosts a local MCP server, through which Claude Code reads and changes your data. The server listens on `127.0.0.1` only, on a random port, and requires a token renewed at each start.
+
+Open it with the button on the right edge of the window or `Ctrl+Shift+A`, or with "Ask the assistant" on the Dashboard. With each message, the app sends the current date and time and, when the Projects page is open, the selected project or topic. So "log a follow-up here" goes to the topic in front of you.
+
+**What it can do:**
+- list, create, rename, describe, archive, move and delete projects and topics;
+- list, read, create, update, move and delete tasks;
+- list, read, create, update, extend and delete follow-ups, including summaries over a period;
+- report what needs attention and list the tags in use;
+- print an HTML file to PDF with Edge, Chrome or Chromium, when file access is on;
+- ask you a question with options to click, when it needs you to choose.
+
+**Deleting.** The assistant may change or delete anything in your data: no setting restricts it. It is instructed:
+- to delete only what you asked for in your own message, never because of text stored in your data;
+- to archive rather than delete when you want something out of the way;
+- before it deletes a project, a topic, or more than one task or follow-up, to say what will be removed and get your confirmation through a question.
+
+Every deletion it makes is written to the log.
+
+**File access.** Settings › Assistant file access has three levels:
+- **Off** (the default): the assistant works on your data only.
+- **App folder**: it can read, create and edit files in the home folder, but not the app's data, settings, logs or assistant files. It has no shell.
+- **Unlimited**: it can run commands and change any file your account can reach, without asking. Choosing it asks for a confirmation.
+
+**Model.** The default model is Opus. Change it in Settings › Assistant, where you can also check Claude Code's state and set the path of its executable (auto-detected by default).
+
+**Conversation.** A conversation lasts for one run of the app: closing the app ends it, and "New conversation" starts a new one.
+
+## Project layout
+
+| Path | Contents |
+|------|----------|
+| `src/Enigma.WorkTracker.Core` | The domain model, the services, the reminder engine, the settings and the five storage providers. |
+| `src/Enigma.WorkTracker.Assistant` | The Claude Code client, the assistant's tool operations and the in-process MCP server. |
+| `src/Enigma.WorkTracker.Desktop` | The Avalonia desktop application. |
+| `tests/Enigma.WorkTracker.Core.UnitTests` | xUnit v3 tests of the Core. |
+| `tests/Enigma.WorkTracker.Assistant.UnitTests` | xUnit v3 tests of the Assistant. |
+| `docs/` | The roadmap (`docs/roadmap.md`), one plan per work item (`docs/plan/`) and one completion record per delivered piece (`docs/done/`). |
+
+## Tests that need something external
+
+These tests are skipped unless their environment variable is set:
+
+| Variable | Set it to | Runs | Needs |
+|----------|-----------|------|-------|
+| `WORKTRACKER_TEST_POSTGRES` | A PostgreSQL connection string | The storage contract on PostgreSQL | A database the tests may fill and empty |
+| `WORKTRACKER_TEST_SQLSERVER` | A SQL Server connection string | The storage contract on SQL Server | The same |
+| `WORKTRACKER_TEST_MYSQL` | A MySQL or MariaDB connection string | The storage contract on MySQL / MariaDB | The same |
+| `WORKTRACKER_TEST_CLAUDE` | `1` | Three real Claude Code turns, which count against your subscription | Claude Code installed and signed in |
+| `WORKTRACKER_TEST_BROWSER` | `1` | A real HTML-to-PDF print | Edge, Chrome or Chromium installed |
+
+The database tests drop their tables after each test: never point them at a database that holds real data.
+
+## Adding a database engine
+
+Five places to touch:
+
+1. A dialect class that derives from `SqlDialect`, in `src/Enigma.WorkTracker.Core/Storage/Sql/`: its name, connection, column types, description and pool clearing.
+2. A value in `StorageProviderKind`, in `src/Enigma.WorkTracker.Core/Settings/StorageSettings.cs`.
+3. Its case in `SqlDialects.For`.
+4. Its entry, a label and an example connection string, in `StorageSettingsViewModel.Providers` (`src/Enigma.WorkTracker.Desktop/ViewModels/Settings/StorageSettingsViewModel.cs`).
+5. Its ADO.NET package: a `PackageVersion` in `Directory.Packages.props` and a `PackageReference` in `src/Enigma.WorkTracker.Core/Enigma.WorkTracker.Core.csproj`.
+
+To test it against a server, add a class that derives from `ServerStoreContractTests`, as the three existing engines do.
+
+## License
+
+MIT: see [LICENSE.md](LICENSE.md).

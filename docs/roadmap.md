@@ -30,4 +30,4 @@
 | - PHASE05    | MCP server & conversation        | DONE   | (in FEATURE-3496.md)      |
 | - PHASE06    | Assistant panel                  | DONE   | (in FEATURE-3496.md)      |
 | - PHASE07    | Assistant settings               | DONE   | (in FEATURE-3496.md)      |
-| FEATURE-5D93 | Project README                   | TODO   | docs/plan/FEATURE-5D93.md |
+| FEATURE-5D93 | Project README                   | DONE   | docs/plan/FEATURE-5D93.md |

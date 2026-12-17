@@ -58,6 +58,12 @@ public sealed class PageNavigator : IPageNavigator
         }
     }
 
+    public void OpenTopic(Guid topicId)
+    {
+        NavigateTo(AppPage.Projects);
+        _ = _services.GetRequiredService<ProjectsPageViewModel>().SelectTopicAsync(topicId);
+    }
+
     private void Add(AppPage page, string header, PhosphorIcon icon, Type pageType, Type viewModelType, bool footer)
     {
         NavigationItem item = new()

@@ -3,6 +3,7 @@ using Enigma.WorkTracker.Desktop.Navigation;
 using Enigma.WorkTracker.Desktop.Services;
 using Enigma.WorkTracker.Desktop.ViewModels;
 using Enigma.WorkTracker.Desktop.ViewModels.Pages;
+using Enigma.WorkTracker.Desktop.ViewModels.Projects;
 using Enigma.WorkTracker.Desktop.ViewModels.Settings;
 using Enigma.WorkTracker.Desktop.Views;
 using Enigma.WorkTracker.Desktop.Views.Pages;
@@ -36,11 +37,13 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<IUserFeedback, UserFeedback>();
             services.AddSingleton<IPageNavigator, PageNavigator>();
             services.AddSingleton<StartupService>();
+            services.AddSingleton<IWorkspaceEditor, WorkspaceEditor>();
 
             services.AddTransient<DashboardPageView>();
             services.AddSingleton<DashboardPageViewModel>();
             services.AddTransient<ProjectsPageView>();
             services.AddSingleton<ProjectsPageViewModel>();
+            services.AddSingleton<TopicPaneViewModel>();
             services.AddTransient<SettingsPageView>();
             services.AddSingleton<SettingsPageViewModel>();
 

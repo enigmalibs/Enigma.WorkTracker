@@ -1,10 +1,217 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Enigma.WorkTracker.Desktop.ViewModels.Pages"
+             xmlns:projects="using:Enigma.WorkTracker.Desktop.ViewModels.Projects"
+             xmlns:controls="using:Enigma.WorkTracker.Desktop.Controls"
+             xmlns:ei="https://github.com/josueclement/Enigma.Icons"
              x:Class="Enigma.WorkTracker.Desktop.Views.Pages.ProjectsPageView"
              x:DataType="vm:ProjectsPageViewModel">
-  <StackPanel Margin="24" Spacing="8">
-    <TextBlock Classes="page-title" Text="Projects" />
-    <TextBlock Classes="caption" Text="No project yet." />
-  </StackPanel>
+  <UserControl.Styles>
+    <Style Selector="TreeViewItem" x:DataType="projects:WorkspaceNodeViewModel">
+      <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+    </Style>
+    <Style Selector="Grid.node.archived">
+      <Setter Property="Opacity" Value="0.55" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid Margin="24">
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="300" MinWidth="220" />
+      <ColumnDefinition Width="Auto" />
+      <ColumnDefinition Width="*" />
+    </Grid.ColumnDefinitions>
+
+    <!-- Left: the tree. -->
+    <DockPanel Grid.Column="0">
+      <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" Margin="0,0,0,8">
+        <TextBlock Grid.Column="0" Classes="page-title" Text="Projects" VerticalAlignment="Center" />
+        <Button Grid.Column="1"
+                Classes="accent"
+                VerticalAlignment="Center"
+                Command="{Binding NewProjectCommand}"
+                AutomationProperties.Name="New project"
+                ToolTip.Tip="New project">
+          <ei:Icon Kind="Plus" Size="16" />
+        </Button>
+        <Button Grid.Column="2"
+                VerticalAlignment="Center"
+                Command="{Binding RefreshCommand}"
+                AutomationProperties.Name="Refresh"
+                ToolTip.Tip="Refresh (F5)">
+          <ei:Icon Kind="ArrowClockwise" Size="16" />
+        </Button>
+      </Grid>
+      <CheckBox DockPanel.Dock="Top" Content="Show archived" IsChecked="{Binding ShowArchived, Mode=TwoWay}" Margin="0,0,0,4" />
+      <ProgressBar DockPanel.Dock="Top" IsIndeterminate="True" IsVisible="{Binding IsLoading}" Margin="0,0,0,4" />
+      <TextBlock DockPanel.Dock="Top"
+                 IsVisible="{Binding HasLoadError}"
+                 Text="{Binding LoadError}"
+                 TextWrapping="Wrap"
+                 Foreground="{DynamicResource EnigmaErrorBrush}"
+                 Margin="0,0,0,8" />
+      <TreeView ItemsSource="{Binding Projects}"
+                SelectedItem="{Binding SelectedNode, Mode=TwoWay}"
+                AutomationProperties.Name="Projects and topics">
+        <TreeView.DataTemplates>
+          <TreeDataTemplate DataType="{x:Type projects:ProjectNodeViewModel}"
+                            x:DataType="projects:ProjectNodeViewModel"
+                            ItemsSource="{Binding Topics}">
+            <Grid Classes="node" Classes.archived="{Binding IsArchived}" ColumnDefinitions="*,Auto" Background="Transparent">
+              <Grid.ContextMenu>
+                <ContextMenu>
+                  <MenuItem Header="New topic" Command="{Binding Commands.NewTopic}" CommandParameter="{Binding}" />
+                  <MenuItem Header="Edit" Command="{Binding Commands.Edit}" CommandParameter="{Binding}" />
+                  <MenuItem Header="Move up" Command="{Binding Commands.MoveUp}" CommandParameter="{Binding}" />
+                  <MenuItem Header="Move down" Command="{Binding Commands.MoveDown}" CommandParameter="{Binding}" />
+                  <MenuItem Header="{Binding ArchiveText}" Command="{Binding Commands.ToggleArchived}" CommandParameter="{Binding}" />
+                  <Separator />
+                  <MenuItem Header="Delete" Command="{Binding Commands.Delete}" CommandParameter="{Binding}" />
+                </ContextMenu>
+              </Grid.ContextMenu>
+              <TextBlock Grid.Column="0" Text="{Binding DisplayName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+              <TextBlock Grid.Column="1"
+                         Classes="caption"
+                         Margin="8,0,0,0"
+                         VerticalAlignment="Center"
+                         IsVisible="{Binding HasOpenTasks}"
+                         Text="{Binding OpenTasks}"
+                         ToolTip.Tip="Open tasks" />
+            </Grid>
+          </TreeDataTemplate>
+          <DataTemplate DataType="{x:Type projects:TopicNodeViewModel}" x:DataType="projects:TopicNodeViewModel">
+            <Grid Classes="node" Classes.archived="{Binding IsArchived}" ColumnDefinitions="*,Auto" Background="Transparent">
+              <Grid.ContextMenu>
+                <ContextMenu>
+                  <MenuItem Header="Edit" Command="{Binding Commands.Edit}" CommandParameter="{Binding}" />
+                  <MenuItem Header="Move up" Command="{Binding Commands.MoveUp}" CommandParameter="{Binding}" />
+                  <MenuItem Header="Move down" Command="{Binding Commands.MoveDown}" CommandParameter="{Binding}" />
+                  <MenuItem Header="{Binding ArchiveText}" Command="{Binding Commands.ToggleArchived}" CommandParameter="{Binding}" />
+                  <Separator />
+                  <MenuItem Header="Delete" Command="{Binding Commands.Delete}" CommandParameter="{Binding}" />
+                </ContextMenu>
+              </Grid.ContextMenu>
+              <TextBlock Grid.Column="0" Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis" />
+              <TextBlock Grid.Column="1"
+                         Classes="caption"
+                         Margin="8,0,0,0"
+                         VerticalAlignment="Center"
+                         IsVisible="{Binding HasOpenTasks}"
+                         Text="{Binding OpenTasks}"
+                         ToolTip.Tip="Open tasks" />
+            </Grid>
+          </DataTemplate>
+        </TreeView.DataTemplates>
+      </TreeView>
+    </DockPanel>
+
+    <GridSplitter Grid.Column="1" Width="6" Margin="12,0" ResizeDirection="Columns" Background="Transparent" />
+
+    <!-- Right: the selected project or topic. -->
+    <Panel Grid.Column="2">
+
+      <!-- A project. -->
+      <Grid RowDefinitions="Auto,Auto,Auto,*" RowSpacing="12" IsVisible="{Binding IsProjectSelected}">
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+          <TextBlock Grid.Column="0"
+                     Classes="page-title"
+                     Text="{Binding SelectedProject.DisplayName, FallbackValue={x:Null}}"
+                     TextTrimming="CharacterEllipsis"
+                     VerticalAlignment="Center" />
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+            <Button Command="{Binding NewTopicCommand}" CommandParameter="{Binding SelectedNode}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <ei:Icon Kind="Plus" Size="16" VerticalAlignment="Center" />
+                <TextBlock Text="New topic" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+            <Button Content="Edit" Command="{Binding EditCommand}" CommandParameter="{Binding SelectedNode}" />
+            <Button Content="{Binding SelectedProject.ArchiveText, FallbackValue={x:Null}}"
+                    Command="{Binding ToggleArchivedCommand}"
+                    CommandParameter="{Binding SelectedNode}" />
+            <Button Command="{Binding DeleteCommand}"
+                    CommandParameter="{Binding SelectedNode}"
+                    AutomationProperties.Name="Delete"
+                    ToolTip.Tip="Delete">
+              <ei:Icon Kind="Trash" Size="16" />
+            </Button>
+          </StackPanel>
+        </Grid>
+        <controls:MarkdownView Grid.Row="1"
+                               MaxHeight="280"
+                               IsVisible="{Binding SelectedProject.HasDescription, FallbackValue=False}"
+                               Markdown="{Binding SelectedProject.Description, FallbackValue={x:Null}}" />
+        <TextBlock Grid.Row="2" Classes="section-title" Text="Topics" />
+        <Panel Grid.Row="3">
+          <ScrollViewer IsVisible="{Binding SelectedProject.HasTopics, FallbackValue=False}">
+            <ItemsControl ItemsSource="{Binding SelectedProject.Topics, FallbackValue={x:Null}}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="projects:TopicNodeViewModel">
+                  <Button Classes="category-row" Command="{Binding Commands.Select}" CommandParameter="{Binding}">
+                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="16" Classes="node" Classes.archived="{Binding IsArchived}">
+                      <TextBlock Grid.Column="0" Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="1" Classes="caption" VerticalAlignment="Center" Text="{Binding OpenTasksText}" />
+                      <TextBlock Grid.Column="2" Classes="caption" VerticalAlignment="Center" Text="{Binding FollowUpsText}" />
+                    </Grid>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+          <StackPanel Spacing="12"
+                      HorizontalAlignment="Center"
+                      VerticalAlignment="Center"
+                      IsVisible="{Binding !SelectedProject.HasTopics, FallbackValue=False}">
+            <TextBlock Classes="caption" FontSize="14" HorizontalAlignment="Center" Text="No topic yet" />
+            <Button HorizontalAlignment="Center" Content="New topic" Command="{Binding NewTopicCommand}" CommandParameter="{Binding SelectedNode}" />
+          </StackPanel>
+        </Panel>
+      </Grid>
+
+      <!-- A topic. -->
+      <Grid RowDefinitions="Auto,Auto,*" RowSpacing="12" IsVisible="{Binding IsTopicSelected}">
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+          <TextBlock Grid.Column="0"
+                     Classes="page-title"
+                     Text="{Binding TopicPane.Title}"
+                     TextTrimming="CharacterEllipsis"
+                     VerticalAlignment="Center" />
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+            <Button Content="Edit" Command="{Binding EditCommand}" CommandParameter="{Binding SelectedNode}" />
+            <Button Content="{Binding SelectedNode.ArchiveText, FallbackValue={x:Null}}"
+                    Command="{Binding ToggleArchivedCommand}"
+                    CommandParameter="{Binding SelectedNode}" />
+            <Button Command="{Binding DeleteCommand}"
+                    CommandParameter="{Binding SelectedNode}"
+                    AutomationProperties.Name="Delete"
+                    ToolTip.Tip="Delete">
+              <ei:Icon Kind="Trash" Size="16" />
+            </Button>
+          </StackPanel>
+        </Grid>
+        <TextBlock Grid.Row="1" Classes="caption" Text="{Binding TopicPane.CountsText}" />
+        <controls:MarkdownView Grid.Row="2"
+                               VerticalAlignment="Top"
+                               IsVisible="{Binding TopicPane.HasDescription}"
+                               Markdown="{Binding TopicPane.Description}" />
+      </Grid>
+
+      <!-- Nothing selected. -->
+      <TextBlock IsVisible="{Binding ShowsSelectionHint}"
+                 Classes="caption"
+                 FontSize="14"
+                 HorizontalAlignment="Center"
+                 VerticalAlignment="Center"
+                 Text="Select a project or a topic" />
+      <StackPanel Spacing="12" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding IsEmpty}">
+        <TextBlock Classes="caption" FontSize="14" HorizontalAlignment="Center" Text="No project yet" />
+        <Button Classes="accent" HorizontalAlignment="Center" Command="{Binding NewProjectCommand}">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <ei:Icon Kind="Plus" Size="16" VerticalAlignment="Center" />
+            <TextBlock Text="New project" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+      </StackPanel>
+    </Panel>
+  </Grid>
 </UserControl>

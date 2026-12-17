@@ -52,6 +52,7 @@ public static class ServiceCollectionExtensions
             services.AddTransient<FollowUpEditorViewModel>();
             services.AddTransient<FollowUpEditorView>();
             services.AddSingleton<IAssistantAppContext, AssistantAppContext>();
+            services.AddSingleton<IFolderLauncher, FolderLauncher>();
             services.AddSingleton<AssistantPanelViewModel>();
 
             services.AddTransient<DashboardPageView>();
@@ -67,6 +68,8 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<AppearanceSettingsViewModel>();
             services.AddSingleton<StorageSettingsViewModel>();
             services.AddSingleton<ReminderSettingsViewModel>();
+            services.AddSingleton<AssistantSettingsViewModel>();
+            services.AddSingleton<AssistantFileAccessSettingsViewModel>();
             services.AddSingleton<SettingsSections>();
             return services;
         }

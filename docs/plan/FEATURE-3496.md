@@ -1,6 +1,6 @@
 # FEATURE-3496 — AI assistant via Claude Code
 
-**Status:** IN PROGRESS
+**Status:** DONE
 **Type:** FEATURE
 **Branch:** one per phase — `feature/feature-3496-phase01-claude-cli-client`, `feature/feature-3496-phase02-workspace-tools`, `feature/feature-3496-phase03-task-followup-tools`, `feature/feature-3496-phase04-file-tools`, `feature/feature-3496-phase05-mcp-server-conversation`, `feature/feature-3496-phase06-assistant-panel`, `feature/feature-3496-phase07-assistant-settings`
 **Run:** feature/2026-12-17-feature-0f8a-plus-6
@@ -376,7 +376,7 @@ Files under `src/Enigma.WorkTracker.Desktop/`.
 
 ## PHASE07 — Assistant settings
 
-**Status:** TODO
+**Status:** DONE
 **Branch:** `feature/feature-3496-phase07-assistant-settings`
 
 ### Steps

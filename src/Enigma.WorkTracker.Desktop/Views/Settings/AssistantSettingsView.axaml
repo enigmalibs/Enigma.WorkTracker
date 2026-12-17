@@ -1,0 +1,49 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Enigma.WorkTracker.Desktop.ViewModels.Settings"
+             xmlns:controls="using:Enigma.Avalonia.Desktop.Controls"
+             xmlns:editors="using:Enigma.Avalonia.Desktop.Controls.Editors"
+             xmlns:ei="https://github.com/josueclement/Enigma.Icons"
+             x:Class="Enigma.WorkTracker.Desktop.Views.Settings.AssistantSettingsView"
+             x:DataType="vm:AssistantSettingsViewModel">
+  <controls:SettingsCardExpander Header="Assistant"
+                                 Description="Claude Code, which the assistant runs on"
+                                 IconData="{ei:IconGeometry Robot}">
+    <StackPanel Spacing="12" Margin="0,4">
+      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+        <ei:Icon Grid.Column="0" Kind="CheckCircle" Size="18" VerticalAlignment="Top" IsVisible="{Binding IsReady}" />
+        <ei:Icon Grid.Column="0" Kind="WarningCircle" Size="18" VerticalAlignment="Top" IsVisible="{Binding !IsReady}" Foreground="{DynamicResource EnigmaWarningBrush}" />
+        <StackPanel Grid.Column="1" Spacing="2">
+          <TextBlock TextWrapping="Wrap" Text="{Binding SummaryText}" />
+          <TextBlock Classes="caption" TextWrapping="Wrap" IsVisible="{Binding HasProblem}" Text="{Binding ProblemText}" />
+          <TextBlock Classes="caption" Text="{Binding ExecutableText}" />
+          <TextBlock Classes="caption" Text="{Binding VersionText}" />
+        </StackPanel>
+        <Button Grid.Column="2" VerticalAlignment="Top" Content="Refresh" Command="{Binding RefreshStatusCommand}" />
+      </Grid>
+
+      <StackPanel Spacing="4">
+        <TextBlock Classes="caption" Text="Model" />
+        <ComboBox MinWidth="220"
+                  ItemsSource="{Binding Models}"
+                  SelectedItem="{Binding SelectedModel, Mode=TwoWay}"
+                  AutomationProperties.Name="Model" />
+      </StackPanel>
+
+      <editors:TextEditor Title="Claude Code executable"
+                          Text="{Binding ExecutablePath, Mode=TwoWay}"
+                          PlaceholderText="Auto-detect">
+        <editors:TextEditor.ActionContent>
+          <StackPanel Orientation="Horizontal" Spacing="4">
+            <Button Content="Browse…" Padding="8,2" Command="{Binding BrowseCommand}" />
+            <Button Content="Auto-detect" Padding="8,2" Command="{Binding AutoDetectCommand}" />
+          </StackPanel>
+        </editors:TextEditor.ActionContent>
+      </editors:TextEditor>
+
+      <TextBlock Classes="caption"
+                 TextWrapping="Wrap"
+                 Text="The assistant uses your Claude Code subscription. Its usage counts against your plan's limits." />
+    </StackPanel>
+  </controls:SettingsCardExpander>
+</UserControl>

@@ -1,0 +1,46 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Enigma.WorkTracker.Desktop.ViewModels.Settings"
+             xmlns:controls="using:Enigma.Avalonia.Desktop.Controls"
+             xmlns:ei="https://github.com/josueclement/Enigma.Icons"
+             x:Class="Enigma.WorkTracker.Desktop.Views.Settings.AssistantFileAccessSettingsView"
+             x:DataType="vm:AssistantFileAccessSettingsViewModel">
+  <controls:SettingsCardExpander Header="Assistant file access"
+                                 Description="Whether the assistant can work with files on this computer"
+                                 IconData="{ei:IconGeometry FolderLock}">
+    <StackPanel Spacing="12" Margin="0,4">
+      <StackPanel Spacing="4">
+        <TextBlock Classes="caption" Text="File access" />
+        <ComboBox MinWidth="320"
+                  ItemsSource="{Binding Options}"
+                  SelectedItem="{Binding SelectedOption, Mode=TwoWay}"
+                  AutomationProperties.Name="File access" />
+        <TextBlock Classes="caption" TextWrapping="Wrap" Text="{Binding Description}" />
+      </StackPanel>
+
+      <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding IsUnlimited}">
+        <ei:Icon Kind="Warning" Size="16" VerticalAlignment="Center" Foreground="{DynamicResource EnigmaWarningBrush}" />
+        <TextBlock VerticalAlignment="Center"
+                   TextWrapping="Wrap"
+                   Foreground="{DynamicResource EnigmaWarningBrush}"
+                   Text="Unlimited file access is on: the assistant can run commands and change any file without asking." />
+      </StackPanel>
+
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+        <StackPanel Grid.Column="0" Spacing="2">
+          <TextBlock Classes="caption" Text="Files the assistant creates are saved in" />
+          <SelectableTextBlock TextWrapping="Wrap" Text="{Binding FilesDirectory}" />
+        </StackPanel>
+        <Button Grid.Column="1"
+                VerticalAlignment="Center"
+                Command="{Binding OpenFilesFolderCommand}"
+                AutomationProperties.Name="Open the files folder">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <ei:Icon Kind="FolderOpen" Size="16" VerticalAlignment="Center" />
+            <TextBlock Text="Open folder" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+      </Grid>
+    </StackPanel>
+  </controls:SettingsCardExpander>
+</UserControl>

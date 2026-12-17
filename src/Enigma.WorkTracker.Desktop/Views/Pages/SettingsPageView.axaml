@@ -11,6 +11,8 @@
         <settings:AppearanceSettingsView DataContext="{Binding Appearance}" />
         <settings:StorageSettingsView DataContext="{Binding Storage}" />
         <settings:ReminderSettingsView DataContext="{Binding Reminders}" />
+        <settings:AssistantSettingsView DataContext="{Binding Assistant}" />
+        <settings:AssistantFileAccessSettingsView DataContext="{Binding FileAccess}" />
       </StackPanel>
     </ScrollViewer>
   </DockPanel>

@@ -18,7 +18,7 @@ public sealed class AssistantSystemPromptTests
     }
 
     [Fact]
-    public void ThePrompt_HasNoSuperUserModeAndNoCategories()
+    public void ThePrompt_HasNoDeletionSwitchAndNoCategories()
     {
         Assert.DoesNotContain("super", AssistantSystemPrompt.Text, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("categor", AssistantSystemPrompt.Text, StringComparison.OrdinalIgnoreCase);

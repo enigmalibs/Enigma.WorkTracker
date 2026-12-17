@@ -13,6 +13,8 @@ public sealed class SettingsPageViewModel : ObservableObject, INavigationViewMod
         Appearance = sections.Appearance;
         Storage = sections.Storage;
         Reminders = sections.Reminders;
+        Assistant = sections.Assistant;
+        FileAccess = sections.FileAccess;
     }
 
     public AppearanceSettingsViewModel Appearance { get; }
@@ -20,6 +22,10 @@ public sealed class SettingsPageViewModel : ObservableObject, INavigationViewMod
     public StorageSettingsViewModel Storage { get; }
 
     public ReminderSettingsViewModel Reminders { get; }
+
+    public AssistantSettingsViewModel Assistant { get; }
+
+    public AssistantFileAccessSettingsViewModel FileAccess { get; }
 
     public Task OnAppearingAsync(object? parameter = null) => Task.CompletedTask;
 

@@ -83,6 +83,9 @@ public sealed record DeletedItemDto(string Id, string Title);
 /// <param name="NotFound">The ids that matched nothing (already deleted, or never existed).</param>
 public sealed record DeleteResult(IReadOnlyList<DeletedItemDto> Deleted, IReadOnlyList<string> NotFound);
 
+/// <summary>A file the assistant saved, with its full path to give the user.</summary>
+public sealed record SavedFileDto(string Path, long Bytes);
+
 /// <summary>What deleting a project or a topic removed with it, so the model can tell the user.</summary>
 /// <param name="Name">The name of the deleted project or topic.</param>
 /// <param name="Topics">Topics deleted: 1 for a topic.</param>

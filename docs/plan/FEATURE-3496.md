@@ -230,7 +230,7 @@ Files under `src/Enigma.WorkTracker.Assistant/Tools/`.
 
 ## PHASE04 — File tools
 
-**Status:** TODO
+**Status:** DONE
 **Branch:** `feature/feature-3496-phase04-file-tools`
 
 ### Steps

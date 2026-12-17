@@ -1,0 +1,30 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Enigma.WorkTracker.Desktop.ViewModels.Projects"
+             xmlns:editors="using:Enigma.Avalonia.Desktop.Controls.Editors"
+             x:Class="Enigma.WorkTracker.Desktop.Views.Projects.TopicEditorView"
+             x:DataType="vm:TopicEditorViewModel"
+             Width="560">
+  <StackPanel Spacing="12">
+    <TextBlock IsVisible="{Binding HasError}"
+               Text="{Binding Error}"
+               TextWrapping="Wrap"
+               Foreground="{DynamicResource EnigmaErrorBrush}" />
+    <editors:TextEditor Title="Name"
+                        Text="{Binding Name, Mode=TwoWay}"
+                        MaxLength="100"
+                        PlaceholderText="What is the topic called?" />
+    <StackPanel Spacing="4">
+      <TextBlock Classes="caption" Text="Project" />
+      <ComboBox HorizontalAlignment="Stretch"
+                ItemsSource="{Binding Projects}"
+                SelectedItem="{Binding SelectedProject, Mode=TwoWay}"
+                AutomationProperties.Name="Project" />
+    </StackPanel>
+    <editors:MultiLineTextEditor Title="Description"
+                                 Text="{Binding Description, Mode=TwoWay}"
+                                 MinLines="6"
+                                 MaxLines="14" />
+    <TextBlock Classes="caption" Text="The description supports markdown." />
+  </StackPanel>
+</UserControl>

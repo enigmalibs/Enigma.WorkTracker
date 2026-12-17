@@ -1,8 +1,9 @@
 # FEATURE-0F8A — Solution bootstrap & app shell
 
-**Status:** TODO
+**Status:** DONE
 **Type:** FEATURE
 **Branch:** one per phase — `feature/feature-0f8a-phase01-solution-skeleton`, `feature/feature-0f8a-phase02-settings-store`, `feature/feature-0f8a-phase03-desktop-shell`
+**Run:** feature/2026-12-17-feature-0f8a-plus-6
 
 ## Objective
 
@@ -55,7 +56,7 @@ They apply to every step that says "port".
 
 ## PHASE01 — Repo config & solution skeleton
 
-**Status:** TODO
+**Status:** DONE
 **Branch:** `feature/feature-0f8a-phase01-solution-skeleton`
 
 ### Steps
@@ -86,7 +87,7 @@ They apply to every step that says "port".
 
 ## PHASE02 — App paths & settings store
 
-**Status:** TODO
+**Status:** DONE
 **Branch:** `feature/feature-0f8a-phase02-settings-store`
 
 ### Steps
@@ -130,7 +131,7 @@ All paths are under `src/Enigma.WorkTracker.Core/` unless they start with `tests
 
 ## PHASE03 — Desktop shell & navigation
 
-**Status:** TODO
+**Status:** DONE
 **Branch:** `feature/feature-0f8a-phase03-desktop-shell`
 
 ### Steps

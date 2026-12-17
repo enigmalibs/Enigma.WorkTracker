@@ -1,8 +1,9 @@
 # FEATURE-5D93 — Project README
 
-**Status:** TODO
+**Status:** DONE
 **Type:** FEATURE
 **Branch:** `feature/feature-5d93-project-readme`
+**Run:** feature/2026-12-17-feature-0f8a-plus-6
 
 ## Objective
 

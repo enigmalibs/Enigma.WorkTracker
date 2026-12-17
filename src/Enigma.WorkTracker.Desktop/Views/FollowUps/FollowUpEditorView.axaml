@@ -1,0 +1,65 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Enigma.WorkTracker.Desktop.ViewModels.FollowUps"
+             xmlns:controls="using:Enigma.WorkTracker.Desktop.Controls"
+             xmlns:editors="using:Enigma.Avalonia.Desktop.Controls.Editors"
+             x:Class="Enigma.WorkTracker.Desktop.Views.FollowUps.FollowUpEditorView"
+             x:DataType="vm:FollowUpEditorViewModel"
+             Width="820"
+             Height="600">
+  <DockPanel>
+    <StackPanel DockPanel.Dock="Top" Spacing="12" Margin="0,0,0,12">
+      <TextBlock IsVisible="{Binding HasError}"
+                 Text="{Binding Error}"
+                 TextWrapping="Wrap"
+                 Foreground="{DynamicResource EnigmaErrorBrush}" />
+      <editors:TextEditor Title="Title"
+                          Text="{Binding Title, Mode=TwoWay}"
+                          MaxLength="200"
+                          PlaceholderText="What happened?" />
+      <WrapPanel Orientation="Horizontal" ItemSpacing="16" LineSpacing="8">
+        <StackPanel Spacing="4">
+          <TextBlock Classes="caption" Text="Date" />
+          <CalendarDatePicker Width="180" SelectedDate="{Binding Date, Mode=TwoWay}" AutomationProperties.Name="Date" />
+        </StackPanel>
+        <StackPanel Spacing="4">
+          <TextBlock Classes="caption" Text="Time" />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <TimePicker ClockIdentifier="24HourClock"
+                        SelectedTime="{Binding Time, Mode=TwoWay}"
+                        IsEnabled="{Binding IsTimeEnabled}"
+                        AutomationProperties.Name="Time" />
+            <Button Content="No time" Command="{Binding NoTimeCommand}" IsEnabled="{Binding IsTimeEnabled}" />
+          </StackPanel>
+        </StackPanel>
+        <StackPanel Spacing="4" VerticalAlignment="Bottom">
+          <CheckBox Content="Approximate date" IsChecked="{Binding IsApproximate, Mode=TwoWay}" />
+          <TextBlock Classes="caption" Text="Check when you do not remember the exact day." />
+        </StackPanel>
+      </WrapPanel>
+      <StackPanel Spacing="4">
+        <TextBlock Classes="caption" Text="Topic" />
+        <ComboBox HorizontalAlignment="Stretch"
+                  ItemsSource="{Binding Topics}"
+                  SelectedItem="{Binding SelectedTopic, Mode=TwoWay}"
+                  AutomationProperties.Name="Topic" />
+      </StackPanel>
+      <TextBlock Classes="caption" Text="Description (markdown)" />
+    </StackPanel>
+    <TabControl>
+      <TabItem Header="Write">
+        <TextBox Text="{Binding Description, Mode=TwoWay}"
+                 AcceptsReturn="True"
+                 AcceptsTab="True"
+                 TextWrapping="Wrap"
+                 FontFamily="Cascadia Mono,Consolas,Menlo,monospace"
+                 VerticalContentAlignment="Top"
+                 ScrollViewer.VerticalScrollBarVisibility="Auto"
+                 AutomationProperties.Name="Description" />
+      </TabItem>
+      <TabItem Header="Preview">
+        <controls:MarkdownView Markdown="{Binding Description}" />
+      </TabItem>
+    </TabControl>
+  </DockPanel>
+</UserControl>

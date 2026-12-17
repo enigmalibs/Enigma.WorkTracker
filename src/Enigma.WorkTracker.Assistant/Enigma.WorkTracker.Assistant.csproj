@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <!-- net10.0 only, narrowing the house netstandard2.0 + net10.0 set: this is an
+         application-internal library, never packed, that drives the Claude Code CLI and hosts an
+         ASP.NET Core endpoint (the in-process MCP server), which needs the net10.0 shared framework. -->
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The in-process MCP server is a Kestrel endpoint on the loopback interface. -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="ModelContextProtocol.AspNetCore" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Enigma.WorkTracker.Core/Enigma.WorkTracker.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Enigma.WorkTracker.Assistant.UnitTests" />
+  </ItemGroup>
+</Project>

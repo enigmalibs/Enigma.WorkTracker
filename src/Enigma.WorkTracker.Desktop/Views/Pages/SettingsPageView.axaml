@@ -1,0 +1,19 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Enigma.WorkTracker.Desktop.ViewModels.Pages"
+             xmlns:settings="using:Enigma.WorkTracker.Desktop.Views.Settings"
+             x:Class="Enigma.WorkTracker.Desktop.Views.Pages.SettingsPageView"
+             x:DataType="vm:SettingsPageViewModel">
+  <DockPanel Margin="24">
+    <TextBlock DockPanel.Dock="Top" Classes="page-title" Text="Settings" Margin="0,0,0,16" />
+    <ScrollViewer>
+      <StackPanel Spacing="16">
+        <settings:AppearanceSettingsView DataContext="{Binding Appearance}" />
+        <settings:StorageSettingsView DataContext="{Binding Storage}" />
+        <settings:ReminderSettingsView DataContext="{Binding Reminders}" />
+        <settings:AssistantSettingsView DataContext="{Binding Assistant}" />
+        <settings:AssistantFileAccessSettingsView DataContext="{Binding FileAccess}" />
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</UserControl>

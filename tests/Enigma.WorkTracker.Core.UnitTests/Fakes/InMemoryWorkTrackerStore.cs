@@ -1,0 +1,140 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using Enigma.WorkTracker.Core.Domain;
+using Enigma.WorkTracker.Core.Storage;
+
+namespace Enigma.WorkTracker.Core.UnitTests.Fakes;
+
+/// <summary>A thread-safe, dictionary-backed <see cref="IWorkTrackerStore"/> for service tests.</summary>
+public sealed class InMemoryWorkTrackerStore : IWorkTrackerStore
+{
+    public IProjectRepository Projects { get; } = new ProjectRepository();
+
+    public ITopicRepository Topics { get; } = new TopicRepository();
+
+    public ITaskRepository Tasks { get; } = new TaskRepository();
+
+    public IFollowUpRepository FollowUps { get; } = new FollowUpRepository();
+
+    public Task InitializeAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
+
+    public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+
+    private abstract class Repository<T> : IRepository<T>
+        where T : class
+    {
+        private readonly Lock _lock = new();
+        private readonly Dictionary<Guid, T> _items = [];
+        private readonly List<Guid> _order = [];
+
+        public Task<IReadOnlyList<T>> GetAllAsync(CancellationToken cancellationToken = default)
+        {
+            lock (_lock)
+            {
+                return Task.FromResult<IReadOnlyList<T>>([.. _order.Select(id => _items[id])]);
+            }
+        }
+
+        public Task<T?> GetAsync(Guid id, CancellationToken cancellationToken = default)
+        {
+            lock (_lock)
+            {
+                return Task.FromResult(_items.GetValueOrDefault(id));
+            }
+        }
+
+        public Task InsertAsync(T item, CancellationToken cancellationToken = default)
+        {
+            lock (_lock)
+            {
+                Guid id = IdOf(item);
+                if (!_items.TryAdd(id, item))
+                {
+                    throw new StorageException($"Duplicate id {id}.");
+                }
+
+                _order.Add(id);
+            }
+
+            return Task.CompletedTask;
+        }
+
+        public Task<bool> UpdateAsync(T item, CancellationToken cancellationToken = default)
+        {
+            lock (_lock)
+            {
+                Guid id = IdOf(item);
+                if (!_items.ContainsKey(id))
+                {
+                    return Task.FromResult(false);
+                }
+
+                _items[id] = item;
+                return Task.FromResult(true);
+            }
+        }
+
+        public Task<bool> DeleteAsync(Guid id, CancellationToken cancellationToken = default)
+        {
+            lock (_lock)
+            {
+                bool removed = _items.Remove(id);
+                if (removed)
+                {
+                    _order.Remove(id);
+                }
+
+                return Task.FromResult(removed);
+            }
+        }
+
+        protected Task<int> DeleteWhereAsync(Func<T, bool> predicate)
+        {
+            lock (_lock)
+            {
+                List<Guid> ids = [.. _order.Where(id => predicate(_items[id]))];
+                foreach (Guid id in ids)
+                {
+                    _items.Remove(id);
+                    _order.Remove(id);
+                }
+
+                return Task.FromResult(ids.Count);
+            }
+        }
+
+        protected abstract Guid IdOf(T item);
+    }
+
+    private sealed class ProjectRepository : Repository<Project>, IProjectRepository
+    {
+        protected override Guid IdOf(Project item) => item.Id;
+    }
+
+    private sealed class TopicRepository : Repository<Topic>, ITopicRepository
+    {
+        public Task<int> DeleteByProjectAsync(Guid projectId, CancellationToken cancellationToken = default)
+            => DeleteWhereAsync(topic => topic.ProjectId == projectId);
+
+        protected override Guid IdOf(Topic item) => item.Id;
+    }
+
+    private sealed class TaskRepository : Repository<TaskItem>, ITaskRepository
+    {
+        public Task<int> DeleteByTopicAsync(Guid topicId, CancellationToken cancellationToken = default)
+            => DeleteWhereAsync(task => task.TopicId == topicId);
+
+        protected override Guid IdOf(TaskItem item) => item.Id;
+    }
+
+    private sealed class FollowUpRepository : Repository<FollowUp>, IFollowUpRepository
+    {
+        public Task<int> DeleteByTopicAsync(Guid topicId, CancellationToken cancellationToken = default)
+            => DeleteWhereAsync(followUp => followUp.TopicId == topicId);
+
+        protected override Guid IdOf(FollowUp item) => item.Id;
+    }
+}

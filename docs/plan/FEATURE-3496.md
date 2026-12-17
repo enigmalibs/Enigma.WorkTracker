@@ -1,8 +1,9 @@
 # FEATURE-3496 — AI assistant via Claude Code
 
-**Status:** TODO
+**Status:** DONE
 **Type:** FEATURE
 **Branch:** one per phase — `feature/feature-3496-phase01-claude-cli-client`, `feature/feature-3496-phase02-workspace-tools`, `feature/feature-3496-phase03-task-followup-tools`, `feature/feature-3496-phase04-file-tools`, `feature/feature-3496-phase05-mcp-server-conversation`, `feature/feature-3496-phase06-assistant-panel`, `feature/feature-3496-phase07-assistant-settings`
+**Run:** feature/2026-12-17-feature-0f8a-plus-6
 
 ## Objective
 
@@ -115,7 +116,7 @@ line when the Projects page is visible with a selection: `Open in the app: proje
 
 ## PHASE01 — Claude CLI client
 
-**Status:** TODO
+**Status:** DONE
 **Branch:** `feature/feature-3496-phase01-claude-cli-client`
 
 ### Steps
@@ -145,7 +146,7 @@ line when the Projects page is visible with a selection: `Open in the app: proje
 
 ## PHASE02 — Project & topic tool operations
 
-**Status:** TODO
+**Status:** DONE
 **Branch:** `feature/feature-3496-phase02-workspace-tools`
 
 ### Steps
@@ -185,7 +186,7 @@ Files under `src/Enigma.WorkTracker.Assistant/Tools/`.
 
 ## PHASE03 — Task, follow-up & reminder tools
 
-**Status:** TODO
+**Status:** DONE
 **Branch:** `feature/feature-3496-phase03-task-followup-tools`
 
 ### Steps
@@ -229,7 +230,7 @@ Files under `src/Enigma.WorkTracker.Assistant/Tools/`.
 
 ## PHASE04 — File tools
 
-**Status:** TODO
+**Status:** DONE
 **Branch:** `feature/feature-3496-phase04-file-tools`
 
 ### Steps
@@ -249,7 +250,7 @@ Files under `src/Enigma.WorkTracker.Assistant/Tools/`.
 
 ## PHASE05 — MCP server & conversation
 
-**Status:** TODO
+**Status:** DONE
 **Branch:** `feature/feature-3496-phase05-mcp-server-conversation`
 
 ### Steps
@@ -329,7 +330,7 @@ Files under `src/Enigma.WorkTracker.Assistant/Tools/`.
 
 ## PHASE06 — Assistant panel
 
-**Status:** TODO
+**Status:** DONE
 **Branch:** `feature/feature-3496-phase06-assistant-panel`
 
 ### Steps
@@ -375,7 +376,7 @@ Files under `src/Enigma.WorkTracker.Desktop/`.
 
 ## PHASE07 — Assistant settings
 
-**Status:** TODO
+**Status:** DONE
 **Branch:** `feature/feature-3496-phase07-assistant-settings`
 
 ### Steps

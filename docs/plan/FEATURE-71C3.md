@@ -1,8 +1,9 @@
 # FEATURE-71C3 — Projects page
 
-**Status:** TODO
+**Status:** DONE
 **Type:** FEATURE
 **Branch:** one per phase — `feature/feature-71c3-phase01-project-topic-tree`, `feature/feature-71c3-phase02-topic-tasks`, `feature/feature-71c3-phase03-topic-timeline`
+**Run:** feature/2026-12-17-feature-0f8a-plus-6
 
 ## Objective
 
@@ -67,7 +68,7 @@ They apply to every step that says "port".
 
 ## PHASE01 — Project & topic tree
 
-**Status:** TODO
+**Status:** DONE
 **Branch:** `feature/feature-71c3-phase01-project-topic-tree`
 
 ### Steps
@@ -157,7 +158,7 @@ They apply to every step that says "port".
 
 ## PHASE02 — Topic task list & task editor
 
-**Status:** TODO
+**Status:** DONE
 **Branch:** `feature/feature-71c3-phase02-topic-tasks`
 
 ### Steps
@@ -209,7 +210,7 @@ They apply to every step that says "port".
 
 ## PHASE03 — Topic follow-up timeline
 
-**Status:** TODO
+**Status:** DONE
 **Branch:** `feature/feature-71c3-phase03-topic-timeline`
 
 ### Steps

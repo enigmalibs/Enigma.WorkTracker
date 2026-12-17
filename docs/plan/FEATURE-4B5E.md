@@ -1,8 +1,9 @@
 # FEATURE-4B5E — Domain model & services
 
-**Status:** TODO
+**Status:** DONE
 **Type:** FEATURE
 **Branch:** one per phase — `feature/feature-4b5e-phase01-domain-model`, `feature/feature-4b5e-phase02-project-topic-services`, `feature/feature-4b5e-phase03-task-followup-services`, `feature/feature-4b5e-phase04-reminder-engine`
+**Run:** feature/2026-12-17-feature-0f8a-plus-6
 
 ## Objective
 
@@ -101,7 +102,7 @@ honest when the entry is written days or weeks later.
 
 ## PHASE01 — Domain model & store contracts
 
-**Status:** TODO
+**Status:** DONE
 **Branch:** `feature/feature-4b5e-phase01-domain-model`
 
 ### Steps
@@ -147,7 +148,7 @@ honest when the entry is written days or weeks later.
 
 ## PHASE02 — Project & topic services
 
-**Status:** TODO
+**Status:** DONE
 **Branch:** `feature/feature-4b5e-phase02-project-topic-services`
 
 ### Steps
@@ -220,7 +221,7 @@ honest when the entry is written days or weeks later.
 
 ## PHASE03 — Task & follow-up services
 
-**Status:** TODO
+**Status:** DONE
 **Branch:** `feature/feature-4b5e-phase03-task-followup-services`
 
 ### Steps
@@ -305,7 +306,7 @@ honest when the entry is written days or weeks later.
 
 ## PHASE04 — Reminder engine
 
-**Status:** TODO
+**Status:** DONE
 **Branch:** `feature/feature-4b5e-phase04-reminder-engine`
 
 ### Steps

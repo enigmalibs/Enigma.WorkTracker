@@ -1,0 +1,77 @@
+using Enigma.Avalonia.Desktop.Services;
+using Enigma.WorkTracker.Desktop.Navigation;
+using Enigma.WorkTracker.Desktop.Services;
+using Enigma.WorkTracker.Desktop.ViewModels;
+using Enigma.WorkTracker.Desktop.ViewModels.Assistant;
+using Enigma.WorkTracker.Desktop.ViewModels.FollowUps;
+using Enigma.WorkTracker.Desktop.ViewModels.Pages;
+using Enigma.WorkTracker.Desktop.ViewModels.Projects;
+using Enigma.WorkTracker.Desktop.ViewModels.Settings;
+using Enigma.WorkTracker.Desktop.ViewModels.Tasks;
+using Enigma.WorkTracker.Desktop.Views;
+using Enigma.WorkTracker.Desktop.Views.FollowUps;
+using Enigma.WorkTracker.Desktop.Views.Pages;
+using Enigma.WorkTracker.Desktop.Views.Tasks;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Enigma.WorkTracker.Desktop.Composition;
+
+/// <summary>Registers the Desktop services, windows, pages and ViewModels.</summary>
+public static class ServiceCollectionExtensions
+{
+    extension(IServiceCollection services)
+    {
+        /// <summary>The six Enigma.Avalonia.Desktop services (the library ships no registration of its own).</summary>
+        public IServiceCollection AddEnigmaServices()
+        {
+            services.AddSingleton<INavigationService, NavigationService>();
+            services.AddSingleton<IContentDialogService, ContentDialogService>();
+            services.AddSingleton<IOverlayService, OverlayService>();
+            services.AddSingleton<IInfoBarService, InfoBarService>();
+            services.AddSingleton<IFileDialogService, FileDialogService>();
+            services.AddSingleton<IFolderDialogService, FolderDialogService>();
+            return services;
+        }
+
+        /// <summary>The window, the shell services, the pages (views transient, ViewModels singleton).</summary>
+        public IServiceCollection AddWorkTrackerDesktop()
+        {
+            services.AddSingleton<MainWindow>();
+            services.AddSingleton<MainWindowViewModel>();
+            services.AddSingleton<IThemeService, ThemeService>();
+            services.AddSingleton<IUserFeedback, UserFeedback>();
+            services.AddSingleton<IPageNavigator, PageNavigator>();
+            services.AddSingleton<StartupService>();
+            services.AddSingleton<ReminderFeedTriggers>();
+            services.AddSingleton<ReminderFeed>();
+            services.AddSingleton<IWorkspaceEditor, WorkspaceEditor>();
+            services.AddSingleton<ITaskEditorDialog, TaskEditorDialog>();
+            services.AddTransient<TaskEditorViewModel>();
+            services.AddTransient<TaskEditorView>();
+            services.AddSingleton<IFollowUpEditorDialog, FollowUpEditorDialog>();
+            services.AddTransient<FollowUpEditorViewModel>();
+            services.AddTransient<FollowUpEditorView>();
+            services.AddSingleton<IAssistantAppContext, AssistantAppContext>();
+            services.AddSingleton<IFolderLauncher, FolderLauncher>();
+            services.AddSingleton<AssistantPanelViewModel>();
+
+            services.AddTransient<DashboardPageView>();
+            services.AddSingleton<DashboardPageViewModel>();
+            services.AddTransient<ProjectsPageView>();
+            services.AddSingleton<ProjectsPageViewModel>();
+            services.AddSingleton<TopicPaneViewModel>();
+            services.AddSingleton<TopicTasksViewModel>();
+            services.AddSingleton<TopicTimelineViewModel>();
+            services.AddTransient<SettingsPageView>();
+            services.AddSingleton<SettingsPageViewModel>();
+
+            services.AddSingleton<AppearanceSettingsViewModel>();
+            services.AddSingleton<StorageSettingsViewModel>();
+            services.AddSingleton<ReminderSettingsViewModel>();
+            services.AddSingleton<AssistantSettingsViewModel>();
+            services.AddSingleton<AssistantFileAccessSettingsViewModel>();
+            services.AddSingleton<SettingsSections>();
+            return services;
+        }
+    }
+}

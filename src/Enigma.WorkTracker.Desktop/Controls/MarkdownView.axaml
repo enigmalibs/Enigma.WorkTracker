@@ -1,0 +1,8 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:md="https://github.com/whistyun/Markdown.Avalonia.Tight"
+             x:Class="Enigma.WorkTracker.Desktop.Controls.MarkdownView"
+             x:Name="Root">
+  <!-- The only place the markdown package is used: every other view goes through MarkdownView. -->
+  <md:MarkdownScrollViewer Markdown="{Binding Markdown, ElementName=Root}" SelectionEnabled="True" />
+</UserControl>

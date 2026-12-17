@@ -1,0 +1,164 @@
+using System;
+using System.IO;
+using System.Threading.Tasks;
+using Enigma.WorkTracker.Core.Settings;
+using Microsoft.Extensions.Logging.Abstractions;
+using Xunit;
+
+namespace Enigma.WorkTracker.Core.UnitTests.Settings;
+
+public sealed class JsonAppSettingsStoreTests : IDisposable
+{
+    private readonly AppPaths _paths;
+
+    public JsonAppSettingsStoreTests()
+    {
+        _paths = new AppPaths(Path.Combine(Path.GetTempPath(), "worktracker-settings-" + Guid.NewGuid().ToString("N")));
+        _paths.EnsureCreated();
+    }
+
+    public void Dispose()
+    {
+        if (Directory.Exists(_paths.RootDirectory))
+        {
+            Directory.Delete(_paths.RootDirectory, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Load_MissingFile_UsesDefaults()
+    {
+        JsonAppSettingsStore store = CreateStore();
+
+        store.Load();
+
+        Assert.Equal(new AppSettings(), store.Current);
+    }
+
+    [Fact]
+    public async Task Save_ThenNewInstanceLoads_TheSameValue()
+    {
+        JsonAppSettingsStore store = CreateStore();
+        bool changed = false;
+        store.Changed += (_, _) => changed = true;
+
+        await store.SaveAsync(new AppSettings { Theme = AppTheme.Dark }, TestContext.Current.CancellationToken);
+
+        Assert.True(changed);
+        Assert.Equal(AppTheme.Dark, store.Current.Theme);
+        JsonAppSettingsStore reopened = CreateStore();
+        reopened.Load();
+        Assert.Equal(AppTheme.Dark, reopened.Current.Theme);
+        Assert.Contains("\"theme\": \"Dark\"", await File.ReadAllTextAsync(_paths.SettingsFilePath, TestContext.Current.CancellationToken), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Load_InvalidFile_IsRenamed_AndDefaultsAreUsed()
+    {
+        File.WriteAllText(_paths.SettingsFilePath, "{ this is not json");
+        JsonAppSettingsStore store = CreateStore();
+
+        store.Load();
+
+        Assert.Equal(new AppSettings(), store.Current);
+        Assert.False(File.Exists(_paths.SettingsFilePath));
+        string[] renamed = Directory.GetFiles(_paths.RootDirectory, "settings.json.invalid-*");
+        Assert.Single(renamed);
+        Assert.Equal("{ this is not json", File.ReadAllText(renamed[0]));
+    }
+
+    [Fact]
+    public void Load_NullSections_FallBackToTheirDefaults()
+    {
+        File.WriteAllText(_paths.SettingsFilePath, """{ "theme": "Dark", "storage": null, "reminders": null, "assistant": null }""");
+        JsonAppSettingsStore store = CreateStore();
+
+        store.Load();
+
+        Assert.Equal(new AppSettings { Theme = AppTheme.Dark }, store.Current);
+        Assert.Equal(3, store.Current.Reminders.DueSoonDays);
+        Assert.Equal("opus", store.Current.Assistant.Model);
+    }
+
+    [Fact]
+    public void Load_ANullModel_FallsBackToTheDefaultModel()
+    {
+        File.WriteAllText(_paths.SettingsFilePath, """{ "assistant": { "claudeExecutablePath": "C:\\claude.exe", "model": null } }""");
+        JsonAppSettingsStore store = CreateStore();
+
+        store.Load();
+
+        Assert.Equal(new AssistantSettings { ClaudeExecutablePath = @"C:\claude.exe" }, store.Current.Assistant);
+    }
+
+    [Fact]
+    public async Task StorageSettings_WithSqlServerAndAConnectionString_RoundTrip()
+    {
+        StorageSettings storage = new()
+        {
+            Provider = StorageProviderKind.SqlServer,
+            ConnectionString = "Server=localhost;Database=worktracker;Trusted_Connection=True;TrustServerCertificate=True",
+        };
+        JsonAppSettingsStore store = CreateStore();
+
+        await store.SaveAsync(new AppSettings { Storage = storage }, TestContext.Current.CancellationToken);
+
+        JsonAppSettingsStore reopened = CreateStore();
+        reopened.Load();
+        Assert.Equal(storage, reopened.Current.Storage);
+        Assert.Contains("\"provider\": \"SqlServer\"", await File.ReadAllTextAsync(_paths.SettingsFilePath, TestContext.Current.CancellationToken), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Load_AnAssistantSectionWithoutFileAccess_LeavesItOff()
+    {
+        File.WriteAllText(_paths.SettingsFilePath, """{ "assistant": { "model": "sonnet" } }""");
+        JsonAppSettingsStore store = CreateStore();
+
+        store.Load();
+
+        Assert.Equal(AssistantFileAccess.None, store.Current.Assistant.FileAccess);
+        Assert.Equal(AssistantFileAccess.None, new AppSettings().Assistant.FileAccess);
+    }
+
+    [Theory]
+    [InlineData(AssistantFileAccess.None, "None")]
+    [InlineData(AssistantFileAccess.AppDirectory, "AppDirectory")]
+    [InlineData(AssistantFileAccess.Unlimited, "Unlimited")]
+    public async Task FileAccess_RoundTrips_AsAString(AssistantFileAccess access, string written)
+    {
+        JsonAppSettingsStore store = CreateStore();
+
+        await store.SaveAsync(new AppSettings { Assistant = new AssistantSettings { FileAccess = access } }, TestContext.Current.CancellationToken);
+
+        JsonAppSettingsStore reopened = CreateStore();
+        reopened.Load();
+        Assert.Equal(access, reopened.Current.Assistant.FileAccess);
+        Assert.Contains($"\"fileAccess\": \"{written}\"", await File.ReadAllTextAsync(_paths.SettingsFilePath, TestContext.Current.CancellationToken), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Load_UnknownProperties_AreIgnored()
+    {
+        File.WriteAllText(_paths.SettingsFilePath, """{ "theme": "Light", "somethingElse": 42 }""");
+        JsonAppSettingsStore store = CreateStore();
+
+        store.Load();
+
+        Assert.Equal(AppTheme.Light, store.Current.Theme);
+    }
+
+    [Fact]
+    public async Task Save_LeavesNoTemporaryFile()
+    {
+        JsonAppSettingsStore store = CreateStore();
+
+        await store.SaveAsync(new AppSettings { Theme = AppTheme.Light }, TestContext.Current.CancellationToken);
+        await store.SaveAsync(new AppSettings { Theme = AppTheme.Dark }, TestContext.Current.CancellationToken);
+
+        Assert.True(File.Exists(_paths.SettingsFilePath));
+        Assert.Empty(Directory.GetFiles(_paths.RootDirectory, "*.tmp"));
+    }
+
+    private JsonAppSettingsStore CreateStore() => new(_paths, NullLogger<JsonAppSettingsStore>.Instance);
+}

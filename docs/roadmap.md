@@ -2,7 +2,7 @@
 |--------------|----------------------------------|-------------|---------------------------|
 | FEATURE-0F8A | Solution bootstrap & app shell   | IN PROGRESS | docs/plan/FEATURE-0F8A.md |
 | - PHASE01    | Repo config & solution skeleton  | DONE        | (in FEATURE-0F8A.md)      |
-| - PHASE02    | App paths & settings store       | TODO        | (in FEATURE-0F8A.md)      |
+| - PHASE02    | App paths & settings store       | DONE        | (in FEATURE-0F8A.md)      |
 | - PHASE03    | Desktop shell & navigation       | TODO        | (in FEATURE-0F8A.md)      |
 | FEATURE-4B5E | Domain model & services          | TODO        | docs/plan/FEATURE-4B5E.md |
 | - PHASE01    | Domain model & store contracts   | TODO        | (in FEATURE-4B5E.md)      |

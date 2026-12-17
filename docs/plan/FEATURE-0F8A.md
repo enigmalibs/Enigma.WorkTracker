@@ -87,7 +87,7 @@ They apply to every step that says "port".
 
 ## PHASE02 — App paths & settings store
 
-**Status:** TODO
+**Status:** DONE
 **Branch:** `feature/feature-0f8a-phase02-settings-store`
 
 ### Steps

@@ -7,7 +7,7 @@
 | FEATURE-4B5E | Domain model & services          | IN PROGRESS | docs/plan/FEATURE-4B5E.md |
 | - PHASE01    | Domain model & store contracts   | DONE        | (in FEATURE-4B5E.md)      |
 | - PHASE02    | Project & topic services         | DONE        | (in FEATURE-4B5E.md)      |
-| - PHASE03    | Task & follow-up services        | TODO        | (in FEATURE-4B5E.md)      |
+| - PHASE03    | Task & follow-up services        | DONE        | (in FEATURE-4B5E.md)      |
 | - PHASE04    | Reminder engine                  | TODO        | (in FEATURE-4B5E.md)      |
 | FEATURE-7CD8 | Storage back-ends                | TODO        | docs/plan/FEATURE-7CD8.md |
 | - PHASE01    | JSON file storage                | TODO        | (in FEATURE-7CD8.md)      |

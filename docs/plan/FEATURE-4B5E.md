@@ -221,7 +221,7 @@ honest when the entry is written days or weeks later.
 
 ## PHASE03 — Task & follow-up services
 
-**Status:** TODO
+**Status:** DONE
 **Branch:** `feature/feature-4b5e-phase03-task-followup-services`
 
 ### Steps

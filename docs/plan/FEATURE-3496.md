@@ -250,7 +250,7 @@ Files under `src/Enigma.WorkTracker.Assistant/Tools/`.
 
 ## PHASE05 — MCP server & conversation
 
-**Status:** TODO
+**Status:** DONE
 **Branch:** `feature/feature-3496-phase05-mcp-server-conversation`
 
 ### Steps

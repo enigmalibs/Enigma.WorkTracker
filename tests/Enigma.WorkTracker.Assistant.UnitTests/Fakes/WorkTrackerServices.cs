@@ -27,6 +27,7 @@ public sealed class WorkTrackerServices : IAsyncDisposable
         WorkspaceTools = new AssistantWorkspaceToolService(Workspace, Projects, Topics);
         Tools = new AssistantToolService(Tasks, FollowUps, Reminders, Workspace);
         FileTools = new AssistantFileToolService(Settings, Paths, PdfConverter);
+        Toolset = new AssistantToolset(WorkspaceTools, Tools, FileTools);
     }
 
     public AppPaths Paths { get; }
@@ -61,6 +62,8 @@ public sealed class WorkTrackerServices : IAsyncDisposable
     public FakePdfConverter PdfConverter { get; } = new();
 
     public AssistantFileToolService FileTools { get; }
+
+    public AssistantToolset Toolset { get; }
 
     public static async Task<WorkTrackerServices> CreateAsync()
     {

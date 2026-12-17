@@ -27,7 +27,7 @@
 | - PHASE02    | Project & topic tool operations  | DONE        | (in FEATURE-3496.md)      |
 | - PHASE03    | Task, follow-up & reminder tools | DONE        | (in FEATURE-3496.md)      |
 | - PHASE04    | File tools                       | DONE        | (in FEATURE-3496.md)      |
-| - PHASE05    | MCP server & conversation        | TODO        | (in FEATURE-3496.md)      |
+| - PHASE05    | MCP server & conversation        | DONE        | (in FEATURE-3496.md)      |
 | - PHASE06    | Assistant panel                  | TODO        | (in FEATURE-3496.md)      |
 | - PHASE07    | Assistant settings               | TODO        | (in FEATURE-3496.md)      |
 | FEATURE-5D93 | Project README                   | TODO        | docs/plan/FEATURE-5D93.md |

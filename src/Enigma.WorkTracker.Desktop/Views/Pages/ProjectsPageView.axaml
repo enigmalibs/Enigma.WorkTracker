@@ -1,0 +1,10 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Enigma.WorkTracker.Desktop.ViewModels.Pages"
+             x:Class="Enigma.WorkTracker.Desktop.Views.Pages.ProjectsPageView"
+             x:DataType="vm:ProjectsPageViewModel">
+  <StackPanel Margin="24" Spacing="8">
+    <TextBlock Classes="page-title" Text="Projects" />
+    <TextBlock Classes="caption" Text="No project yet." />
+  </StackPanel>
+</UserControl>

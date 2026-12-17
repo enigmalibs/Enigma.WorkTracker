@@ -1,0 +1,10 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Enigma.WorkTracker.Desktop.ViewModels.Pages"
+             x:Class="Enigma.WorkTracker.Desktop.Views.Pages.DashboardPageView"
+             x:DataType="vm:DashboardPageViewModel">
+  <StackPanel Margin="24" Spacing="8">
+    <TextBlock Classes="page-title" Text="Dashboard" />
+    <TextBlock Classes="caption" Text="Nothing to show yet." />
+  </StackPanel>
+</UserControl>

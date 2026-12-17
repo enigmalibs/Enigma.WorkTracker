@@ -1,6 +1,6 @@
 # FEATURE-0F8A — Solution bootstrap & app shell
 
-**Status:** IN PROGRESS
+**Status:** DONE
 **Type:** FEATURE
 **Branch:** one per phase — `feature/feature-0f8a-phase01-solution-skeleton`, `feature/feature-0f8a-phase02-settings-store`, `feature/feature-0f8a-phase03-desktop-shell`
 **Run:** feature/2026-12-17-feature-0f8a-plus-6
@@ -131,7 +131,7 @@ All paths are under `src/Enigma.WorkTracker.Core/` unless they start with `tests
 
 ## PHASE03 — Desktop shell & navigation
 
-**Status:** TODO
+**Status:** DONE
 **Branch:** `feature/feature-0f8a-phase03-desktop-shell`
 
 ### Steps

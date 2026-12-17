@@ -1,0 +1,30 @@
+using System.Threading.Tasks;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using Enigma.Avalonia.Desktop.Services;
+using Enigma.WorkTracker.Desktop.ViewModels.Pages;
+
+namespace Enigma.WorkTracker.Desktop.ViewModels;
+
+/// <summary>
+/// The shell's ViewModel: exposes the navigation state bound by the rail and the content area, and F5's refresh
+/// of the current page.
+/// </summary>
+public sealed class MainWindowViewModel : ObservableObject
+{
+    public MainWindowViewModel(INavigationService navigation)
+    {
+        Navigation = navigation;
+        RefreshCommand = new AsyncRelayCommand(OnRefreshAsync);
+    }
+
+    public INavigationService Navigation { get; }
+
+    /// <summary>Runs the current page's Refresh when it has one (<see cref="IRefreshablePage"/>); nothing otherwise.</summary>
+    public AsyncRelayCommand RefreshCommand { get; }
+
+    private Task OnRefreshAsync()
+        => Navigation.CurrentPage?.DataContext is IRefreshablePage page && page.RefreshCommand.CanExecute(null)
+            ? page.RefreshCommand.ExecuteAsync(null)
+            : Task.CompletedTask;
+}

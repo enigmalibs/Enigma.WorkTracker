@@ -1,0 +1,51 @@
+using Enigma.Avalonia.Desktop.Services;
+using Enigma.WorkTracker.Desktop.Navigation;
+using Enigma.WorkTracker.Desktop.Services;
+using Enigma.WorkTracker.Desktop.ViewModels;
+using Enigma.WorkTracker.Desktop.ViewModels.Pages;
+using Enigma.WorkTracker.Desktop.ViewModels.Settings;
+using Enigma.WorkTracker.Desktop.Views;
+using Enigma.WorkTracker.Desktop.Views.Pages;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Enigma.WorkTracker.Desktop.Composition;
+
+/// <summary>Registers the Desktop services, windows, pages and ViewModels.</summary>
+public static class ServiceCollectionExtensions
+{
+    extension(IServiceCollection services)
+    {
+        /// <summary>The six Enigma.Avalonia.Desktop services (the library ships no registration of its own).</summary>
+        public IServiceCollection AddEnigmaServices()
+        {
+            services.AddSingleton<INavigationService, NavigationService>();
+            services.AddSingleton<IContentDialogService, ContentDialogService>();
+            services.AddSingleton<IOverlayService, OverlayService>();
+            services.AddSingleton<IInfoBarService, InfoBarService>();
+            services.AddSingleton<IFileDialogService, FileDialogService>();
+            services.AddSingleton<IFolderDialogService, FolderDialogService>();
+            return services;
+        }
+
+        /// <summary>The window, the shell services, the pages (views transient, ViewModels singleton).</summary>
+        public IServiceCollection AddWorkTrackerDesktop()
+        {
+            services.AddSingleton<MainWindow>();
+            services.AddSingleton<MainWindowViewModel>();
+            services.AddSingleton<IThemeService, ThemeService>();
+            services.AddSingleton<IUserFeedback, UserFeedback>();
+            services.AddSingleton<IPageNavigator, PageNavigator>();
+
+            services.AddTransient<DashboardPageView>();
+            services.AddSingleton<DashboardPageViewModel>();
+            services.AddTransient<ProjectsPageView>();
+            services.AddSingleton<ProjectsPageViewModel>();
+            services.AddTransient<SettingsPageView>();
+            services.AddSingleton<SettingsPageViewModel>();
+
+            services.AddSingleton<AppearanceSettingsViewModel>();
+            services.AddSingleton<SettingsSections>();
+            return services;
+        }
+    }
+}

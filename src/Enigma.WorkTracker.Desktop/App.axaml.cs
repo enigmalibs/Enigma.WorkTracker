@@ -1,0 +1,109 @@
+using System;
+using System.IO;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Markup.Xaml;
+using Enigma.Avalonia.Desktop.Services;
+using Enigma.WorkTracker.Core;
+using Enigma.WorkTracker.Core.Settings;
+using Enigma.WorkTracker.Desktop.Composition;
+using Enigma.WorkTracker.Desktop.Navigation;
+using Enigma.WorkTracker.Desktop.Services;
+using Enigma.WorkTracker.Desktop.ViewModels;
+using Enigma.WorkTracker.Desktop.Views;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+using Serilog;
+
+namespace Enigma.WorkTracker.Desktop;
+
+public partial class App : Application
+{
+    public override void Initialize() => AvaloniaXamlLoader.Load(this);
+
+    public override void OnFrameworkInitializationCompleted()
+    {
+        AppPaths paths = AppPaths.CreateDefault();
+        paths.EnsureCreated();
+
+        // A desktop app must not depend on the working directory, so config is read beside the executable.
+        HostApplicationBuilder builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings
+        {
+            ContentRootPath = AppContext.BaseDirectory,
+        });
+        builder.Services.AddSerilog(configuration => configuration
+#if DEBUG
+            .MinimumLevel.Debug()
+#else
+            .MinimumLevel.Information()
+#endif
+            .WriteTo.File(
+                Path.Combine(paths.LogsDirectory, "worktracker-.log"),
+                rollingInterval: RollingInterval.Day,
+                retainedFileCountLimit: 7));
+        builder.Services.AddWorkTrackerCore(paths);
+        builder.Services.AddEnigmaServices();
+        builder.Services.AddWorkTrackerDesktop();
+
+        IHost host = builder.Build();
+        IServiceProvider services = host.Services;
+
+        // Before the host starts: hosted services and the storage read the settings when it starts.
+        IAppSettingsStore settings = services.GetRequiredService<IAppSettingsStore>();
+        settings.Load();
+        host.Start();
+        services.GetRequiredService<ILogger<App>>().LogInformation("Enigma.WorkTracker started.");
+
+        services.GetRequiredService<IThemeService>().Apply(settings.Current.Theme);
+
+        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+        {
+            MainWindow mainWindow = services.GetRequiredService<MainWindow>();
+            mainWindow.DataContext = services.GetRequiredService<MainWindowViewModel>();
+
+            // All five run before the window is handed over: a service whose host is still
+            // unregistered throws the moment a page asks it for a dialog, an overlay or a picker.
+            services.GetRequiredService<IContentDialogService>().RegisterHost(mainWindow.HostDialog);
+            services.GetRequiredService<IOverlayService>().RegisterHost(mainWindow.HostOverlay);
+            services.GetRequiredService<IInfoBarService>().RegisterHost(mainWindow.HostInfoBar);
+            services.GetRequiredService<IFileDialogService>().SetStorageProvider(mainWindow.StorageProvider);
+            services.GetRequiredService<IFolderDialogService>().SetStorageProvider(mainWindow.StorageProvider);
+
+            services.GetRequiredService<IPageNavigator>().Initialize();
+            mainWindow.Opened += OnMainWindowOpened;
+
+            desktop.MainWindow = mainWindow;
+            desktop.Exit += (_, _) =>
+            {
+                // Process edge: no message pump remains, so blocking on the stop is acceptable here.
+                host.StopAsync().GetAwaiter().GetResult();
+
+                // Asynchronous disposal: the container then disposes the IWorkTrackerStore, which is
+                // IAsyncDisposable only (a synchronous Dispose would throw on it).
+                if (host is IAsyncDisposable asyncHost)
+                {
+                    asyncHost.DisposeAsync().AsTask().GetAwaiter().GetResult();
+                }
+                else
+                {
+                    host.Dispose();
+                }
+            };
+        }
+
+        base.OnFrameworkInitializationCompleted();
+
+        void OnMainWindowOpened(object? sender, EventArgs e)
+        {
+            // Once: Opened fires again when a minimised window is restored on some platforms.
+            if (sender is Window window)
+            {
+                window.Opened -= OnMainWindowOpened;
+            }
+
+            services.GetRequiredService<IPageNavigator>().NavigateTo(AppPage.Dashboard);
+        }
+    }
+}

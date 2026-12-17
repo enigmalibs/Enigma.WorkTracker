@@ -37,9 +37,9 @@ public sealed class SqliteDialect : SqlDialect
         {
             return $"SQLite database {new SqliteConnectionStringBuilder(connectionString).DataSource}";
         }
-        catch (ArgumentException)
+        catch (Exception exception) when (IsParseFailure(exception))
         {
-            return "SQLite database (connection settings unreadable)";
+            return UnreadableDescription;
         }
     }
 

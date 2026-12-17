@@ -46,4 +46,11 @@ public abstract class SqlDialect
 
     /// <summary>The engine's type for <paramref name="column"/>.</summary>
     protected abstract string TypeName(ColumnDefinition column);
+
+    /// <summary>What <see cref="Describe"/> returns when the connection string cannot be parsed.</summary>
+    protected string UnreadableDescription => $"{Name} database (connection settings unreadable)";
+
+    /// <summary>The exceptions a provider's connection-string builder throws for a malformed string or value.</summary>
+    protected static bool IsParseFailure(Exception exception)
+        => exception is ArgumentException or FormatException or InvalidCastException or OverflowException;
 }

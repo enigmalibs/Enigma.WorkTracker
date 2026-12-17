@@ -158,7 +158,7 @@ They apply to every step that says "port".
 
 ## PHASE02 — Topic task list & task editor
 
-**Status:** TODO
+**Status:** DONE
 **Branch:** `feature/feature-71c3-phase02-topic-tasks`
 
 ### Steps

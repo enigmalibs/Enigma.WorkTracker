@@ -17,7 +17,7 @@
 | - PHASE05    | Storage settings UI & startup    | DONE        | (in FEATURE-7CD8.md)      |
 | FEATURE-71C3 | Projects page                    | IN PROGRESS | docs/plan/FEATURE-71C3.md |
 | - PHASE01    | Project & topic tree             | DONE        | (in FEATURE-71C3.md)      |
-| - PHASE02    | Topic task list & task editor    | TODO        | (in FEATURE-71C3.md)      |
+| - PHASE02    | Topic task list & task editor    | DONE        | (in FEATURE-71C3.md)      |
 | - PHASE03    | Topic follow-up timeline         | TODO        | (in FEATURE-71C3.md)      |
 | FEATURE-8FE6 | Dashboard                        | TODO        | docs/plan/FEATURE-8FE6.md |
 | - PHASE01    | Reminder list & tiles            | TODO        | (in FEATURE-8FE6.md)      |

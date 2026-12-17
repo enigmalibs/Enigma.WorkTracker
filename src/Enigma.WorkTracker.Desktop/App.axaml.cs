@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
@@ -103,7 +104,13 @@ public partial class App : Application
                 window.Opened -= OnMainWindowOpened;
             }
 
-            services.GetRequiredService<IPageNavigator>().NavigateTo(AppPage.Dashboard);
+            _ = OpenStorageAsync(services);
         }
+    }
+
+    private static async Task OpenStorageAsync(IServiceProvider services)
+    {
+        bool ready = await services.GetRequiredService<StartupService>().RunAsync();
+        services.GetRequiredService<IPageNavigator>().NavigateTo(ready ? AppPage.Dashboard : AppPage.Settings);
     }
 }

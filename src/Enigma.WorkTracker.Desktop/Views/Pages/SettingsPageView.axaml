@@ -9,6 +9,7 @@
     <ScrollViewer>
       <StackPanel Spacing="16">
         <settings:AppearanceSettingsView DataContext="{Binding Appearance}" />
+        <settings:StorageSettingsView DataContext="{Binding Storage}" />
       </StackPanel>
     </ScrollViewer>
   </DockPanel>

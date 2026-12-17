@@ -5,4 +5,5 @@ namespace Enigma.WorkTracker.Desktop.ViewModels.Settings;
 /// the house limit of four dependencies.
 /// </summary>
 public sealed record SettingsSections(
-    AppearanceSettingsViewModel Appearance);
+    AppearanceSettingsViewModel Appearance,
+    StorageSettingsViewModel Storage);

@@ -35,6 +35,7 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<IThemeService, ThemeService>();
             services.AddSingleton<IUserFeedback, UserFeedback>();
             services.AddSingleton<IPageNavigator, PageNavigator>();
+            services.AddSingleton<StartupService>();
 
             services.AddTransient<DashboardPageView>();
             services.AddSingleton<DashboardPageViewModel>();
@@ -44,6 +45,7 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<SettingsPageViewModel>();
 
             services.AddSingleton<AppearanceSettingsViewModel>();
+            services.AddSingleton<StorageSettingsViewModel>();
             services.AddSingleton<SettingsSections>();
             return services;
         }

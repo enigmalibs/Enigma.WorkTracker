@@ -1,0 +1,53 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Enigma.WorkTracker.Desktop.ViewModels.Settings"
+             xmlns:controls="using:Enigma.Avalonia.Desktop.Controls"
+             xmlns:editors="using:Enigma.Avalonia.Desktop.Controls.Editors"
+             xmlns:ei="https://github.com/josueclement/Enigma.Icons"
+             x:Class="Enigma.WorkTracker.Desktop.Views.Settings.StorageSettingsView"
+             x:DataType="vm:StorageSettingsViewModel">
+  <controls:SettingsCardExpander Header="Storage"
+                                 Description="Where your projects, tasks and follow-ups are kept; a change applies after a restart"
+                                 IconData="{ei:IconGeometry Database}">
+    <StackPanel Spacing="12" Margin="0,4">
+      <TextBlock Classes="caption" Text="{Binding CurrentDescription}" TextWrapping="Wrap" />
+
+      <ComboBox MinWidth="220"
+                ItemsSource="{Binding Providers}"
+                SelectedItem="{Binding SelectedProvider, Mode=TwoWay}" />
+
+      <editors:TextEditor Title="Data folder"
+                          IsVisible="{Binding IsJson}"
+                          Text="{Binding JsonDirectory, Mode=TwoWay}"
+                          PlaceholderText="Default: the data folder of the Enigma.WorkTracker home">
+        <editors:TextEditor.ActionContent>
+          <Button Content="Browse…" Padding="8,2" Command="{Binding BrowseJsonDirectoryCommand}" />
+        </editors:TextEditor.ActionContent>
+      </editors:TextEditor>
+
+      <StackPanel Spacing="4" IsVisible="{Binding IsDatabase}">
+        <editors:TextEditor Title="Connection string"
+                            PasswordChar="•"
+                            Text="{Binding ConnectionString, Mode=TwoWay}"
+                            PlaceholderText="{Binding SelectedProvider.Watermark}">
+          <editors:TextEditor.ActionContent>
+            <Button Content="Browse…"
+                    Padding="8,2"
+                    IsVisible="{Binding IsSqlite}"
+                    Command="{Binding BrowseSqliteFileCommand}" />
+          </editors:TextEditor.ActionContent>
+        </editors:TextEditor>
+        <TextBlock Classes="caption" Text="{Binding ConnectionStringCaption}" TextWrapping="Wrap" />
+        <TextBlock Classes="caption"
+                   IsVisible="{Binding ShowsUnencryptedWarning}"
+                   Text="The connection string is stored unencrypted on this system." />
+      </StackPanel>
+
+      <StackPanel Orientation="Horizontal" Spacing="12">
+        <Button Content="Test" Command="{Binding TestCommand}" />
+        <CheckBox Content="Copy current data to the new storage" IsChecked="{Binding CopyData, Mode=TwoWay}" />
+        <Button Classes="accent" Content="Apply" Command="{Binding ApplyCommand}" />
+      </StackPanel>
+    </StackPanel>
+  </controls:SettingsCardExpander>
+</UserControl>

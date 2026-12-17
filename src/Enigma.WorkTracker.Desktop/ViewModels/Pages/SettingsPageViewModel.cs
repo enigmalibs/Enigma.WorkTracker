@@ -11,9 +11,12 @@ public sealed class SettingsPageViewModel : ObservableObject, INavigationViewMod
     public SettingsPageViewModel(SettingsSections sections)
     {
         Appearance = sections.Appearance;
+        Storage = sections.Storage;
     }
 
     public AppearanceSettingsViewModel Appearance { get; }
+
+    public StorageSettingsViewModel Storage { get; }
 
     public Task OnAppearingAsync(object? parameter = null) => Task.CompletedTask;
 

@@ -42,5 +42,8 @@
   <ItemGroup>
     <PackageVersion Include="xunit.v3" Version="4.0.4" />
     <PackageVersion Include="Microsoft.Testing.Extensions.CodeCoverage" Version="18.12.0" />
+    <!-- The Core DI test builds a real container: ServiceCollection and AddLogging. -->
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.Extensions.Logging" Version="10.0.16" />
   </ItemGroup>
 </Project>

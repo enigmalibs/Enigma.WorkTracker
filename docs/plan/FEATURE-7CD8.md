@@ -252,7 +252,7 @@ Files under `Storage/Sql/`. Do **not** port `IDbConnectionFactory.cs`, `Database
 
 ## PHASE04 — Storage settings & wiring
 
-**Status:** TODO
+**Status:** DONE
 **Branch:** `feature/feature-7cd8-phase04-storage-wiring`
 
 ### Steps

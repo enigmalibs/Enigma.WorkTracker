@@ -9,6 +9,8 @@
     <PackageReference Include="xunit.v3" />
     <!-- Coverage: recommended, included by house default; drop it if the project collects no coverage. -->
     <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="Microsoft.Extensions.Logging" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/Enigma.WorkTracker.Core/Enigma.WorkTracker.Core.csproj" />

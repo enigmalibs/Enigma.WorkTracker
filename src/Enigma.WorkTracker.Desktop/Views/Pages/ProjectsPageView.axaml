@@ -3,6 +3,7 @@
              xmlns:vm="using:Enigma.WorkTracker.Desktop.ViewModels.Pages"
              xmlns:projects="using:Enigma.WorkTracker.Desktop.ViewModels.Projects"
              xmlns:tasks="using:Enigma.WorkTracker.Desktop.ViewModels.Tasks"
+             xmlns:followUps="using:Enigma.WorkTracker.Desktop.ViewModels.FollowUps"
              xmlns:controls="using:Enigma.WorkTracker.Desktop.Controls"
              xmlns:editors="using:Enigma.Avalonia.Desktop.Controls.Editors"
              xmlns:domain="using:Enigma.WorkTracker.Core.Domain"
@@ -339,6 +340,98 @@
                            HorizontalAlignment="Center"
                            VerticalAlignment="Center"
                            Text="No task matches" />
+              </Panel>
+            </DockPanel>
+          </TabItem>
+          <TabItem Header="Timeline">
+            <DockPanel DataContext="{Binding TopicPane.Timeline}" x:DataType="projects:TopicTimelineViewModel" Margin="0,8,0,0">
+              <WrapPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,12" ItemSpacing="8" LineSpacing="8">
+                <Button Classes="accent" VerticalAlignment="Center" Command="{Binding NewFollowUpCommand}">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <ei:Icon Kind="Plus" Size="16" VerticalAlignment="Center" />
+                    <TextBlock Text="New follow-up" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+                <editors:TextEditor Width="260"
+                                    VerticalAlignment="Center"
+                                    Text="{Binding SearchText, Mode=TwoWay}"
+                                    PlaceholderText="Search follow-ups"
+                                    AutomationProperties.Name="Search follow-ups">
+                  <editors:TextEditor.LeadingContent>
+                    <ei:Icon Kind="MagnifyingGlass" Size="16" />
+                  </editors:TextEditor.LeadingContent>
+                </editors:TextEditor>
+                <TextBlock Classes="caption" VerticalAlignment="Center" Text="{Binding CountText}" />
+              </WrapPanel>
+              <Panel>
+                <ScrollViewer>
+                  <ItemsControl ItemsSource="{Binding CardsView.View}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="followUps:FollowUpCardViewModel">
+                        <Grid ColumnDefinitions="150,*" Margin="0,0,0,8">
+                          <TextBlock Grid.Column="0"
+                                     Classes="caption"
+                                     Margin="0,12,12,0"
+                                     VerticalAlignment="Top"
+                                     TextWrapping="Wrap"
+                                     Text="{Binding DateText}" />
+                          <Border Grid.Column="1" Classes="card">
+                            <StackPanel Spacing="6">
+                              <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8">
+                                <Button Grid.Column="0"
+                                        Classes="row-title"
+                                        VerticalAlignment="Center"
+                                        IsVisible="{Binding HasDescription}"
+                                        Command="{Binding ToggleCommand}"
+                                        AutomationProperties.Name="{Binding ToggleText}"
+                                        ToolTip.Tip="{Binding ToggleText}">
+                                  <Panel>
+                                    <ei:Icon Kind="CaretRight" Size="14" IsVisible="{Binding !IsExpanded}" />
+                                    <ei:Icon Kind="CaretDown" Size="14" IsVisible="{Binding IsExpanded}" />
+                                  </Panel>
+                                </Button>
+                                <TextBlock Grid.Column="1"
+                                           FontWeight="SemiBold"
+                                           VerticalAlignment="Center"
+                                           Text="{Binding Title}"
+                                           TextTrimming="CharacterEllipsis" />
+                                <Button Grid.Column="2"
+                                        VerticalAlignment="Center"
+                                        Command="{Binding EditCommand}"
+                                        AutomationProperties.Name="Edit"
+                                        ToolTip.Tip="Edit">
+                                  <ei:Icon Kind="PencilSimple" Size="16" />
+                                </Button>
+                                <Button Grid.Column="3"
+                                        VerticalAlignment="Center"
+                                        Command="{Binding DeleteCommand}"
+                                        AutomationProperties.Name="Delete"
+                                        ToolTip.Tip="Delete">
+                                  <ei:Icon Kind="Trash" Size="16" />
+                                </Button>
+                              </Grid>
+                              <TextBlock Classes="caption"
+                                         IsVisible="{Binding !IsExpanded}"
+                                         Text="{Binding Preview}"
+                                         TextTrimming="CharacterEllipsis" />
+                              <controls:MarkdownView IsVisible="{Binding IsExpanded}" Markdown="{Binding RenderedDescription}" />
+                            </StackPanel>
+                          </Border>
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </ScrollViewer>
+                <StackPanel Spacing="12" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding HasNoFollowUp}">
+                  <TextBlock Classes="caption" FontSize="14" HorizontalAlignment="Center" Text="No follow-up in this topic" />
+                  <Button HorizontalAlignment="Center" Content="New follow-up" Command="{Binding NewFollowUpCommand}" />
+                </StackPanel>
+                <TextBlock IsVisible="{Binding ShowsNoMatch}"
+                           Classes="caption"
+                           FontSize="14"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           Text="No follow-up matches" />
               </Panel>
             </DockPanel>
           </TabItem>

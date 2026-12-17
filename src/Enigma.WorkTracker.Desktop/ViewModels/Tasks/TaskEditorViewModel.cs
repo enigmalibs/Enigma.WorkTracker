@@ -124,17 +124,7 @@ public sealed class TaskEditorViewModel : ObservableValidator
         WorkspaceOverview overview = await _workspace.GetOverviewAsync(includeArchived: true, cancellationToken);
         IReadOnlyList<TagUsage> tags = await _tasks.GetTagsAsync(cancellationToken);
 
-        // Archived topics, and topics of archived projects, are offered only when they are the current value.
-        Topics =
-        [
-            .. overview.Projects.SelectMany(project => project.Topics
-                .Where(topic => (!project.Project.IsArchived && !topic.Topic.IsArchived) || topic.Topic.Id == currentTopic)
-                .Select(topic => new EditorOption<Guid>(
-                    topic.Topic.Id,
-                    project.Project.IsArchived || topic.Topic.IsArchived
-                        ? $"{project.Project.Name} › {topic.Topic.Name} (archived)"
-                        : $"{project.Project.Name} › {topic.Topic.Name}"))),
-        ];
+        Topics = TopicOptions.Build(overview, currentTopic);
         TagSuggestions = [.. tags.Take(MaxTagSuggestions).Select(usage => new TagSuggestionViewModel(usage.Tag, ToggleTag))];
 
         SelectedTopic = Topics.FirstOrDefault(option => option.Value == currentTopic);

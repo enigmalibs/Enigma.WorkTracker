@@ -8,9 +8,10 @@ namespace Enigma.WorkTracker.Desktop.ViewModels.Projects;
 /// <summary>The right pane of the Projects page when a topic is selected.</summary>
 public sealed class TopicPaneViewModel : ObservableObject
 {
-    public TopicPaneViewModel(TopicTasksViewModel tasks)
+    public TopicPaneViewModel(TopicTasksViewModel tasks, TopicTimelineViewModel timeline)
     {
         Tasks = tasks;
+        Timeline = timeline;
     }
 
     /// <summary>"Project › Topic".</summary>
@@ -36,6 +37,9 @@ public sealed class TopicPaneViewModel : ObservableObject
     /// <summary>The Tasks tab.</summary>
     public TopicTasksViewModel Tasks { get; }
 
+    /// <summary>The Timeline tab.</summary>
+    public TopicTimelineViewModel Timeline { get; }
+
     /// <summary>Shows <paramref name="topic"/> and loads its tabs.</summary>
     public Task ShowAsync(TopicNodeViewModel topic)
     {
@@ -45,7 +49,7 @@ public sealed class TopicPaneViewModel : ObservableObject
         CountsText = string.Create(
             CultureInfo.CurrentCulture,
             $"{topic.OpenTasks} open {Plural(topic.OpenTasks, "task")} · {topic.Overview.ClosedTasks} closed · {topic.FollowUps} {Plural(topic.FollowUps, "follow-up")}");
-        return Tasks.LoadAsync(topic.Id);
+        return Task.WhenAll(Tasks.LoadAsync(topic.Id), Timeline.LoadAsync(topic.Id));
     }
 
     private static string Plural(int count, string noun) => count == 1 ? noun : noun + "s";

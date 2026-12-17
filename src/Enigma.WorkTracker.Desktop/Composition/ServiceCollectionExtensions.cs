@@ -2,11 +2,13 @@ using Enigma.Avalonia.Desktop.Services;
 using Enigma.WorkTracker.Desktop.Navigation;
 using Enigma.WorkTracker.Desktop.Services;
 using Enigma.WorkTracker.Desktop.ViewModels;
+using Enigma.WorkTracker.Desktop.ViewModels.FollowUps;
 using Enigma.WorkTracker.Desktop.ViewModels.Pages;
 using Enigma.WorkTracker.Desktop.ViewModels.Projects;
 using Enigma.WorkTracker.Desktop.ViewModels.Settings;
 using Enigma.WorkTracker.Desktop.ViewModels.Tasks;
 using Enigma.WorkTracker.Desktop.Views;
+using Enigma.WorkTracker.Desktop.Views.FollowUps;
 using Enigma.WorkTracker.Desktop.Views.Pages;
 using Enigma.WorkTracker.Desktop.Views.Tasks;
 using Microsoft.Extensions.DependencyInjection;
@@ -43,6 +45,9 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<ITaskEditorDialog, TaskEditorDialog>();
             services.AddTransient<TaskEditorViewModel>();
             services.AddTransient<TaskEditorView>();
+            services.AddSingleton<IFollowUpEditorDialog, FollowUpEditorDialog>();
+            services.AddTransient<FollowUpEditorViewModel>();
+            services.AddTransient<FollowUpEditorView>();
 
             services.AddTransient<DashboardPageView>();
             services.AddSingleton<DashboardPageViewModel>();
@@ -50,6 +55,7 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<ProjectsPageViewModel>();
             services.AddSingleton<TopicPaneViewModel>();
             services.AddSingleton<TopicTasksViewModel>();
+            services.AddSingleton<TopicTimelineViewModel>();
             services.AddTransient<SettingsPageView>();
             services.AddSingleton<SettingsPageViewModel>();
 

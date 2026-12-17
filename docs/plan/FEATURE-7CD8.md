@@ -1,6 +1,6 @@
 # FEATURE-7CD8 — Storage back-ends
 
-**Status:** TODO
+**Status:** IN PROGRESS
 **Type:** FEATURE
 **Branch:** one per phase — `feature/feature-7cd8-phase01-json-storage`, `feature/feature-7cd8-phase02-sql-sqlite`, `feature/feature-7cd8-phase03-sql-server-engines`, `feature/feature-7cd8-phase04-storage-wiring`, `feature/feature-7cd8-phase05-storage-settings-ui`
 **Run:** feature/2026-12-17-feature-0f8a-plus-6
@@ -108,7 +108,7 @@ describes a target without its credentials and clears the connection pool.
 
 ## PHASE01 — JSON file storage
 
-**Status:** TODO
+**Status:** DONE
 **Branch:** `feature/feature-7cd8-phase01-json-storage`
 
 ### Steps

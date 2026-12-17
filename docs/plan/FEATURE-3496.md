@@ -146,7 +146,7 @@ line when the Projects page is visible with a selection: `Open in the app: proje
 
 ## PHASE02 — Project & topic tool operations
 
-**Status:** TODO
+**Status:** DONE
 **Branch:** `feature/feature-3496-phase02-workspace-tools`
 
 ### Steps

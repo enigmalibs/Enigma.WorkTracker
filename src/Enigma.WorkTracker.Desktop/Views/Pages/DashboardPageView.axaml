@@ -1,10 +1,153 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Enigma.WorkTracker.Desktop.ViewModels.Pages"
+             xmlns:dashboard="using:Enigma.WorkTracker.Desktop.ViewModels.Dashboard"
+             xmlns:ei="https://github.com/josueclement/Enigma.Icons"
              x:Class="Enigma.WorkTracker.Desktop.Views.Pages.DashboardPageView"
              x:DataType="vm:DashboardPageViewModel">
-  <StackPanel Margin="24" Spacing="8">
-    <TextBlock Classes="page-title" Text="Dashboard" />
-    <TextBlock Classes="caption" Text="Nothing to show yet." />
-  </StackPanel>
+  <UserControl.Styles>
+    <Style Selector="TextBlock.tile-count">
+      <Setter Property="FontSize" Value="28" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="TextBlock.tile-count.alert">
+      <Setter Property="Foreground" Value="{DynamicResource EnigmaErrorBrush}" />
+    </Style>
+    <Style Selector="ei|Icon.critical">
+      <Setter Property="Foreground" Value="{DynamicResource EnigmaErrorBrush}" />
+    </Style>
+    <Style Selector="ei|Icon.high">
+      <Setter Property="Foreground" Value="{DynamicResource EnigmaWarningBrush}" />
+    </Style>
+    <!-- The location is a link-like button: no fill, underlined when hovered. -->
+    <Style Selector="Button.link">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Foreground" Value="{DynamicResource EnigmaAccentBrush}" />
+    </Style>
+    <Style Selector="Button.link:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.link:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.link:pointerover TextBlock">
+      <Setter Property="TextDecorations" Value="Underline" />
+    </Style>
+  </UserControl.Styles>
+
+  <DockPanel Margin="24">
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="0,0,0,16">
+      <StackPanel Grid.Column="0" Spacing="2">
+        <TextBlock Classes="page-title" Text="Dashboard" />
+        <TextBlock Classes="caption" Text="{Binding TodayText}" />
+      </StackPanel>
+      <Button Grid.Column="1"
+              VerticalAlignment="Center"
+              Command="{Binding RefreshCommand}"
+              AutomationProperties.Name="Refresh"
+              ToolTip.Tip="Refresh (F5)">
+        <ei:Icon Kind="ArrowClockwise" Size="16" />
+      </Button>
+    </Grid>
+
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,*,*,*" ColumnSpacing="12" Margin="0,0,0,16">
+      <Border Grid.Column="0" Classes="card" Padding="16,12">
+        <StackPanel Spacing="2">
+          <TextBlock Classes="tile-count" Classes.alert="{Binding HasOverdue}" Text="{Binding OverdueCount}" />
+          <TextBlock Classes="caption" Text="Overdue" />
+        </StackPanel>
+      </Border>
+      <Border Grid.Column="1" Classes="card" Padding="16,12">
+        <StackPanel Spacing="2">
+          <TextBlock Classes="tile-count" Text="{Binding DueTodayCount}" />
+          <TextBlock Classes="caption" Text="Due today" />
+        </StackPanel>
+      </Border>
+      <Border Grid.Column="2" Classes="card" Padding="16,12">
+        <StackPanel Spacing="2">
+          <TextBlock Classes="tile-count" Text="{Binding DueSoonCount}" />
+          <TextBlock Classes="caption" Text="Due soon" />
+        </StackPanel>
+      </Border>
+      <Border Grid.Column="3" Classes="card" Padding="16,12">
+        <StackPanel Spacing="2">
+          <TextBlock Classes="tile-count" Text="{Binding BlockedCount}" />
+          <TextBlock Classes="caption" Text="Blocked" />
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <Panel>
+      <ScrollViewer IsVisible="{Binding !IsEmpty}">
+        <ItemsControl ItemsSource="{Binding Groups}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="dashboard:ReminderGroupViewModel">
+              <StackPanel Spacing="6" Margin="0,0,0,16">
+                <TextBlock Classes="section-title" Text="{Binding Title}" />
+                <ItemsControl ItemsSource="{Binding Items}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="dashboard:ReminderItemViewModel">
+                      <Border Classes="card" Margin="0,0,0,6" Padding="12,8">
+                        <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="12">
+                          <ei:Icon Grid.Column="0"
+                                   Kind="{Binding Icon}"
+                                   Size="20"
+                                   VerticalAlignment="Center"
+                                   Classes.critical="{Binding IsCritical}"
+                                   Classes.high="{Binding IsHigh}" />
+                          <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                            <WrapPanel Orientation="Horizontal" ItemSpacing="12" LineSpacing="2">
+                              <Button Classes="link"
+                                      Command="{Binding OpenTopicCommand}"
+                                      AutomationProperties.Name="{Binding OpenTopicAutomationName}"
+                                      ToolTip.Tip="Open the topic">
+                                <TextBlock FontSize="12" Text="{Binding Location}" TextTrimming="CharacterEllipsis" />
+                              </Button>
+                              <TextBlock Classes="caption" VerticalAlignment="Center" Text="{Binding Detail}" />
+                              <TextBlock Classes="caption" VerticalAlignment="Center" Text="{Binding DateLabel}" IsVisible="{Binding HasDate}" />
+                              <ItemsControl VerticalAlignment="Center" IsVisible="{Binding HasTags}" ItemsSource="{Binding Tags}">
+                                <ItemsControl.ItemsPanel>
+                                  <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal" Spacing="4" />
+                                  </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                  <DataTemplate x:DataType="x:String">
+                                    <Border Classes="chip">
+                                      <TextBlock Classes="caption" Text="{Binding}" />
+                                    </Border>
+                                  </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                              </ItemsControl>
+                            </WrapPanel>
+                          </StackPanel>
+                          <Button Grid.Column="2" VerticalAlignment="Center" Content="Open" Command="{Binding OpenCommand}" />
+                          <Button Grid.Column="3"
+                                  VerticalAlignment="Center"
+                                  Command="{Binding CompleteCommand}"
+                                  AutomationProperties.Name="Mark as done"
+                                  ToolTip.Tip="Mark as done">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                              <ei:Icon Kind="CheckCircle" Size="16" VerticalAlignment="Center" />
+                              <TextBlock Text="Done" VerticalAlignment="Center" />
+                            </StackPanel>
+                          </Button>
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+      <TextBlock IsVisible="{Binding IsEmpty}"
+                 Classes="caption"
+                 FontSize="14"
+                 HorizontalAlignment="Center"
+                 VerticalAlignment="Center"
+                 Text="Nothing needs your attention." />
+    </Panel>
+  </DockPanel>
 </UserControl>

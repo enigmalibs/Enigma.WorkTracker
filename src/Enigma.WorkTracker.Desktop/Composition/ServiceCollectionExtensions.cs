@@ -41,6 +41,7 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<IUserFeedback, UserFeedback>();
             services.AddSingleton<IPageNavigator, PageNavigator>();
             services.AddSingleton<StartupService>();
+            services.AddSingleton<ReminderFeed>();
             services.AddSingleton<IWorkspaceEditor, WorkspaceEditor>();
             services.AddSingleton<ITaskEditorDialog, TaskEditorDialog>();
             services.AddTransient<TaskEditorViewModel>();

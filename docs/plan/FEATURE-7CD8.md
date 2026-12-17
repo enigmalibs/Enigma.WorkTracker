@@ -143,7 +143,7 @@ describes a target without its credentials and clears the connection pool.
 
 ## PHASE02 — SQL storage on SQLite
 
-**Status:** TODO
+**Status:** DONE
 **Branch:** `feature/feature-7cd8-phase02-sql-sqlite`
 
 ### Steps

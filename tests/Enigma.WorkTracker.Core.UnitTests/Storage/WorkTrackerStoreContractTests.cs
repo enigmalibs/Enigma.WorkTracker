@@ -268,14 +268,18 @@ public abstract class WorkTrackerStoreContractTests
         Assert.Equal("A", (await store.Projects.GetAsync(project.Id, Ct))!.Name);
     }
 
+    /// <summary>
+    /// Items are created in time order, as the services create them: a SQL table has no insertion order, so
+    /// the SQL store lists by <c>created_at</c>, which then matches the order the JSON store keeps.
+    /// </summary>
     [Fact]
     public async Task GetAll_KeepsTheInsertionOrder_InEveryRepository()
     {
         await using IWorkTrackerStore store = await OpenAsync();
-        Project[] projects = [.. Enumerable.Range(0, 5).Select(i => MinimalProject() with { Name = $"P{i}" })];
-        Topic[] topics = [.. Enumerable.Range(0, 5).Select(i => MinimalTopic() with { Name = $"T{i}" })];
-        TaskItem[] tasks = [.. Enumerable.Range(0, 5).Select(i => MinimalTask() with { Title = $"Task {i}" })];
-        FollowUp[] followUps = [.. Enumerable.Range(0, 5).Select(i => MinimalFollowUp() with { Title = $"F{i}" })];
+        Project[] projects = [.. Enumerable.Range(0, 5).Select(i => MinimalProject() with { Name = $"P{i}", CreatedAt = Created.AddMinutes(i) })];
+        Topic[] topics = [.. Enumerable.Range(0, 5).Select(i => MinimalTopic() with { Name = $"T{i}", CreatedAt = Created.AddMinutes(i) })];
+        TaskItem[] tasks = [.. Enumerable.Range(0, 5).Select(i => MinimalTask() with { Title = $"Task {i}", CreatedAt = Created.AddMinutes(i) })];
+        FollowUp[] followUps = [.. Enumerable.Range(0, 5).Select(i => MinimalFollowUp() with { Title = $"F{i}", CreatedAt = Created.AddMinutes(i) })];
         for (int i = 0; i < 5; i++)
         {
             await store.Projects.InsertAsync(projects[i], Ct);

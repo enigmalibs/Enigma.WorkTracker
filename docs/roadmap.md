@@ -11,7 +11,7 @@
 | - PHASE04    | Reminder engine                  | DONE        | (in FEATURE-4B5E.md)      |
 | FEATURE-7CD8 | Storage back-ends                | IN PROGRESS | docs/plan/FEATURE-7CD8.md |
 | - PHASE01    | JSON file storage                | DONE        | (in FEATURE-7CD8.md)      |
-| - PHASE02    | SQL storage on SQLite            | TODO        | (in FEATURE-7CD8.md)      |
+| - PHASE02    | SQL storage on SQLite            | DONE        | (in FEATURE-7CD8.md)      |
 | - PHASE03    | PostgreSQL, SQL Server & MySQL   | TODO        | (in FEATURE-7CD8.md)      |
 | - PHASE04    | Storage settings & wiring        | TODO        | (in FEATURE-7CD8.md)      |
 | - PHASE05    | Storage settings UI & startup    | TODO        | (in FEATURE-7CD8.md)      |

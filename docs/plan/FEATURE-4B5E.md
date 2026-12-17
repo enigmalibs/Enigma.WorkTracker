@@ -3,6 +3,7 @@
 **Status:** TODO
 **Type:** FEATURE
 **Branch:** one per phase — `feature/feature-4b5e-phase01-domain-model`, `feature/feature-4b5e-phase02-project-topic-services`, `feature/feature-4b5e-phase03-task-followup-services`, `feature/feature-4b5e-phase04-reminder-engine`
+**Run:** feature/2026-12-17-feature-0f8a-plus-6
 
 ## Objective
 

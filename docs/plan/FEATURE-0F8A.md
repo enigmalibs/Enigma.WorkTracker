@@ -3,6 +3,7 @@
 **Status:** TODO
 **Type:** FEATURE
 **Branch:** one per phase — `feature/feature-0f8a-phase01-solution-skeleton`, `feature/feature-0f8a-phase02-settings-store`, `feature/feature-0f8a-phase03-desktop-shell`
+**Run:** feature/2026-12-17-feature-0f8a-plus-6
 
 ## Objective
 

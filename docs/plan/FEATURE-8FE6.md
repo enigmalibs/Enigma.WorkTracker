@@ -3,6 +3,7 @@
 **Status:** TODO
 **Type:** FEATURE
 **Branch:** one per phase — `feature/feature-8fe6-phase01-reminder-list`, `feature/feature-8fe6-phase02-filters-reminder-settings`
+**Run:** feature/2026-12-17-feature-0f8a-plus-6
 
 ## Objective
 

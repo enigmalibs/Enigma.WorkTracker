@@ -148,7 +148,7 @@ honest when the entry is written days or weeks later.
 
 ## PHASE02 — Project & topic services
 
-**Status:** TODO
+**Status:** DONE
 **Branch:** `feature/feature-4b5e-phase02-project-topic-services`
 
 ### Steps

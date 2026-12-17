@@ -1,6 +1,6 @@
 # FEATURE-0F8A — Solution bootstrap & app shell
 
-**Status:** TODO
+**Status:** IN PROGRESS
 **Type:** FEATURE
 **Branch:** one per phase — `feature/feature-0f8a-phase01-solution-skeleton`, `feature/feature-0f8a-phase02-settings-store`, `feature/feature-0f8a-phase03-desktop-shell`
 **Run:** feature/2026-12-17-feature-0f8a-plus-6
@@ -56,7 +56,7 @@ They apply to every step that says "port".
 
 ## PHASE01 — Repo config & solution skeleton
 
-**Status:** TODO
+**Status:** DONE
 **Branch:** `feature/feature-0f8a-phase01-solution-skeleton`
 
 ### Steps

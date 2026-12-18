@@ -74,7 +74,7 @@
 | - PHASE01    | Time-ordered ids (UUID v7)             | DONE        | (in FEATURE-1AE3.md)      |
 | - PHASE02    | Exchange file and export service       | DONE        | (in FEATURE-1AE3.md)      |
 | - PHASE03    | Import service: create or update by id | DONE        | (in FEATURE-1AE3.md)      |
-| - PHASE04    | Selection tree with cascading checks   | TODO        | (in FEATURE-1AE3.md)      |
+| - PHASE04    | Selection tree with cascading checks   | DONE        | (in FEATURE-1AE3.md)      |
 | - PHASE05    | Export button and dialog               | TODO        | (in FEATURE-1AE3.md)      |
 | - PHASE06    | Import button, dialog and confirmation | TODO        | (in FEATURE-1AE3.md)      |
 | FEATURE-1E74 | Release 2.0.0                          | TODO        | docs/plan/FEATURE-1E74.md |

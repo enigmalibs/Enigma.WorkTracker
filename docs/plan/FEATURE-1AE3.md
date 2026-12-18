@@ -307,7 +307,7 @@ All new files are in `src/Enigma.WorkTracker.Core/Exchange/`, namespace
 
 ## PHASE04 — Selection tree with cascading checks
 
-**Status:** TODO
+**Status:** DONE
 **Branch:** `feature/feature-1ae3-phase04-selection-tree`
 
 ### Steps

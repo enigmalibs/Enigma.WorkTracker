@@ -3,6 +3,7 @@
 **Status:** TODO
 **Type:** FEATURE
 **Branch:** one per phase — `feature/feature-e2fc-phase01-topic-page`, `feature/feature-e2fc-phase02-split-view`, `feature/feature-e2fc-phase03-task-rows`, `feature/feature-e2fc-phase04-timeline-expanders`, `feature/feature-e2fc-phase05-project-tiles`, `feature/feature-e2fc-phase06-drag-reorder`
+**Run:** feature/2026-12-18-feature-e378-plus-3
 
 ## Objective
 

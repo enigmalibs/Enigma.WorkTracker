@@ -3,6 +3,7 @@
 **Status:** TODO
 **Type:** FEATURE
 **Branch:** one per phase — `feature/feature-8cfa-phase01-kind-domain-storage`, `feature/feature-8cfa-phase02-kind-assistant`, `feature/feature-8cfa-phase03-kind-picker-icons`
+**Run:** feature/2026-12-18-feature-e378-plus-3
 
 ## Objective
 

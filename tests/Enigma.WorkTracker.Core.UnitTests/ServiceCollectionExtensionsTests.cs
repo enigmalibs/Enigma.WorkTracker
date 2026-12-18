@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Threading.Tasks;
+using Enigma.WorkTracker.Core.Exchange;
 using Enigma.WorkTracker.Core.Reminders;
 using Enigma.WorkTracker.Core.Services;
 using Enigma.WorkTracker.Core.Settings;
@@ -46,6 +47,7 @@ public sealed class ServiceCollectionExtensionsTests : IDisposable
         Assert.NotNull(provider.GetRequiredService<ITaskService>());
         Assert.NotNull(provider.GetRequiredService<IFollowUpService>());
         Assert.NotNull(provider.GetRequiredService<IReminderService>());
+        Assert.IsType<WorkspaceExchangeService>(provider.GetRequiredService<IWorkspaceExchangeService>());
     }
 
     [Fact]

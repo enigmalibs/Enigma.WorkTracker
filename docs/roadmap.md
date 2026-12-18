@@ -72,7 +72,7 @@
 | FEATURE-CD2D | Release 1.2.0                          | DONE        | docs/plan/FEATURE-CD2D.md |
 | FEATURE-1AE3 | Import and export                      | IN PROGRESS | docs/plan/FEATURE-1AE3.md |
 | - PHASE01    | Time-ordered ids (UUID v7)             | DONE        | (in FEATURE-1AE3.md)      |
-| - PHASE02    | Exchange file and export service       | TODO        | (in FEATURE-1AE3.md)      |
+| - PHASE02    | Exchange file and export service       | DONE        | (in FEATURE-1AE3.md)      |
 | - PHASE03    | Import service: create or update by id | TODO        | (in FEATURE-1AE3.md)      |
 | - PHASE04    | Selection tree with cascading checks   | TODO        | (in FEATURE-1AE3.md)      |
 | - PHASE05    | Export button and dialog               | TODO        | (in FEATURE-1AE3.md)      |

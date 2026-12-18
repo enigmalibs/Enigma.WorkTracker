@@ -138,7 +138,7 @@ their topics, the tasks and timeline items of each topic), everything selected b
 
 ## PHASE02 — Exchange file and export service
 
-**Status:** TODO
+**Status:** DONE
 **Branch:** `feature/feature-1ae3-phase02-exchange-file`
 
 ### Steps

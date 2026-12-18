@@ -1,4 +1,5 @@
 using System;
+using Enigma.WorkTracker.Core.Exchange;
 using Enigma.WorkTracker.Core.Reminders;
 using Enigma.WorkTracker.Core.Services;
 using Enigma.WorkTracker.Core.Settings;
@@ -46,6 +47,7 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<ITaskService, TaskService>();
             services.AddSingleton<IFollowUpService, FollowUpService>();
             services.AddSingleton<IReminderService, ReminderService>();
+            services.AddSingleton<IWorkspaceExchangeService, WorkspaceExchangeService>();
             return services;
         }
     }

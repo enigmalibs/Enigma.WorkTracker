@@ -16,6 +16,12 @@ internal static class DomainRules
     public const int TagMaxLength = 40;
     public const int MaxTagsPerTask = 20;
 
+    /// <summary>The earliest year a follow-up's date may have.</summary>
+    public const int MinFollowUpYear = 1900;
+
+    /// <summary>The latest year a follow-up's date may have.</summary>
+    public const int MaxFollowUpYear = 2200;
+
     /// <summary>Trims the value; an empty result becomes <see langword="null"/>.</summary>
     public static string? TrimToNull(string? value)
     {

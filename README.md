@@ -50,13 +50,14 @@ The tests run on the Microsoft Testing Platform (see `global.json`). Tests that 
 
 ## Publish
 
-The publish script runs `dotnet publish` from any directory: a Release build compiled ReadyToRun, which
+The publish scripts run `dotnet publish` from any directory: a Release build compiled ReadyToRun, which
 runs on the installed .NET 10 and ASP.NET Core 10 runtimes, with the application icon beside the
 executable as `app.ico`.
 
 | Platform | Script | Result |
 |----------|--------|--------|
 | Windows | `packaging\windows\publish.ps1` or `publish.bat` | `src\Enigma.WorkTracker.Desktop\bin\Release\net10.0\win-x64\publish\` |
+| Linux | `packaging/linux/publish.sh` | `src/Enigma.WorkTracker.Desktop/bin/Release/net10.0/linux-x64/publish/` |
 
 ## Windows installer
 
@@ -82,6 +83,30 @@ application does not touch it.
 # Under Windows PowerShell's default execution policy, which refuses local scripts:
 powershell -ExecutionPolicy Bypass -File packaging\windows\buildmsi.ps1
 ```
+
+## Install on Linux
+
+`packaging/linux/install.sh` builds the application from this repository and installs it for you (no
+root, no `sudo`, nothing outside your home directory), so that **Enigma Work Tracker** is in your
+application launcher:
+
+```bash
+./packaging/linux/install.sh
+```
+
+| What | Where (`XDG_DATA_HOME` and `XDG_BIN_HOME` are honoured) |
+|------|---------------------------------------------------------|
+| The application | `~/.local/share/enigma-work-tracker` |
+| A launcher command, `enigma-work-tracker` | `~/.local/bin/enigma-work-tracker` |
+| The desktop entry | `~/.local/share/applications/enigma-work-tracker.desktop` |
+| The icon, in eight sizes | `~/.local/share/icons/hicolor/<N>x<N>/apps/enigma-work-tracker.png` |
+
+By default the .NET runtimes are bundled with the application (about 150 MB), so it runs whatever is
+installed on the machine. `--framework-dependent` builds against the installed .NET 10 and ASP.NET
+Core 10 runtimes instead (about 46 MB); `--from DIR` installs a directory you published yourself, and
+`--rid` picks another runtime identifier. Run the installer again to upgrade in place.
+`./packaging/linux/uninstall.sh` removes those four things and nothing else: your data in
+`~/.config/Enigma.WorkTracker` (or in `ENIGMA_WORKTRACKER_HOME`) is left as it is.
 
 ## Where the data lives
 
@@ -172,7 +197,7 @@ Every deletion it makes is written to the log.
 | `src/Enigma.WorkTracker.Desktop` | The Avalonia desktop application. |
 | `tests/Enigma.WorkTracker.Core.UnitTests` | xUnit v3 tests of the Core. |
 | `tests/Enigma.WorkTracker.Assistant.UnitTests` | xUnit v3 tests of the Assistant. |
-| `packaging/` | The application icon's sources (`packaging/icon/`), the Windows publish and installer scripts with Enigma.Msi's worker (`packaging/windows/`), and the Linux launcher icons (`packaging/linux/icons/`). |
+| `packaging/` | The application icon's sources (`packaging/icon/`), the Windows publish and installer scripts with Enigma.Msi's worker (`packaging/windows/`), and the Linux publish and install scripts with their desktop entry and icons (`packaging/linux/`). |
 | `docs/` | The roadmap (`docs/roadmap.md`), one plan per work item (`docs/plan/`) and one completion record per delivered piece (`docs/done/`). |
 
 ## Tests that need something external

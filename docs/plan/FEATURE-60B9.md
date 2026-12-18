@@ -1,6 +1,6 @@
 # FEATURE-60B9 — App icon and packaging scripts
 
-**Status:** IN PROGRESS
+**Status:** DONE
 **Type:** FEATURE
 **Branch:** one per phase — `feature/feature-60b9-phase01-app-icon`, `feature/feature-60b9-phase02-windows-packaging`, `feature/feature-60b9-phase03-linux-packaging`
 **Run:** feature/2026-12-18-cards-packaging-release
@@ -108,7 +108,7 @@ and uninstall, all copied from GitClient's and adapted.
 
 ## PHASE03 — Linux publish and install scripts
 
-**Status:** TODO
+**Status:** DONE
 **Branch:** `feature/feature-60b9-phase03-linux-packaging`
 
 ### Steps

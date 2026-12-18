@@ -9,7 +9,6 @@ using Enigma.WorkTracker.Desktop.ViewModels.Projects;
 using Enigma.WorkTracker.Desktop.ViewModels.Settings;
 using Enigma.WorkTracker.Desktop.ViewModels.Tasks;
 using Enigma.WorkTracker.Desktop.Views;
-using Enigma.WorkTracker.Desktop.Views.FollowUps;
 using Enigma.WorkTracker.Desktop.Views.Pages;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -45,9 +44,7 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<ReminderFeed>();
             services.AddSingleton<IWorkspaceEditor, WorkspaceEditor>();
             services.AddTransient<TaskEditorViewModel>();
-            services.AddSingleton<IFollowUpEditorDialog, FollowUpEditorDialog>();
             services.AddTransient<FollowUpEditorViewModel>();
-            services.AddTransient<FollowUpEditorView>();
             services.AddSingleton<IAssistantAppContext, AssistantAppContext>();
             services.AddSingleton<IFolderLauncher, FolderLauncher>();
             services.AddSingleton<AssistantPanelViewModel>();
@@ -60,6 +57,8 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<TopicPageViewModel>();
             services.AddTransient<TaskEditorPageView>();
             services.AddTransient<TaskEditorPageViewModel>();
+            services.AddTransient<FollowUpEditorPageView>();
+            services.AddTransient<FollowUpEditorPageViewModel>();
             services.AddSingleton<TopicPaneViewModel>();
             services.AddSingleton<TopicTasksViewModel>();
             services.AddSingleton<TopicTimelineViewModel>();

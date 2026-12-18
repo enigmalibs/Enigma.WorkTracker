@@ -18,6 +18,9 @@ public interface IPageNavigator
     /// <summary>Loads the task editor and shows its page; reports an error and stays when the task cannot be opened.</summary>
     Task OpenTaskEditorAsync(TaskEditorRequest request);
 
+    /// <summary>Loads the follow-up editor and shows its page; reports an error and stays when the follow-up cannot be opened.</summary>
+    Task OpenFollowUpEditorAsync(FollowUpEditorRequest request);
+
     /// <summary>Leaves an editor page: back to the Dashboard, or to the page of <paramref name="topicId"/>.</summary>
     void ReturnFromEditor(EditorOrigin origin, Guid topicId);
 

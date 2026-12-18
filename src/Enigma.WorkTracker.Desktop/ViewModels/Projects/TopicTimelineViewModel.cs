@@ -11,6 +11,7 @@ using Enigma.Avalonia.Desktop.Data;
 using Enigma.WorkTracker.Core.Domain;
 using Enigma.WorkTracker.Core.Services;
 using Enigma.WorkTracker.Core.Storage;
+using Enigma.WorkTracker.Desktop.Navigation;
 using Enigma.WorkTracker.Desktop.Services;
 using Enigma.WorkTracker.Desktop.ViewModels.FollowUps;
 
@@ -20,16 +21,16 @@ namespace Enigma.WorkTracker.Desktop.ViewModels.Projects;
 public sealed class TopicTimelineViewModel : ObservableObject
 {
     private readonly IFollowUpService _followUps;
-    private readonly IFollowUpEditorDialog _editor;
+    private readonly IPageNavigator _navigator;
     private readonly IUserFeedback _feedback;
     private readonly FollowUpCardActions _actions;
     private string _searchTerm = string.Empty;
     private int _loadVersion;
 
-    public TopicTimelineViewModel(IFollowUpService followUps, IFollowUpEditorDialog editor, IUserFeedback feedback)
+    public TopicTimelineViewModel(IFollowUpService followUps, IPageNavigator navigator, IUserFeedback feedback)
     {
         _followUps = followUps;
-        _editor = editor;
+        _navigator = navigator;
         _feedback = feedback;
         _actions = new FollowUpCardActions(OnEditAsync, OnDeleteAsync);
 
@@ -167,12 +168,15 @@ public sealed class TopicTimelineViewModel : ObservableObject
     {
         if (TopicId is { } topicId)
         {
-            // The services' change notification reloads the page, and this list with it.
-            await _editor.ShowCreateAsync(topicId);
+            // The topic page reloads when the editor returns to it.
+            await _navigator.OpenFollowUpEditorAsync(new FollowUpEditorRequest(topicId, null));
         }
     }
 
-    private Task OnEditAsync(Guid followUpId) => _editor.ShowEditAsync(followUpId);
+    private Task OnEditAsync(Guid followUpId)
+        => TopicId is { } topicId
+            ? _navigator.OpenFollowUpEditorAsync(new FollowUpEditorRequest(topicId, followUpId))
+            : Task.CompletedTask;
 
     private async Task OnDeleteAsync(FollowUpCardViewModel card)
     {

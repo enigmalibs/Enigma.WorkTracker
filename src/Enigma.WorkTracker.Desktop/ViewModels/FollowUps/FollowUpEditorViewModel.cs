@@ -13,7 +13,7 @@ using Enigma.WorkTracker.Desktop.Presentation;
 namespace Enigma.WorkTracker.Desktop.ViewModels.FollowUps;
 
 /// <summary>
-/// The form of the follow-up dialog. The date is entered as a day, an optional time and an "approximate"
+/// The form of the follow-up editor page. The date is entered as a day, an optional time and an "approximate"
 /// flag; <see cref="FollowUpDate.Compose"/> turns them into the stored date and precision.
 /// </summary>
 public sealed class FollowUpEditorViewModel : ObservableValidator
@@ -105,7 +105,7 @@ public sealed class FollowUpEditorViewModel : ObservableValidator
         }
     } = string.Empty;
 
-    /// <summary>Why the service refused the last save; shown above the fields when the dialog opens again.</summary>
+    /// <summary>Why the service refused the last save; shown above the fields.</summary>
     public string? Error
     {
         get;

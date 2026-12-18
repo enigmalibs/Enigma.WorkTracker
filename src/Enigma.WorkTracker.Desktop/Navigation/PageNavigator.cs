@@ -81,6 +81,20 @@ public sealed class PageNavigator : IPageNavigator
         await _navigation.NavigateToAsync(page);
     }
 
+    public async Task OpenFollowUpEditorAsync(FollowUpEditorRequest request)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        FollowUpEditorPageViewModel viewModel = _services.GetRequiredService<FollowUpEditorPageViewModel>();
+        if (!await viewModel.LoadAsync(request))
+        {
+            return;
+        }
+
+        FollowUpEditorPageView page = _services.GetRequiredService<FollowUpEditorPageView>();
+        page.DataContext = viewModel;
+        await _navigation.NavigateToAsync(page);
+    }
+
     public void ReturnFromEditor(EditorOrigin origin, Guid topicId)
     {
         if (origin == EditorOrigin.Dashboard)

@@ -101,7 +101,7 @@ public sealed class TaskService : ITaskService
             DateTimeOffset now = _time.GetUtcNow();
             task = new TaskItem
             {
-                Id = Guid.NewGuid(),
+                Id = EntityId.New(now),
                 TopicId = clean.TopicId,
                 Title = clean.Title,
                 Description = clean.Description,

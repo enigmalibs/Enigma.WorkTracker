@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Enigma.WorkTracker.Core.Domain;
 using Enigma.WorkTracker.Core.Services;
+using Enigma.WorkTracker.Core.UnitTests.Domain;
 using Enigma.WorkTracker.Core.UnitTests.Fakes;
 using Xunit;
 
@@ -43,6 +44,15 @@ public sealed class TaskServiceTests : IDisposable
         Assert.Equal("Write the report", task.Title);
         Assert.Null(task.Requester);
         Assert.Null(task.Description);
+    }
+
+    [Fact]
+    public async Task Create_GivesATimeOrderedId()
+    {
+        TaskItem task = await _service.CreateAsync(Draft("Write the report"), Ct);
+
+        Assert.Equal(7, task.Id.Version);
+        Assert.Equal(Start.ToUnixTimeMilliseconds(), EntityIdTests.TimestampOf(task.Id));
     }
 
     [Fact]

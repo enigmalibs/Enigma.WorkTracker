@@ -95,7 +95,7 @@ public sealed class TopicService : ITopicService
             DateTimeOffset now = _time.GetUtcNow();
             topic = new Topic
             {
-                Id = Guid.NewGuid(),
+                Id = EntityId.New(now),
                 ProjectId = clean.ProjectId,
                 Name = clean.Name,
                 Description = clean.Description,

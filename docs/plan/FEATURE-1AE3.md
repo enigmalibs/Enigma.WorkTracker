@@ -1,8 +1,9 @@
 # FEATURE-1AE3 — Import and export
 
-**Status:** TODO
+**Status:** DONE
 **Type:** FEATURE
 **Branch:** one per phase — `feature/feature-1ae3-phase01-time-ordered-ids`, `feature/feature-1ae3-phase02-exchange-file`, `feature/feature-1ae3-phase03-import-service`, `feature/feature-1ae3-phase04-selection-tree`, `feature/feature-1ae3-phase05-export-dialog`, `feature/feature-1ae3-phase06-import-dialog`
+**Run:** feature/2026-12-18-feature-1ae3-feature-1e74
 
 ## Objective
 
@@ -103,7 +104,7 @@ their topics, the tasks and timeline items of each topic), everything selected b
 
 ## PHASE01 — Time-ordered ids (UUID v7)
 
-**Status:** TODO
+**Status:** DONE
 **Branch:** `feature/feature-1ae3-phase01-time-ordered-ids`
 
 ### Steps
@@ -137,7 +138,7 @@ their topics, the tasks and timeline items of each topic), everything selected b
 
 ## PHASE02 — Exchange file and export service
 
-**Status:** TODO
+**Status:** DONE
 **Branch:** `feature/feature-1ae3-phase02-exchange-file`
 
 ### Steps
@@ -236,7 +237,7 @@ All new files are in `src/Enigma.WorkTracker.Core/Exchange/`, namespace
 
 ## PHASE03 — Import service: create or update by id
 
-**Status:** TODO
+**Status:** DONE
 **Branch:** `feature/feature-1ae3-phase03-import-service`
 
 ### Steps
@@ -306,7 +307,7 @@ All new files are in `src/Enigma.WorkTracker.Core/Exchange/`, namespace
 
 ## PHASE04 — Selection tree with cascading checks
 
-**Status:** TODO
+**Status:** DONE
 **Branch:** `feature/feature-1ae3-phase04-selection-tree`
 
 ### Steps
@@ -361,7 +362,7 @@ All new files are in `src/Enigma.WorkTracker.Core/Exchange/`, namespace
 
 ## PHASE05 — Export button and dialog
 
-**Status:** TODO
+**Status:** DONE
 **Branch:** `feature/feature-1ae3-phase05-export-dialog`
 
 ### Steps
@@ -452,7 +453,7 @@ All new files are in `src/Enigma.WorkTracker.Core/Exchange/`, namespace
 
 ## PHASE06 — Import button, dialog and confirmation
 
-**Status:** TODO
+**Status:** DONE
 **Branch:** `feature/feature-1ae3-phase06-import-dialog`
 
 ### Steps

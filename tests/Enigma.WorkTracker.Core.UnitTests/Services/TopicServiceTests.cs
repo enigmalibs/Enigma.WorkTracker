@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Enigma.WorkTracker.Core.Domain;
 using Enigma.WorkTracker.Core.Services;
+using Enigma.WorkTracker.Core.UnitTests.Domain;
 using Enigma.WorkTracker.Core.UnitTests.Fakes;
 using Xunit;
 
@@ -48,6 +49,17 @@ public sealed class TopicServiceTests : IDisposable
         Assert.Equal(
             [(DataEntityKind.Topic, DataChangeKind.Created, third.Id), (DataEntityKind.Topic, DataChangeKind.Created, first.Id)],
             _notifier.Events);
+    }
+
+    [Fact]
+    public async Task Create_GivesATimeOrderedId()
+    {
+        Project erp = await AddProjectAsync("ERP");
+
+        Topic topic = await _service.CreateAsync(new TopicDraft { ProjectId = erp.Id, Name = "Training" }, Ct);
+
+        Assert.Equal(7, topic.Id.Version);
+        Assert.Equal(Start.ToUnixTimeMilliseconds(), EntityIdTests.TimestampOf(topic.Id));
     }
 
     [Fact]

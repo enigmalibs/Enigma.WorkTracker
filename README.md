@@ -2,7 +2,7 @@
 
 Enigma Work Tracker is a desktop application to track your work by project and topic. Each topic holds its tasks and a timeline of follow-ups: calls, meetings, decisions, notes. A Dashboard shows what needs attention, and an AI assistant reads and changes your data through your own Claude subscription.
 
-> **What's new in 1.2** — the application calls itself Enigma Work Tracker in its title bar and messages, and Settings › About shows its version and build. See RELEASENOTES.md.
+> **What's new in 2.0** — export your projects, topics, tasks and timeline to one file and import them again, matched by id. See RELEASENOTES.md.
 
 ## Concepts
 
@@ -18,6 +18,7 @@ Enigma Work Tracker is a desktop application to track your work by project and t
   - `Exact`: the date and time are known;
   - `Day`: the day is known, not the time;
   - `Approximate`: the day is an estimate.
+- **Ids**: every project, topic, task and follow-up gets an id when it is created, and keeps it for life: a version 7 UUID, which starts with its creation time, so ids sort in creation order (the idea of a ULID, in the standard UUID form). Export and import match items by their id.
 - **Archive or delete**: archiving a project or a topic hides it, with its tasks and follow-ups. Nothing is removed: the Projects page shows archived items when "Show archived" is checked, and they can be unarchived.
   - Deleting cannot be undone.
   - Deleting a project deletes its topics and all their tasks and follow-ups.
@@ -159,6 +160,39 @@ Choose where the data is kept in Settings › Storage.
 
 **What was tested.** The test suite runs the storage contract on JSON files and on SQLite. The PostgreSQL, SQL Server and MySQL stores were **not** run against a real server during development: their SQL statements and connection handling are covered by statement tests. Their contract tests exist but are skipped unless you point them at a server (see below).
 
+## Import and export
+
+The Projects page has two buttons for moving data between homes, computers or storages:
+- **Export** opens a tree of your projects, topics, tasks and timelines, archived ones included. Choose what goes in, press **Export**, then pick the file.
+- **Import** asks for a file, then shows the same tree with the file's content. Items already stored here carry an "Update" chip, and the summary above the tree counts them.
+
+Everything is checked at first. **Select all** and **Select none** reset the tree; Space toggles the selected row. Two rules keep a selection whole:
+1. unchecking an item unchecks everything under it;
+2. checking an item checks everything under it and every item above it: a task never travels without its topic and project.
+
+A dash means the item is selected but not everything under it, such as a topic without its tasks.
+
+**What an import does:**
+- it matches items by id: an unknown id is created, a known id is replaced by the file's version, timestamps included. When the selection holds items that already exist, a confirmation "Update existing items" gives their counts first;
+- it never deletes or archives anything the file does not hold;
+- what exists keeps its position; new projects and topics go last, in the file's order;
+- a project name already used by another project here, or a topic name already used in the same project, is refused before anything is written: the dialog opens again with the reason above the tree. Rename the item, or leave it out;
+- a storage error stops it half-way, leaving what it wrote: import the same file again to finish it.
+
+**The file** is plain, unencrypted JSON (`.json`), readable by any editor. It holds the selected projects, topics, tasks and follow-ups, and nothing from the settings. A file from a newer version of Enigma Work Tracker is refused. Its shape, shortened:
+
+```json
+{
+  "format": "enigma-work-tracker",
+  "formatVersion": 1,
+  "appVersion": "2.0.0",
+  "projects": [ { "id": "…", "name": "…", "description": null, "sortOrder": 0, "isArchived": false, "createdAt": "…", "updatedAt": "…" } ],
+  "topics": [ { "id": "…", "projectId": "…", "name": "…" } ],
+  "tasks": [ { "id": "…", "topicId": "…", "title": "…", "status": "Todo", "tags": [] } ],
+  "followUps": [ { "id": "…", "topicId": "…", "occurredAt": "2026-12-12T14:37:00", "precision": "Exact", "title": "…" } ]
+}
+```
+
 ## Assistant
 
 **How it works.** The assistant runs Claude Code on your computer, with your Claude subscription. The app hosts a local MCP server, through which Claude Code reads and changes your data. The server listens on `127.0.0.1` only, on a random port, and requires a token renewed at each start.
@@ -194,7 +228,7 @@ Every deletion it makes is written to the log.
 
 | Path | Contents |
 |------|----------|
-| `src/Enigma.WorkTracker.Core` | The domain model, the services, the reminder engine, the settings and the five storage providers. |
+| `src/Enigma.WorkTracker.Core` | The domain model, the services, the reminder engine, the settings, the five storage providers, and the import and export. |
 | `src/Enigma.WorkTracker.Assistant` | The Claude Code client, the assistant's tool operations and the in-process MCP server. |
 | `src/Enigma.WorkTracker.Desktop` | The Avalonia desktop application. |
 | `tests/Enigma.WorkTracker.Core.UnitTests` | xUnit v3 tests of the Core. |

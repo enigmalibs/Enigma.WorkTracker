@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Enigma.WorkTracker.Core.Domain;
 using Enigma.WorkTracker.Core.Services;
+using Enigma.WorkTracker.Core.UnitTests.Domain;
 using Enigma.WorkTracker.Core.UnitTests.Fakes;
 using Xunit;
 
@@ -48,6 +49,15 @@ public sealed class FollowUpServiceTests : IDisposable
         Assert.Equal(Start, followUp.UpdatedAt);
         Assert.Equal(followUp, await _service.GetAsync(followUp.Id, Ct));
         Assert.Equal([(DataEntityKind.FollowUp, DataChangeKind.Created, followUp.Id)], _notifier.Events);
+    }
+
+    [Fact]
+    public async Task Create_GivesATimeOrderedId()
+    {
+        FollowUp followUp = await _service.CreateAsync(Draft("Kick-off call"), Ct);
+
+        Assert.Equal(7, followUp.Id.Version);
+        Assert.Equal(Start.ToUnixTimeMilliseconds(), EntityIdTests.TimestampOf(followUp.Id));
     }
 
     [Fact]

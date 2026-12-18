@@ -40,9 +40,6 @@ public interface IFollowUpService
 /// <summary>Default <see cref="IFollowUpService"/>.</summary>
 public sealed class FollowUpService : IFollowUpService
 {
-    private const int MinYear = 1900;
-    private const int MaxYear = 2200;
-
     private readonly IWorkTrackerStore _store;
     private readonly IDataChangeNotifier _notifier;
     private readonly TimeProvider _time;
@@ -98,7 +95,7 @@ public sealed class FollowUpService : IFollowUpService
             DateTimeOffset now = _time.GetUtcNow();
             followUp = new FollowUp
             {
-                Id = Guid.NewGuid(),
+                Id = EntityId.New(now),
                 TopicId = clean.TopicId,
                 OccurredAt = clean.OccurredAt,
                 Precision = clean.Precision,
@@ -270,9 +267,9 @@ public sealed class FollowUpService : IFollowUpService
             errors.Add("The kind is not valid.");
         }
 
-        if (clean.OccurredAt.Year is < MinYear or > MaxYear)
+        if (clean.OccurredAt.Year is < DomainRules.MinFollowUpYear or > DomainRules.MaxFollowUpYear)
         {
-            errors.Add(string.Create(CultureInfo.InvariantCulture, $"The date must be between {MinYear} and {MaxYear}."));
+            errors.Add(string.Create(CultureInfo.InvariantCulture, $"The date must be between {DomainRules.MinFollowUpYear} and {DomainRules.MaxFollowUpYear}."));
         }
 
         if (await _store.Topics.GetAsync(clean.TopicId, cancellationToken).ConfigureAwait(false) is null)

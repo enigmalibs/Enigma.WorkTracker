@@ -1,0 +1,51 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Enigma.WorkTracker.Desktop.ViewModels.Exchange"
+             xmlns:ei="https://github.com/josueclement/Enigma.Icons"
+             x:Class="Enigma.WorkTracker.Desktop.Views.Exchange.ExchangeDialogView"
+             x:DataType="vm:ExchangeDialogViewModel"
+             Width="640">
+  <StackPanel Spacing="12">
+    <TextBlock IsVisible="{Binding HasError}"
+               Text="{Binding Error}"
+               TextWrapping="Wrap"
+               Foreground="{DynamicResource EnigmaErrorBrush}" />
+
+    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+      <TextBlock Grid.Column="0"
+                 Classes="caption"
+                 Text="{Binding Summary}"
+                 TextWrapping="Wrap"
+                 VerticalAlignment="Center" />
+      <Button Grid.Column="1" Content="Select all" Command="{Binding SelectAllCommand}" VerticalAlignment="Center" />
+      <Button Grid.Column="2" Content="Select none" Command="{Binding SelectNoneCommand}" VerticalAlignment="Center" />
+    </Grid>
+
+    <!-- Arrows move between rows; Space toggles the selected row (code behind); a click on a box toggles it. -->
+    <TreeView x:Name="NodeTree" Height="420" ItemsSource="{Binding Roots}">
+      <TreeView.Styles>
+        <Style Selector="TreeViewItem" x:DataType="vm:ExchangeNodeViewModel">
+          <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+          <Setter Property="AutomationProperties.Name" Value="{Binding Label}" />
+        </Style>
+      </TreeView.Styles>
+      <TreeView.ItemTemplate>
+        <TreeDataTemplate x:DataType="vm:ExchangeNodeViewModel" ItemsSource="{Binding Children}">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <CheckBox IsChecked="{Binding IsChecked, Mode=TwoWay}"
+                      IsThreeState="False"
+                      Focusable="False"
+                      AutomationProperties.Name="{Binding Label}"
+                      VerticalAlignment="Center" />
+            <ei:Icon Kind="{Binding Icon}" Size="16" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+            <TextBlock Classes="caption" Text="{Binding Caption}" VerticalAlignment="Center" />
+            <Border Classes="chip" IsVisible="{Binding Exists}" VerticalAlignment="Center">
+              <TextBlock Text="Update" FontSize="12" />
+            </Border>
+          </StackPanel>
+        </TreeDataTemplate>
+      </TreeView.ItemTemplate>
+    </TreeView>
+  </StackPanel>
+</UserControl>

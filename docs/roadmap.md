@@ -70,11 +70,11 @@
 | - PHASE01    | Display name Enigma Work Tracker       | DONE   | (in FEATURE-B59D.md)      |
 | - PHASE02    | About dialog                           | DONE   | (in FEATURE-B59D.md)      |
 | FEATURE-CD2D | Release 1.2.0                          | DONE   | docs/plan/FEATURE-CD2D.md |
-| FEATURE-1AE3 | Import and export                      | TODO   | docs/plan/FEATURE-1AE3.md |
-| - PHASE01    | Time-ordered ids (UUID v7)             | TODO   | (in FEATURE-1AE3.md)      |
-| - PHASE02    | Exchange file and export service       | TODO   | (in FEATURE-1AE3.md)      |
-| - PHASE03    | Import service: create or update by id | TODO   | (in FEATURE-1AE3.md)      |
-| - PHASE04    | Selection tree with cascading checks   | TODO   | (in FEATURE-1AE3.md)      |
-| - PHASE05    | Export button and dialog               | TODO   | (in FEATURE-1AE3.md)      |
-| - PHASE06    | Import button, dialog and confirmation | TODO   | (in FEATURE-1AE3.md)      |
-| FEATURE-1E74 | Release 2.0.0                          | TODO   | docs/plan/FEATURE-1E74.md |
+| FEATURE-1AE3 | Import and export                      | DONE   | docs/plan/FEATURE-1AE3.md |
+| - PHASE01    | Time-ordered ids (UUID v7)             | DONE   | (in FEATURE-1AE3.md)      |
+| - PHASE02    | Exchange file and export service       | DONE   | (in FEATURE-1AE3.md)      |
+| - PHASE03    | Import service: create or update by id | DONE   | (in FEATURE-1AE3.md)      |
+| - PHASE04    | Selection tree with cascading checks   | DONE   | (in FEATURE-1AE3.md)      |
+| - PHASE05    | Export button and dialog               | DONE   | (in FEATURE-1AE3.md)      |
+| - PHASE06    | Import button, dialog and confirmation | DONE   | (in FEATURE-1AE3.md)      |
+| FEATURE-1E74 | Release 2.0.0                          | DONE   | docs/plan/FEATURE-1E74.md |

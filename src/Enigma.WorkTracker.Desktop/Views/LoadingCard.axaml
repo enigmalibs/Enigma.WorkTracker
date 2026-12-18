@@ -5,7 +5,7 @@
              VerticalAlignment="Center">
   <Border Classes="card" Padding="24,20" MinWidth="280">
     <StackPanel Spacing="12">
-      <TextBlock Text="Loading your data…" HorizontalAlignment="Center" />
+      <TextBlock x:Name="MessageText" Text="Loading your data…" HorizontalAlignment="Center" />
       <ProgressBar IsIndeterminate="True" />
     </StackPanel>
   </Border>

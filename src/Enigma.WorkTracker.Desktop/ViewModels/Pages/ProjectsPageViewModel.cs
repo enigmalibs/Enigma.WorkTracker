@@ -43,6 +43,7 @@ public sealed class ProjectsPageViewModel : ObservableObject, INavigationViewMod
 
         RefreshCommand = new AsyncRelayCommand(ReloadAsync);
         NewProjectCommand = new AsyncRelayCommand(OnNewProjectAsync);
+        ImportCommand = new AsyncRelayCommand(OnImportAsync);
         ExportCommand = new AsyncRelayCommand(_exchanger.ExportAsync, () => !IsEmpty);
         NewTopicCommand = new AsyncRelayCommand<WorkspaceNodeViewModel?>(OnNewTopicAsync);
         EditCommand = new AsyncRelayCommand<WorkspaceNodeViewModel?>(OnEditAsync);
@@ -107,6 +108,9 @@ public sealed class ProjectsPageViewModel : ObservableObject, INavigationViewMod
     IAsyncRelayCommand IRefreshablePage.RefreshCommand => RefreshCommand;
 
     public AsyncRelayCommand NewProjectCommand { get; }
+
+    /// <summary>Imports projects, topics, tasks and follow-ups from a file; always enabled.</summary>
+    public AsyncRelayCommand ImportCommand { get; }
 
     /// <summary>Exports projects, topics, tasks and follow-ups to a file; disabled when there is no project.</summary>
     public AsyncRelayCommand ExportCommand { get; }
@@ -268,6 +272,14 @@ public sealed class ProjectsPageViewModel : ObservableObject, INavigationViewMod
         if (await _editor.CreateProjectAsync() is { } id)
         {
             await RevealAfterReloadAsync(id);
+        }
+    }
+
+    private async Task OnImportAsync()
+    {
+        if (await _exchanger.ImportAsync())
+        {
+            await ReloadAsync();
         }
     }
 

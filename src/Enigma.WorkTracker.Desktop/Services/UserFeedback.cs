@@ -6,11 +6,12 @@ using Avalonia.Threading;
 using Enigma.Avalonia.Desktop.Controls.ContentDialog;
 using Enigma.Avalonia.Desktop.Controls.InfoBar;
 using Enigma.Avalonia.Desktop.Services;
+using Enigma.WorkTracker.Desktop.Views;
 using Microsoft.Extensions.Logging;
 
 namespace Enigma.WorkTracker.Desktop.Services;
 
-/// <summary>Default <see cref="IUserFeedback"/> over the window's InfoBar and ContentDialog hosts.</summary>
+/// <summary>Default <see cref="IUserFeedback"/> over the window's InfoBar, ContentDialog and Overlay hosts.</summary>
 public sealed class UserFeedback : IUserFeedback
 {
     private static readonly TimeSpan SuccessDuration = TimeSpan.FromSeconds(4);
@@ -18,12 +19,14 @@ public sealed class UserFeedback : IUserFeedback
 
     private readonly IInfoBarService _infoBar;
     private readonly IContentDialogService _dialogs;
+    private readonly IOverlayService _overlay;
     private readonly ILogger<UserFeedback> _logger;
 
-    public UserFeedback(IInfoBarService infoBar, IContentDialogService dialogs, ILogger<UserFeedback> logger)
+    public UserFeedback(IInfoBarService infoBar, IContentDialogService dialogs, IOverlayService overlay, ILogger<UserFeedback> logger)
     {
         _infoBar = infoBar;
         _dialogs = dialogs;
+        _overlay = overlay;
         _logger = logger;
     }
 
@@ -58,6 +61,20 @@ public sealed class UserFeedback : IUserFeedback
             dialog.DefaultButton = DefaultButton.Primary;
         });
         return result == DialogResult.Primary;
+    }
+
+    public async Task<T> RunBusyAsync<T>(string message, Func<Task<T>> work)
+    {
+        ArgumentNullException.ThrowIfNull(work);
+        await _overlay.ShowAsync(new LoadingCard { Message = message });
+        try
+        {
+            return await work();
+        }
+        finally
+        {
+            await _overlay.HideAsync();
+        }
     }
 
     private void Show(string? title, string message, InfoBarSeverity severity, TimeSpan? duration)

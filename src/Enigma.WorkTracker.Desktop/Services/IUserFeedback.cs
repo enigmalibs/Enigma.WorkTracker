@@ -4,8 +4,8 @@ using System.Threading.Tasks;
 namespace Enigma.WorkTracker.Desktop.Services;
 
 /// <summary>
-/// The one way ViewModels talk to the user: notifications in the window's InfoBar and confirmations in
-/// its dialog. The InfoBar calls return at once; the bar stays up on its own.
+/// The one way ViewModels talk to the user: notifications in the window's InfoBar, confirmations in its
+/// dialog and a busy card in its overlay. The InfoBar calls return at once; the bar stays up on its own.
 /// </summary>
 public interface IUserFeedback
 {
@@ -22,4 +22,7 @@ public interface IUserFeedback
 
     /// <summary>Asks for a confirmation; <see langword="true"/> only when the confirm button was pressed.</summary>
     Task<bool> ConfirmAsync(string title, string message, string confirmText);
+
+    /// <summary>Runs <paramref name="work"/> behind a card showing <paramref name="message"/> over the whole window.</summary>
+    Task<T> RunBusyAsync<T>(string message, Func<Task<T>> work);
 }

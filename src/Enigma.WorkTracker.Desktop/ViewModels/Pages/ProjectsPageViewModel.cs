@@ -22,6 +22,7 @@ public sealed class ProjectsPageViewModel : ObservableObject, INavigationViewMod
 
     private readonly IWorkspaceService _workspace;
     private readonly IWorkspaceEditor _editor;
+    private readonly IWorkspaceExchanger _exchanger;
     private readonly IPageNavigator _navigator;
     private readonly WorkspaceNodeCommands _nodeCommands;
     private DispatcherTimer? _reloadTimer;
@@ -31,15 +32,18 @@ public sealed class ProjectsPageViewModel : ObservableObject, INavigationViewMod
     private Guid? _pendingReveal;
     private List<Guid> _allProjectIds = [];
 
-    public ProjectsPageViewModel(IWorkspaceService workspace, IWorkspaceEditor editor, IDataChangeNotifier notifier, IPageNavigator navigator)
+    public ProjectsPageViewModel(IWorkspaceService workspace, ProjectsPageActions actions, IDataChangeNotifier notifier, IPageNavigator navigator)
     {
+        ArgumentNullException.ThrowIfNull(actions);
         ArgumentNullException.ThrowIfNull(notifier);
         _workspace = workspace;
-        _editor = editor;
+        _editor = actions.Editor;
+        _exchanger = actions.Exchanger;
         _navigator = navigator;
 
         RefreshCommand = new AsyncRelayCommand(ReloadAsync);
         NewProjectCommand = new AsyncRelayCommand(OnNewProjectAsync);
+        ExportCommand = new AsyncRelayCommand(_exchanger.ExportAsync, () => !IsEmpty);
         NewTopicCommand = new AsyncRelayCommand<WorkspaceNodeViewModel?>(OnNewTopicAsync);
         EditCommand = new AsyncRelayCommand<WorkspaceNodeViewModel?>(OnEditAsync);
         ToggleArchivedCommand = new AsyncRelayCommand<WorkspaceNodeViewModel?>(OnToggleArchivedAsync);
@@ -71,7 +75,17 @@ public sealed class ProjectsPageViewModel : ObservableObject, INavigationViewMod
     public bool IsLoading { get; private set => SetProperty(ref field, value); }
 
     /// <summary>No project at all, archived ones included.</summary>
-    public bool IsEmpty { get; private set => SetProperty(ref field, value); }
+    public bool IsEmpty
+    {
+        get;
+        private set
+        {
+            if (SetProperty(ref field, value))
+            {
+                ExportCommand.NotifyCanExecuteChanged();
+            }
+        }
+    }
 
     /// <summary>Why the last load failed; <see langword="null"/> after a successful one.</summary>
     public string? LoadError
@@ -93,6 +107,9 @@ public sealed class ProjectsPageViewModel : ObservableObject, INavigationViewMod
     IAsyncRelayCommand IRefreshablePage.RefreshCommand => RefreshCommand;
 
     public AsyncRelayCommand NewProjectCommand { get; }
+
+    /// <summary>Exports projects, topics, tasks and follow-ups to a file; disabled when there is no project.</summary>
+    public AsyncRelayCommand ExportCommand { get; }
 
     /// <summary>A new topic in the given node's project: the project itself, or the topic's project.</summary>
     public AsyncRelayCommand<WorkspaceNodeViewModel?> NewTopicCommand { get; }

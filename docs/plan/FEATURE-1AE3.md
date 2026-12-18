@@ -362,7 +362,7 @@ All new files are in `src/Enigma.WorkTracker.Core/Exchange/`, namespace
 
 ## PHASE05 — Export button and dialog
 
-**Status:** TODO
+**Status:** DONE
 **Branch:** `feature/feature-1ae3-phase05-export-dialog`
 
 ### Steps

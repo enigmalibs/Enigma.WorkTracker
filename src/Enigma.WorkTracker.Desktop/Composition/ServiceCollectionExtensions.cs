@@ -43,6 +43,8 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<ReminderFeedTriggers>();
             services.AddSingleton<ReminderFeed>();
             services.AddSingleton<IWorkspaceEditor, WorkspaceEditor>();
+            services.AddSingleton<IWorkspaceExchanger, WorkspaceExchanger>();
+            services.AddSingleton<ProjectsPageActions>();
             services.AddTransient<TaskEditorViewModel>();
             services.AddTransient<FollowUpEditorViewModel>();
             services.AddSingleton<IAssistantAppContext, AssistantAppContext>();

@@ -60,5 +60,5 @@
 | - PHASE03    | Linux publish and install scripts    | DONE        | (in FEATURE-60B9.md)      |
 | FEATURE-50BD | First release 1.0.0                  | IN PROGRESS | docs/plan/FEATURE-50BD.md |
 | - PHASE01    | Dependency refresh and license audit | DONE        | (in FEATURE-50BD.md)      |
-| - PHASE02    | Version, release notes and README    | TODO        | (in FEATURE-50BD.md)      |
+| - PHASE02    | Version, release notes and README    | DONE        | (in FEATURE-50BD.md)      |
 | - PHASE03    | Release runbook and pre-flight       | TODO        | (in FEATURE-50BD.md)      |

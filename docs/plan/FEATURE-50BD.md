@@ -73,7 +73,7 @@ release notes and the README written, and a release runbook that says what to me
 
 ## PHASE02 — Version, release notes and README
 
-**Status:** TODO
+**Status:** DONE
 **Branch:** `feature/feature-50bd-phase02-release-notes`
 
 ### Steps

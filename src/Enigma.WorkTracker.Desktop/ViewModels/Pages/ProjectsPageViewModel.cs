@@ -29,6 +29,7 @@ public sealed class ProjectsPageViewModel : ObservableObject, INavigationViewMod
     private bool _reloading;
     private bool _reloadQueued;
     private Guid? _pendingReveal;
+    private List<Guid> _allProjectIds = [];
 
     public ProjectsPageViewModel(IWorkspaceService workspace, IWorkspaceEditor editor, IDataChangeNotifier notifier, IPageNavigator navigator)
     {
@@ -113,6 +114,48 @@ public sealed class ProjectsPageViewModel : ObservableObject, INavigationViewMod
 
     public Task<bool> OnDisappearingAsync() => Task.FromResult(true);
 
+    /// <summary>
+    /// Moves a dragged project among the projects, or a dragged topic among its project's topics, into the gap
+    /// <paramref name="slot"/> of the rows shown: 0 is before the first, the row count after the last.
+    /// </summary>
+    public async Task MoveToSlotAsync(WorkspaceNodeViewModel node, int slot)
+    {
+        bool moved = false;
+        switch (node)
+        {
+            case ProjectNodeViewModel project:
+            {
+                int offset = SiblingReorder.Offset(_allProjectIds, [.. Projects.Select(p => p.Id)], project.Id, slot);
+                if (offset != 0)
+                {
+                    moved = await _editor.MoveProjectAsync(project.Id, offset);
+                }
+
+                break;
+            }
+
+            case TopicNodeViewModel topic when Projects.FirstOrDefault(p => p.Id == topic.ProjectId) is { } parent:
+            {
+                int offset = SiblingReorder.Offset(
+                    [.. parent.Overview.Topics.Select(t => t.Topic.Id)],
+                    [.. parent.Topics.Select(t => t.Id)],
+                    topic.Id,
+                    slot);
+                if (offset != 0)
+                {
+                    moved = await _editor.MoveTopicAsync(topic.Id, offset);
+                }
+
+                break;
+            }
+        }
+
+        if (moved)
+        {
+            await ReloadAsync();
+        }
+    }
+
     private void RestartReloadTimer()
     {
         // Created here, on the UI thread that owns it. Restarting it makes a burst of changes one reload.
@@ -172,6 +215,7 @@ public sealed class ProjectsPageViewModel : ObservableObject, INavigationViewMod
         // A project seen before keeps its state; a new one is expanded unless it is archived.
         HashSet<Guid> known = [.. Projects.Select(project => project.Id)];
         HashSet<Guid> expanded = [.. Projects.Where(project => project.IsExpanded).Select(project => project.Id)];
+        _allProjectIds = [.. overview.Projects.Select(p => p.Project.Id)];
 
         Projects.Clear();
         foreach (ProjectOverview project in overview.Projects.Where(p => _showArchived || !p.Project.IsArchived))

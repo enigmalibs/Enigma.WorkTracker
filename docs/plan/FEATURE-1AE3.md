@@ -237,7 +237,7 @@ All new files are in `src/Enigma.WorkTracker.Core/Exchange/`, namespace
 
 ## PHASE03 — Import service: create or update by id
 
-**Status:** TODO
+**Status:** DONE
 **Branch:** `feature/feature-1ae3-phase03-import-service`
 
 ### Steps

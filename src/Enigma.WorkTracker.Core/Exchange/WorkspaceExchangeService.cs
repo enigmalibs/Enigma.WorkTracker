@@ -35,6 +35,16 @@ public interface IWorkspaceExchangeService
     /// Throws an <see cref="ExchangeFileException"/> naming the file when it cannot be read or is not valid.
     /// </summary>
     Task<ImportFile> ReadFileAsync(string filePath, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Writes <paramref name="data"/> to the store, matching items by id: an unknown id is created, a stored id is
+    /// replaced by the given version (timestamps included); nothing is deleted. An existing project or topic keeps
+    /// its position; a new one goes after the existing ones, in the given order. Throws a
+    /// <see cref="DomainValidationException"/>, before any write, when the data is not valid or a name is held by
+    /// another stored item. Without a transaction: parents are written first, so a failure half-way leaves a valid
+    /// tree, and importing the same data again finishes the job.
+    /// </summary>
+    Task<ImportResult> ImportAsync(WorkspaceData data, CancellationToken cancellationToken = default);
 }
 
 /// <summary>Default <see cref="IWorkspaceExchangeService"/>.</summary>
@@ -44,12 +54,18 @@ public sealed class WorkspaceExchangeService : IWorkspaceExchangeService
 
     private readonly IWorkTrackerStore _store;
     private readonly DataWriteLock _writeLock;
+    private readonly IDataChangeNotifier _notifier;
     private readonly ILogger<WorkspaceExchangeService> _logger;
 
-    public WorkspaceExchangeService(IWorkTrackerStore store, DataWriteLock writeLock, ILogger<WorkspaceExchangeService> logger)
+    public WorkspaceExchangeService(
+        IWorkTrackerStore store,
+        DataWriteLock writeLock,
+        IDataChangeNotifier notifier,
+        ILogger<WorkspaceExchangeService> logger)
     {
         _store = store;
         _writeLock = writeLock;
+        _notifier = notifier;
         _logger = logger;
     }
 
@@ -179,6 +195,54 @@ public sealed class WorkspaceExchangeService : IWorkspaceExchangeService
         return new ImportFile(data, existing);
     }
 
+    public async Task<ImportResult> ImportAsync(WorkspaceData data, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+
+        List<WrittenItem> written = [];
+
+        // One lock for the whole import (it is not re-entrant: never call ReadWorkspaceAsync from here).
+        await _writeLock.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            WorkspaceData stored = await ReadStoreAsync(cancellationToken).ConfigureAwait(false);
+            IReadOnlyList<string> errors = ExchangeValidator.Validate(data);
+            if (errors.Count == 0)
+            {
+                errors = NameClashes(data, stored);
+            }
+
+            if (errors.Count > 0)
+            {
+                throw new DomainValidationException(errors);
+            }
+
+            try
+            {
+                await WriteAsync(data, stored, written, cancellationToken).ConfigureAwait(false);
+            }
+            catch (Exception exception) when (exception is not OperationCanceledException)
+            {
+                _logger.LogError(exception, "The import stopped after writing {Count} items.", written.Count);
+                throw;
+            }
+        }
+        finally
+        {
+            _writeLock.Release();
+
+            // Also after a failure: the items written before it are stored, and the lists must follow.
+            foreach (WrittenItem item in written)
+            {
+                _notifier.Notify(item.Entity, item.Change, item.Id);
+            }
+        }
+
+        ImportResult result = new(Count(written, DataChangeKind.Created), Count(written, DataChangeKind.Updated));
+        _logger.LogInformation("Imported {Created} new items and updated {Updated}.", result.Created.Total, result.Updated.Total);
+        return result;
+    }
+
     /// <summary>
     /// The order an export writes: projects in display order; topics project by project, each in display order;
     /// tasks and follow-ups by creation time, then id. Expects closed data.
@@ -198,6 +262,115 @@ public sealed class WorkspaceExchangeService : IWorkspaceExchangeService
     {
         HashSet<Guid> stored = [.. storedIds];
         return ids.Where(stored.Contains);
+    }
+
+    // A stored item holding an imported item's name clashes, unless the import replaces that stored item too.
+    private static List<string> NameClashes(WorkspaceData data, WorkspaceData stored)
+    {
+        List<string> errors = [];
+        HashSet<Guid> importedProjects = [.. data.Projects.Select(p => p.Id)];
+        foreach (Project project in data.Projects)
+        {
+            if (stored.Projects.Any(p => !importedProjects.Contains(p.Id) && string.Equals(p.Name, project.Name, StringComparison.OrdinalIgnoreCase)))
+            {
+                errors.Add($"A project named \"{project.Name}\" already exists.");
+            }
+        }
+
+        HashSet<Guid> importedTopics = [.. data.Topics.Select(t => t.Id)];
+        Dictionary<Guid, Project> projectsById = data.Projects.ToDictionary(p => p.Id);
+        foreach (Topic topic in data.Topics)
+        {
+            if (stored.Topics.Any(t => !importedTopics.Contains(t.Id)
+                && t.ProjectId == topic.ProjectId
+                && string.Equals(t.Name, topic.Name, StringComparison.OrdinalIgnoreCase)))
+            {
+                errors.Add($"A topic named \"{topic.Name}\" already exists in the project \"{projectsById[topic.ProjectId].Name}\".");
+            }
+        }
+
+        return errors;
+    }
+
+    private static ExchangeCounts Count(List<WrittenItem> written, DataChangeKind change)
+    {
+        int Of(DataEntityKind entity) => written.Count(w => w.Entity == entity && w.Change == change);
+        return new ExchangeCounts(Of(DataEntityKind.Project), Of(DataEntityKind.Topic), Of(DataEntityKind.Task), Of(DataEntityKind.FollowUp));
+    }
+
+    // An update of an item that went away meanwhile becomes an insert, counted as created.
+    private static async Task UpsertAsync<T>(
+        IRepository<T> repository,
+        T item,
+        Guid id,
+        bool isStored,
+        DataEntityKind entity,
+        List<WrittenItem> written,
+        CancellationToken cancellationToken)
+        where T : class
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        if (isStored && await repository.UpdateAsync(item, cancellationToken).ConfigureAwait(false))
+        {
+            written.Add(new WrittenItem(entity, DataChangeKind.Updated, id));
+            return;
+        }
+
+        await repository.InsertAsync(item, cancellationToken).ConfigureAwait(false);
+        written.Add(new WrittenItem(entity, DataChangeKind.Created, id));
+    }
+
+    // Parents first: projects, topics, tasks, follow-ups. Each step leaves a valid tree.
+    private async Task WriteAsync(WorkspaceData data, WorkspaceData stored, List<WrittenItem> written, CancellationToken cancellationToken)
+    {
+        Dictionary<Guid, Project> storedProjects = stored.Projects.ToDictionary(p => p.Id);
+        int nextProject = stored.Projects.Count == 0 ? 0 : stored.Projects.Max(p => p.SortOrder) + 1;
+        List<Project> projects = ProjectService.Ordered(data.Projects);
+        foreach (Project project in projects)
+        {
+            bool isStored = storedProjects.TryGetValue(project.Id, out Project? existing);
+            Project item = project with { SortOrder = existing?.SortOrder ?? nextProject++ };
+            await UpsertAsync(_store.Projects, item, item.Id, isStored, DataEntityKind.Project, written, cancellationToken).ConfigureAwait(false);
+        }
+
+        Dictionary<Guid, Topic> storedTopics = stored.Topics.ToDictionary(t => t.Id);
+        Dictionary<Guid, int> nextTopic = [];
+        ILookup<Guid, Topic> topicsByProject = data.Topics.ToLookup(t => t.ProjectId);
+        foreach (Topic topic in projects.SelectMany(p => TopicService.Ordered(topicsByProject[p.Id])))
+        {
+            bool isStored = storedTopics.TryGetValue(topic.Id, out Topic? existing);
+            int sortOrder = existing is not null && existing.ProjectId == topic.ProjectId
+                ? existing.SortOrder
+                : NextTopicSortOrder(nextTopic, stored.Topics, topic.ProjectId);
+            Topic item = topic with { SortOrder = sortOrder };
+            await UpsertAsync(_store.Topics, item, item.Id, isStored, DataEntityKind.Topic, written, cancellationToken).ConfigureAwait(false);
+        }
+
+        HashSet<Guid> storedTasks = [.. stored.Tasks.Select(t => t.Id)];
+        foreach (TaskItem task in data.Tasks)
+        {
+            await UpsertAsync(_store.Tasks, task, task.Id, storedTasks.Contains(task.Id), DataEntityKind.Task, written, cancellationToken).ConfigureAwait(false);
+        }
+
+        HashSet<Guid> storedFollowUps = [.. stored.FollowUps.Select(f => f.Id)];
+        foreach (FollowUp followUp in data.FollowUps)
+        {
+            FollowUp item = followUp with { OccurredAt = DomainRules.NormalizeOccurredAt(followUp.OccurredAt, followUp.Precision) };
+            await UpsertAsync(_store.FollowUps, item, item.Id, storedFollowUps.Contains(item.Id), DataEntityKind.FollowUp, written, cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    // After the stored topics of the project, then counting up.
+    private static int NextTopicSortOrder(Dictionary<Guid, int> next, IReadOnlyList<Topic> storedTopics, Guid projectId)
+    {
+        if (!next.TryGetValue(projectId, out int sortOrder))
+        {
+            List<Topic> siblings = [.. storedTopics.Where(t => t.ProjectId == projectId)];
+            sortOrder = siblings.Count == 0 ? 0 : siblings.Max(t => t.SortOrder) + 1;
+        }
+
+        next[projectId] = sortOrder + 1;
+        return sortOrder;
     }
 
     private static async Task<ExchangeDocument> ReadDocumentAsync(string filePath, CancellationToken cancellationToken)
@@ -249,4 +422,7 @@ public sealed class WorkspaceExchangeService : IWorkspaceExchangeService
             _logger.LogDebug(exception, "The temporary file {File} could not be removed.", path);
         }
     }
+
+    /// <summary>One item an import wrote, in the order written: what its change notification says.</summary>
+    private readonly record struct WrittenItem(DataEntityKind Entity, DataChangeKind Change, Guid Id);
 }

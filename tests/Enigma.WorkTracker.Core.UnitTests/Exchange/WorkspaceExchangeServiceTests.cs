@@ -23,7 +23,7 @@ public sealed class WorkspaceExchangeServiceTests : IDisposable
     public WorkspaceExchangeServiceTests()
     {
         Directory.CreateDirectory(_directory);
-        _service = new WorkspaceExchangeService(_store, _writeLock, NullLogger<WorkspaceExchangeService>.Instance);
+        _service = new WorkspaceExchangeService(_store, _writeLock, new RecordingNotifier(), NullLogger<WorkspaceExchangeService>.Instance);
     }
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;

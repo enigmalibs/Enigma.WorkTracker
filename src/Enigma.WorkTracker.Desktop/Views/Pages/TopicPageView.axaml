@@ -238,33 +238,33 @@
               <ItemsControl ItemsSource="{Binding CardsView.View}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="followUps:FollowUpCardViewModel">
-                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="0,0,0,8">
-                      <enigma:SettingsCardExpander Grid.Column="0"
-                                                   Header="{Binding Title}"
-                                                   Description="{Binding Summary}"
-                                                   IconData="{Binding KindGeometry}"
-                                                   IsExpanded="{Binding IsExpanded, Mode=TwoWay}"
-                                                   AutomationProperties.Name="{Binding AutomationName}">
-                        <Panel>
-                          <controls:MarkdownView IsVisible="{Binding HasDescription}" Markdown="{Binding RenderedDescription}" />
-                          <TextBlock Classes="caption" IsVisible="{Binding !HasDescription}" Text="No description" />
-                        </Panel>
-                      </enigma:SettingsCardExpander>
-                      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Top" Margin="0,16,0,0">
-                        <Button VerticalAlignment="Center"
-                                Command="{Binding EditCommand}"
-                                AutomationProperties.Name="Edit"
-                                ToolTip.Tip="Edit">
-                          <ei:Icon Kind="PencilSimple" Size="16" />
-                        </Button>
-                        <Button VerticalAlignment="Center"
-                                Command="{Binding DeleteCommand}"
-                                AutomationProperties.Name="Delete"
-                                ToolTip.Tip="Delete">
-                          <ei:Icon Kind="Trash" Size="16" />
-                        </Button>
-                      </StackPanel>
-                    </Grid>
+                    <!-- A click toggles the card; a right click, or the menu key, opens its menu
+                         (OnTimelinePointerPressed keeps the right press from toggling it). -->
+                    <enigma:SettingsCardExpander Margin="0,0,0,8"
+                                                 Header="{Binding HeaderText}"
+                                                 Description="{Binding PreviewText}"
+                                                 IconData="{Binding KindGeometry}"
+                                                 IsExpanded="{Binding IsExpanded, Mode=TwoWay}"
+                                                 AutomationProperties.Name="{Binding AutomationName}">
+                      <enigma:SettingsCardExpander.ContextMenu>
+                        <ContextMenu>
+                          <MenuItem Header="Edit" Command="{Binding EditCommand}">
+                            <MenuItem.Icon>
+                              <ei:Icon Kind="PencilSimple" Size="16" />
+                            </MenuItem.Icon>
+                          </MenuItem>
+                          <MenuItem Header="Delete" Command="{Binding DeleteCommand}">
+                            <MenuItem.Icon>
+                              <ei:Icon Kind="Trash" Size="16" />
+                            </MenuItem.Icon>
+                          </MenuItem>
+                        </ContextMenu>
+                      </enigma:SettingsCardExpander.ContextMenu>
+                      <Panel>
+                        <controls:MarkdownView IsVisible="{Binding HasDescription}" Markdown="{Binding RenderedDescription}" />
+                        <TextBlock Classes="caption" IsVisible="{Binding !HasDescription}" Text="No description" />
+                      </Panel>
+                    </enigma:SettingsCardExpander>
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>

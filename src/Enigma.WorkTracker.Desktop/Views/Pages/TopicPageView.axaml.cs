@@ -3,7 +3,10 @@ using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
+using Enigma.Avalonia.Desktop.Controls;
 using Enigma.WorkTracker.Core.Settings;
 using Enigma.WorkTracker.Desktop.ViewModels.Pages;
 using Enigma.WorkTracker.Desktop.ViewModels.Projects;
@@ -58,6 +61,7 @@ public partial class TopicPageView : UserControl
         InitializeComponent();
         ApplyOrientation(TopicSplitOrientation.SideBySide);
         SplitGrid.SizeChanged += (_, _) => PostSplit();
+        TimelineScroll.AddHandler(PointerPressedEvent, OnTimelinePointerPressed, RoutingStrategies.Tunnel);
     }
 
     private bool IsSideBySide => _orientation == TopicSplitOrientation.SideBySide;
@@ -189,6 +193,25 @@ public partial class TopicPageView : UserControl
     // What the section needs to show its whole list: its toolbar plus the list's full extent.
     private static double NaturalHeight(Control section, ScrollViewer scroll)
         => section.Bounds.Height - scroll.Bounds.Height + Math.Max(scroll.Extent.Height, TopicSplit.EmptyList) + 2;
+
+    // A timeline card toggles on any press of its header, the right button's too: that press is kept from
+    // it, so a right click only opens the card's menu (raised on the release). Presses inside an expanded
+    // card's content are left alone.
+    private void OnTimelinePointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed || e.Source is not Visual source)
+        {
+            return;
+        }
+
+        SettingsCardExpander? card = source as SettingsCardExpander ?? source.FindAncestorOfType<SettingsCardExpander>();
+        if (card is null || (card.Content is Visual content && (ReferenceEquals(content, source) || content.IsVisualAncestorOf(source))))
+        {
+            return;
+        }
+
+        e.Handled = true;
+    }
 
     private void OnSplitterDragCompleted(object? sender, VectorEventArgs e)
     {

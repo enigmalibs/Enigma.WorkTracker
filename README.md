@@ -79,7 +79,7 @@ Choose where the data is kept in Settings › Storage.
   - an empty connection string means `worktracker.db` in the `data/` folder;
   - a relative file is resolved against the `data/` folder;
   - the folder of an absolute file is created if it is missing.
-- **PostgreSQL, SQL Server and MySQL**: the database must exist. Enigma.WorkTracker creates its tables.
+- **PostgreSQL, SQL Server and MySQL**: the database must exist. Enigma.WorkTracker creates its tables. A database created by an earlier version is upgraded when the app starts.
 - **The connection string** is saved in `settings.json`:
   - on Windows, encrypted for the current Windows user (DPAPI);
   - elsewhere, in plain text.

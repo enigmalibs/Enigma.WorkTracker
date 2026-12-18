@@ -102,6 +102,7 @@ public sealed class FollowUpService : IFollowUpService
                 TopicId = clean.TopicId,
                 OccurredAt = clean.OccurredAt,
                 Precision = clean.Precision,
+                Kind = clean.Kind,
                 Title = clean.Title,
                 Description = clean.Description,
                 CreatedAt = now,
@@ -133,6 +134,7 @@ public sealed class FollowUpService : IFollowUpService
                 TopicId = clean.TopicId,
                 OccurredAt = clean.OccurredAt,
                 Precision = clean.Precision,
+                Kind = clean.Kind,
                 Title = clean.Title,
                 Description = clean.Description,
                 UpdatedAt = _time.GetUtcNow(),
@@ -261,6 +263,11 @@ public sealed class FollowUpService : IFollowUpService
         if (!Enum.IsDefined(clean.Precision))
         {
             errors.Add("The date precision is not valid.");
+        }
+
+        if (!Enum.IsDefined(clean.Kind))
+        {
+            errors.Add("The kind is not valid.");
         }
 
         if (clean.OccurredAt.Year is < MinYear or > MaxYear)

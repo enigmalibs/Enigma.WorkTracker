@@ -12,7 +12,7 @@ namespace Enigma.WorkTracker.Core.Storage.Sql;
 /// <summary>
 /// Converts domain records to rows of simple types and back: GUIDs as <c>D</c> strings, enums by name,
 /// timestamps as UTC ISO-8601 strings with milliseconds, dates as <c>yyyy-MM-dd</c>, local date-times as
-/// <c>yyyy-MM-dd'T'HH:mm</c>, booleans as 0/1, tags as a JSON array.
+/// <c>yyyy-MM-dd'T'HH:mm</c>, booleans as 0/1, tags as a JSON array, a missing kind as General.
 /// </summary>
 internal static class RowMapper
 {
@@ -83,6 +83,7 @@ internal static class RowMapper
         CreatedAt = FromTimestamp(task.CreatedAt),
         UpdatedAt = FromTimestamp(task.UpdatedAt),
         CompletedAt = FromTimestamp(task.CompletedAt),
+        Kind = FromEnum(task.Kind),
     };
 
     public static TaskItem ToDomain(TaskItemRow row) => new()
@@ -99,6 +100,7 @@ internal static class RowMapper
         CreatedAt = ToTimestamp(row.CreatedAt),
         UpdatedAt = ToTimestamp(row.UpdatedAt),
         CompletedAt = ToNullableTimestamp(row.CompletedAt),
+        Kind = ToKind(row.Kind),
     };
 
     public static FollowUpRow ToRow(FollowUp followUp) => new()
@@ -111,6 +113,7 @@ internal static class RowMapper
         Description = followUp.Description,
         CreatedAt = FromTimestamp(followUp.CreatedAt),
         UpdatedAt = FromTimestamp(followUp.UpdatedAt),
+        Kind = FromEnum(followUp.Kind),
     };
 
     public static FollowUp ToDomain(FollowUpRow row) => new()
@@ -123,6 +126,7 @@ internal static class RowMapper
         Description = row.Description,
         CreatedAt = ToTimestamp(row.CreatedAt),
         UpdatedAt = ToTimestamp(row.UpdatedAt),
+        Kind = ToKind(row.Kind),
     };
 
     public static string FromGuid(Guid value) => value.ToString("D", CultureInfo.InvariantCulture);
@@ -149,6 +153,9 @@ internal static class RowMapper
 
         throw new StorageException($"The stored value \"{value}\" is not a known {typeof(TEnum).Name}.");
     }
+
+    /// <summary>A null column reads as <see cref="ActivityKind.General"/>: the row predates the kind.</summary>
+    public static ActivityKind ToKind(string? value) => value is null ? ActivityKind.General : ToEnum<ActivityKind>(value);
 
     public static string FromTimestamp(DateTimeOffset value)
         => value.UtcDateTime.ToString(TimestampFormat, CultureInfo.InvariantCulture);

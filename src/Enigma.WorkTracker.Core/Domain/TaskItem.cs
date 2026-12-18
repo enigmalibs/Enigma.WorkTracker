@@ -19,6 +19,9 @@ public sealed record TaskItem
 
     public TaskPriority Priority { get; init; } = TaskPriority.Normal;
 
+    /// <summary>What it is about; shown as an icon.</summary>
+    public ActivityKind Kind { get; init; } = ActivityKind.General;
+
     /// <summary>The client or person who asked for the task.</summary>
     public string? Requester { get; init; }
 

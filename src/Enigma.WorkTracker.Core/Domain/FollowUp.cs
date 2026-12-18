@@ -17,6 +17,9 @@ public sealed record FollowUp
 
     public FollowUpDatePrecision Precision { get; init; } = FollowUpDatePrecision.Exact;
 
+    /// <summary>What it is about; shown as an icon.</summary>
+    public ActivityKind Kind { get; init; } = ActivityKind.General;
+
     public required string Title { get; init; }
 
     /// <summary>Markdown, from one sentence to a full meeting summary.</summary>

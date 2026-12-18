@@ -132,6 +132,42 @@ public sealed class FollowUpServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task Create_And_Update_StoreTheKind()
+    {
+        FollowUp followUp = await _service.CreateAsync(Draft("Visit") with { Kind = ActivityKind.ClientVisit }, Ct);
+        Assert.Equal(ActivityKind.ClientVisit, followUp.Kind);
+        Assert.Equal(ActivityKind.General, (await _service.CreateAsync(Draft("T"), Ct)).Kind);
+
+        FollowUp updated = await _service.UpdateAsync(followUp.Id, Draft("Decided") with { Kind = ActivityKind.Decision }, Ct);
+
+        Assert.Equal(ActivityKind.Decision, updated.Kind);
+        Assert.Equal(ActivityKind.Decision, (await _service.GetAsync(followUp.Id, Ct))!.Kind);
+    }
+
+    [Fact]
+    public async Task Create_And_Update_RejectAnUnknownKind()
+    {
+        DomainValidationException created = await Assert.ThrowsAsync<DomainValidationException>(
+            () => _service.CreateAsync(Draft("T") with { Kind = (ActivityKind)999 }, Ct));
+        FollowUp followUp = await _service.CreateAsync(Draft("T"), Ct);
+        DomainValidationException updated = await Assert.ThrowsAsync<DomainValidationException>(
+            () => _service.UpdateAsync(followUp.Id, Draft("T") with { Kind = (ActivityKind)999 }, Ct));
+
+        Assert.Contains("The kind is not valid.", created.Message, StringComparison.Ordinal);
+        Assert.Contains("The kind is not valid.", updated.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task AppendDescription_KeepsTheKind()
+    {
+        FollowUp followUp = await _service.CreateAsync(Draft("Call") with { Kind = ActivityKind.PhoneCall }, Ct);
+
+        FollowUp updated = await _service.AppendDescriptionAsync(followUp.Id, "More", Ct);
+
+        Assert.Equal(ActivityKind.PhoneCall, updated.Kind);
+    }
+
+    [Fact]
     public async Task AppendDescription_AddsABlankLineThenTheText()
     {
         FollowUp followUp = await _service.CreateAsync(Draft("T") with { Description = "First\n\n" }, Ct);

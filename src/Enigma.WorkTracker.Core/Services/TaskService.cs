@@ -107,6 +107,7 @@ public sealed class TaskService : ITaskService
                 Description = clean.Description,
                 Status = clean.Status,
                 Priority = clean.Priority,
+                Kind = clean.Kind,
                 Requester = clean.Requester,
                 DueDate = clean.DueDate,
                 Tags = clean.Tags,
@@ -143,6 +144,7 @@ public sealed class TaskService : ITaskService
                 Description = clean.Description,
                 Status = clean.Status,
                 Priority = clean.Priority,
+                Kind = clean.Kind,
                 Requester = clean.Requester,
                 DueDate = clean.DueDate,
                 Tags = clean.Tags,
@@ -307,6 +309,11 @@ public sealed class TaskService : ITaskService
         if (!Enum.IsDefined(clean.Priority))
         {
             errors.Add("The priority is not valid.");
+        }
+
+        if (!Enum.IsDefined(clean.Kind))
+        {
+            errors.Add("The kind is not valid.");
         }
 
         if (await _store.Topics.GetAsync(clean.TopicId, cancellationToken).ConfigureAwait(false) is null)

@@ -96,7 +96,7 @@ public sealed class AssistantFileToolService : IAssistantFileToolService
         string root = _paths.RootDirectory;
         if (!IsUnder(html, root) || !IsUnder(pdf, root))
         {
-            throw new AssistantToolException($"File access is limited to the Enigma.WorkTracker folder: both files must be inside {root}. Save them in {_paths.FilesDirectory}.");
+            throw new AssistantToolException($"File access is limited to the Enigma Work Tracker folder: both files must be inside {root}. Save them in {_paths.FilesDirectory}.");
         }
 
         bool isProtected = (string.Equals(Path.GetDirectoryName(pdf), Path.TrimEndingDirectorySeparator(root), PathComparison)

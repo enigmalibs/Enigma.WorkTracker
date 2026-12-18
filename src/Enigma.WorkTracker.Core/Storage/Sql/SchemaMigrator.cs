@@ -5,6 +5,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Dapper;
+using Enigma.WorkTracker.Core.Diagnostics;
 
 namespace Enigma.WorkTracker.Core.Storage.Sql;
 
@@ -47,7 +48,7 @@ public sealed class SchemaMigrator
         int current = await ReadVersionAsync(connection, cancellationToken).ConfigureAwait(false);
         if (current > LatestVersion)
         {
-            throw new StorageException($"The database schema is at version {current}: it was created by a newer version of Enigma.WorkTracker.");
+            throw new StorageException($"The database schema is at version {current}: it was created by a newer version of {ProductInformation.DisplayName}.");
         }
 
         foreach (SchemaMigration migration in _migrations.Where(m => m.Version > current))

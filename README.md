@@ -1,8 +1,8 @@
 # Enigma.WorkTracker
 
-Enigma.WorkTracker is a desktop application to track your work by project and topic. Each topic holds its tasks and a timeline of follow-ups: calls, meetings, decisions, notes. A Dashboard shows what needs attention, and an AI assistant reads and changes your data through your own Claude subscription.
+Enigma Work Tracker is a desktop application to track your work by project and topic. Each topic holds its tasks and a timeline of follow-ups: calls, meetings, decisions, notes. A Dashboard shows what needs attention, and an AI assistant reads and changes your data through your own Claude subscription.
 
-> **What's new in 1.1** — the Dashboard shows each task's kind icon, still red for Critical and orange for High, and no longer warns about overdue items at startup. See RELEASENOTES.md.
+> **What's new in 1.2** — the application calls itself Enigma Work Tracker in its title bar and messages, and Settings › About shows its version and build. See RELEASENOTES.md.
 
 ## Concepts
 
@@ -144,7 +144,7 @@ Choose where the data is kept in Settings › Storage.
   - an empty connection string means `worktracker.db` in the `data/` folder;
   - a relative file is resolved against the `data/` folder;
   - the folder of an absolute file is created if it is missing.
-- **PostgreSQL, SQL Server and MySQL**: the database must exist. Enigma.WorkTracker creates its tables. A database created by an earlier version is upgraded when the app starts.
+- **PostgreSQL, SQL Server and MySQL**: the database must exist. Enigma Work Tracker creates its tables. A database created by an earlier version is upgraded when the app starts.
 - **The connection string** is saved in `settings.json`:
   - on Windows, encrypted for the current Windows user (DPAPI);
   - elsewhere, in plain text.

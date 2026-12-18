@@ -6,6 +6,7 @@ using Avalonia.Platform.Storage;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Enigma.Avalonia.Desktop.Services;
+using Enigma.WorkTracker.Core.Diagnostics;
 using Enigma.WorkTracker.Core.Settings;
 using Enigma.WorkTracker.Core.Storage;
 using Enigma.WorkTracker.Desktop.Services;
@@ -221,7 +222,7 @@ public sealed class StorageSettingsViewModel : ObservableObject
 
         ConnectionString = string.Empty;
         OnPropertyChanged(nameof(ConnectionStringCaption));
-        if (await _feedback.ConfirmAsync("Storage changed", "Restart Enigma.WorkTracker to use the new storage.", "Restart now"))
+        if (await _feedback.ConfirmAsync("Storage changed", $"Restart {ProductInformation.DisplayName} to use the new storage.", "Restart now"))
         {
             try
             {
@@ -229,7 +230,7 @@ public sealed class StorageSettingsViewModel : ObservableObject
             }
             catch (Exception exception)
             {
-                _feedback.Error($"Enigma.WorkTracker could not restart itself: {exception.Message}", exception);
+                _feedback.Error($"{ProductInformation.DisplayName} could not restart itself: {exception.Message}", exception);
             }
         }
     }

@@ -85,7 +85,7 @@ public sealed class AssistantFileToolServiceTests : IDisposable
         AssistantToolException pdf = await Assert.ThrowsAsync<AssistantToolException>(() => _service.SavePdfAsync("report.html", Path.Combine(_outside, "report.pdf"), Ct));
         AssistantToolException escape = await Assert.ThrowsAsync<AssistantToolException>(() => _service.SavePdfAsync("report.html", Path.Combine("..", "..", Path.GetFileName(_outside), "report.pdf"), Ct));
 
-        Assert.All([html, pdf, escape], exception => Assert.Contains("limited to the Enigma.WorkTracker folder", exception.Message, StringComparison.Ordinal));
+        Assert.All([html, pdf, escape], exception => Assert.Contains("limited to the Enigma Work Tracker folder", exception.Message, StringComparison.Ordinal));
         Assert.Empty(_converter.Calls);
     }
 

@@ -57,7 +57,7 @@ public sealed class JsonWorkTrackerStoreTests : WorkTrackerStoreContractTests, I
         StorageException error = await Assert.ThrowsAsync<StorageException>(() => NewStore().InitializeAsync(Ct));
 
         Assert.Contains(file, error.Message, StringComparison.Ordinal);
-        Assert.Contains("newer version of Enigma.WorkTracker", error.Message, StringComparison.Ordinal);
+        Assert.Contains("newer version of Enigma Work Tracker", error.Message, StringComparison.Ordinal);
     }
 
     [Fact]

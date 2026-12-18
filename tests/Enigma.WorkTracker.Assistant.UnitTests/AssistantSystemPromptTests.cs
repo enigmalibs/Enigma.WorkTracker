@@ -52,7 +52,7 @@ public sealed class AssistantSystemPromptTests
         string prompt = AssistantSystemPrompt.WithFileAccess(AssistantSystemPrompt.Text, AssistantFileAccess.AppDirectory, Root, Files);
 
         Assert.StartsWith(AssistantSystemPrompt.Text + "\n\nFile access (app folder):", prompt, StringComparison.Ordinal);
-        Assert.Contains($"inside the Enigma.WorkTracker folder {Root}, and nowhere else", prompt, StringComparison.Ordinal);
+        Assert.Contains($"inside the Enigma Work Tracker folder {Root}, and nowhere else", prompt, StringComparison.Ordinal);
         Assert.Contains($"in {Files}, unless", prompt, StringComparison.Ordinal);
         Assert.Contains("no shell", prompt, StringComparison.Ordinal);
         Assert.DoesNotContain("{0}", prompt, StringComparison.Ordinal);

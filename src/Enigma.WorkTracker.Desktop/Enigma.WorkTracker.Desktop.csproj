@@ -6,6 +6,9 @@
     <!-- Windows-only: gives the .exe its icon in Explorer and the taskbar. The running window's icon is set
          separately on MainWindow, which is what Linux uses. -->
     <ApplicationIcon>Assets/app.ico</ApplicationIcon>
+    <!-- The executable's "File description", which Task Manager lists the running app by: the product's
+         name in words, not the assembly name. -->
+    <AssemblyTitle>Enigma Work Tracker</AssemblyTitle>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Avalonia" />

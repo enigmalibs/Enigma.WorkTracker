@@ -74,7 +74,7 @@ public sealed class AssistantFileAccessSettingsViewModel : ObservableObject
 
     public string Description => SelectedOption?.Value switch
     {
-        AssistantFileAccess.AppDirectory => "The assistant can read, create and edit files in the Enigma.WorkTracker folder, for example HTML or PDF reports. It has no shell and cannot change your data, settings or logs directly.",
+        AssistantFileAccess.AppDirectory => "The assistant can read, create and edit files in the Enigma Work Tracker folder, for example HTML or PDF reports. It has no shell and cannot change your data, settings or logs directly.",
         AssistantFileAccess.Unlimited => "The assistant can run commands and read, change or delete any file your account can reach, without asking you. It is told to ask before risky changes, but nothing enforces it.",
         _ => "The assistant works on your projects, topics, tasks and follow-ups only; it cannot read or write files.",
     };

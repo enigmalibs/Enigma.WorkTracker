@@ -19,7 +19,7 @@
       <editors:TextEditor Title="Data folder"
                           IsVisible="{Binding IsJson}"
                           Text="{Binding JsonDirectory, Mode=TwoWay}"
-                          PlaceholderText="Default: the data folder of the Enigma.WorkTracker home">
+                          PlaceholderText="Default: the data folder of the Enigma Work Tracker home">
         <editors:TextEditor.ActionContent>
           <Button Content="Browse…" Padding="8,2" Command="{Binding BrowseJsonDirectoryCommand}" />
         </editors:TextEditor.ActionContent>

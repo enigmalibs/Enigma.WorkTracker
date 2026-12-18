@@ -1,5 +1,33 @@
 # Release notes
 
+## 1.2.0 — 2026-12-18
+
+The application now introduces itself by its name in words, Enigma Work Tracker, and says which build
+is running in a new About dialog.
+
+### The name
+
+- The title bar, the taskbar and the messages say **Enigma Work Tracker** instead of
+  `Enigma.WorkTracker`: the storage restart question, the storage errors at startup, the assistant
+  panel's and the Settings page's texts, and the assistant when it introduces itself or names its
+  folder. On Windows, Task Manager and the executable's properties show it too.
+- Nothing moves: the data folder (`%APPDATA%\Enigma.WorkTracker`, `~/.config/Enigma.WorkTracker`),
+  `ENIGMA_WORKTRACKER_HOME`, the executable and the installer keep their names, so an update finds
+  your projects, tasks and settings where they were.
+
+### About
+
+- Settings ends with an **About** card. Its "About Enigma Work Tracker" button opens a dialog with
+  the application's icon, its name, its version, the build it was cut from (a short commit, which can
+  be selected and copied into a bug report) and its copyright.
+
+### Dependencies
+
+- No change. Still held back: the Avalonia set (12.1.4; 12.2.2 is out, to be moved as one), the .NET 11
+  majors of the `Microsoft.*` packages, Npgsql 11 and Serilog.Extensions.Hosting 11, and
+  ModelContextProtocol.AspNetCore 2.5.0, which asks for .NET 11 assemblies. No package has a known
+  vulnerability.
+
 ## 1.1.0 — 2026-12-18
 
 A Dashboard refinement: its rows now say what each task is, and it no longer greets you with a warning

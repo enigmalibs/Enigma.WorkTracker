@@ -58,7 +58,8 @@ public static class ReminderCalculator
                     project.Id,
                     project.Name,
                     topic.Name,
-                    task.Tags));
+                    task.Tags,
+                    task.Kind));
             }
         }
 

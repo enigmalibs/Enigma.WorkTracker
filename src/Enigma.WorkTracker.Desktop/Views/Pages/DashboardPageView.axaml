@@ -115,12 +115,18 @@
                     <DataTemplate x:DataType="dashboard:ReminderItemViewModel">
                       <Border Classes="card" Margin="0,0,0,6" Padding="12,8">
                         <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="12">
-                          <ei:Icon Grid.Column="0"
-                                   Kind="{Binding Icon}"
-                                   Size="20"
-                                   VerticalAlignment="Center"
-                                   Classes.critical="{Binding IsCritical}"
-                                   Classes.high="{Binding IsHigh}" />
+                          <!-- The task's kind, coloured by the severity; the transparent panel makes the whole
+                               square hoverable for the tooltip, not just the glyph's strokes. -->
+                          <Panel Grid.Column="0"
+                                 Background="Transparent"
+                                 VerticalAlignment="Center"
+                                 ToolTip.Tip="{Binding KindLabel}"
+                                 AutomationProperties.Name="{Binding KindLabel}">
+                            <ei:Icon Kind="{Binding Icon}"
+                                     Size="20"
+                                     Classes.critical="{Binding IsCritical}"
+                                     Classes.high="{Binding IsHigh}" />
+                          </Panel>
                           <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
                             <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                             <WrapPanel Orientation="Horizontal" ItemSpacing="12" LineSpacing="2">

@@ -25,11 +25,13 @@ public sealed class ReminderCalculatorTests
         int? dueInDays = null,
         DateTimeOffset? updatedAt = null,
         Guid? topicId = null,
-        IReadOnlyList<string>? tags = null) => new()
+        IReadOnlyList<string>? tags = null,
+        ActivityKind kind = ActivityKind.General) => new()
         {
             Id = Guid.NewGuid(),
             TopicId = topicId ?? DefaultTopic.Id,
             Title = title,
+            Kind = kind,
             Status = status,
             Priority = priority,
             DueDate = dueInDays is { } days ? Today.AddDays(days) : null,
@@ -213,6 +215,18 @@ public sealed class ReminderCalculatorTests
         Assert.Equal("ERP", reminder.ProjectName);
         Assert.Equal("Migration", reminder.TopicName);
         Assert.Equal(["erp", "client"], reminder.Tags);
+    }
+
+    [Theory]
+    [InlineData(ActivityKind.Meeting, -1)]           // overdue
+    [InlineData(ActivityKind.PhoneCall, 0)]          // due today
+    [InlineData(ActivityKind.Bug, 2)]                // due soon
+    [InlineData(ActivityKind.General, -3)]
+    public void Reminder_CarriesTheKindOfTheTask(ActivityKind kind, int dueInDays)
+    {
+        Reminder reminder = Assert.Single(Calculate([NewTask(dueInDays: dueInDays, kind: kind)]));
+
+        Assert.Equal(kind, reminder.TaskKind);
     }
 
     [Fact]

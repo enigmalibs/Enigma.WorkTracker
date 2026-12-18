@@ -1,6 +1,6 @@
 # FEATURE-CD2D — Release 1.2.0
 
-**Status:** TODO
+**Status:** DONE
 **Type:** FEATURE
 **Branch:** `feature/feature-cd2d-release-1-2-0`
 **Run:** feature/2026-12-18-display-name-about-release

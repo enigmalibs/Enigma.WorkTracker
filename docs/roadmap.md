@@ -69,4 +69,4 @@
 | FEATURE-B59D | Display name and About dialog          | DONE   | docs/plan/FEATURE-B59D.md |
 | - PHASE01    | Display name Enigma Work Tracker       | DONE   | (in FEATURE-B59D.md)      |
 | - PHASE02    | About dialog                           | DONE   | (in FEATURE-B59D.md)      |
-| FEATURE-CD2D | Release 1.2.0                          | TODO   | docs/plan/FEATURE-CD2D.md |
+| FEATURE-CD2D | Release 1.2.0                          | DONE   | docs/plan/FEATURE-CD2D.md |

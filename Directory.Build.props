@@ -8,7 +8,7 @@
     <Copyright>Copyright © 2026 EnigmaLibs</Copyright>
     <!-- The product version, for the whole solution: Core, Assistant and Desktop ship as one
          application, so they never carry separate numbers. -->
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
     <!-- The product's name in words (ProductInformation.DisplayName): the assemblies' Product, which
          Windows shows as the executable's "Product name". -->
     <Product>Enigma Work Tracker</Product>

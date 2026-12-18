@@ -1,6 +1,6 @@
 # FEATURE-50BD — First release 1.0.0
 
-**Status:** IN PROGRESS
+**Status:** DONE
 **Type:** FEATURE
 **Branch:** one per phase — `feature/feature-50bd-phase01-dependency-refresh`, `feature/feature-50bd-phase02-release-notes`, `feature/feature-50bd-phase03-release-runbook`
 **Run:** feature/2026-12-18-cards-packaging-release
@@ -99,7 +99,7 @@ release notes and the README written, and a release runbook that says what to me
 
 ## PHASE03 — Release runbook and pre-flight
 
-**Status:** TODO
+**Status:** DONE
 **Branch:** `feature/feature-50bd-phase03-release-runbook`
 
 ### Steps

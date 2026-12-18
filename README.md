@@ -200,7 +200,7 @@ Every deletion it makes is written to the log.
 | `tests/Enigma.WorkTracker.Core.UnitTests` | xUnit v3 tests of the Core. |
 | `tests/Enigma.WorkTracker.Assistant.UnitTests` | xUnit v3 tests of the Assistant. |
 | `packaging/` | The application icon's sources (`packaging/icon/`), the Windows publish and installer scripts with Enigma.Msi's worker (`packaging/windows/`), and the Linux publish and install scripts with their desktop entry and icons (`packaging/linux/`). |
-| `docs/` | The roadmap (`docs/roadmap.md`), one plan per work item (`docs/plan/`) and one completion record per delivered piece (`docs/done/`). |
+| `docs/` | The roadmap (`docs/roadmap.md`), one plan per work item (`docs/plan/`), one completion record per delivered piece (`docs/done/`), and the release runbook (`docs/RELEASE.md`). |
 
 ## Tests that need something external
 

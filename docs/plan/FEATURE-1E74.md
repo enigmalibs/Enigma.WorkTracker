@@ -1,6 +1,6 @@
 # FEATURE-1E74 — Release 2.0.0
 
-**Status:** TODO
+**Status:** DONE
 **Type:** FEATURE
 **Branch:** `feature/feature-1e74-release-2-0-0`
 **Run:** feature/2026-12-18-feature-1ae3-feature-1e74

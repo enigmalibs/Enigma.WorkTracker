@@ -77,4 +77,4 @@
 | - PHASE04    | Selection tree with cascading checks   | DONE   | (in FEATURE-1AE3.md)      |
 | - PHASE05    | Export button and dialog               | DONE   | (in FEATURE-1AE3.md)      |
 | - PHASE06    | Import button, dialog and confirmation | DONE   | (in FEATURE-1AE3.md)      |
-| FEATURE-1E74 | Release 2.0.0                          | TODO   | docs/plan/FEATURE-1E74.md |
+| FEATURE-1E74 | Release 2.0.0                          | DONE   | docs/plan/FEATURE-1E74.md |

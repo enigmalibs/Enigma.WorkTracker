@@ -2,7 +2,7 @@
 
 Enigma Work Tracker is a desktop application to track your work by project and topic. Each topic holds its tasks and a timeline of follow-ups: calls, meetings, decisions, notes. A Dashboard shows what needs attention, and an AI assistant reads and changes your data through your own Claude subscription.
 
-> **What's new in 1.2** — the application calls itself Enigma Work Tracker in its title bar and messages, and Settings › About shows its version and build. See RELEASENOTES.md.
+> **What's new in 2.0** — export your projects, topics, tasks and timeline to one file and import them again, matched by id. See RELEASENOTES.md.
 
 ## Concepts
 

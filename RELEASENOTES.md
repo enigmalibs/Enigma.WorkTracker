@@ -1,5 +1,52 @@
 # Release notes
 
+## 2.0.0 — 2026-12-18
+
+Your work can now leave the application and come back: export projects, topics, tasks and timelines to
+one file, and import them again, here or on another computer, whatever the storage.
+
+### Import and export
+
+- The Projects page has two new buttons between "New project" and Refresh: **Import**, always
+  available, and **Export**, once there is a project.
+- Both show the same tree: the projects (archived ones included, marked "(archived)"), their topics,
+  and under each topic a **Tasks** and a **Timeline** group with their items. Everything is selected
+  at first; "Select all" and "Select none" reset the tree, and Space toggles the selected row.
+- Two rules keep a selection whole: unchecking an item unchecks everything under it; checking one
+  checks everything under it and every item above it, so a task never travels without its topic and
+  project. A dash shows an item selected without everything under it.
+- **Export** asks for a file, proposing `enigma-work-tracker-<date>.json`, and writes one JSON file,
+  whatever storage the data is in.
+- **Import** asks for a file, then shows its content. It matches items by id: what is new is created;
+  what exists, marked "Update" in the tree, is replaced by the file's version after a confirmation
+  that gives the counts. Nothing is deleted, and what exists keeps its place; new projects and topics
+  go last. An "Importing…" card covers the window while it runs, then a message gives the created and
+  updated counts.
+- A project name used by another project, or a topic name used in the same project, is refused before
+  anything is written, and the dialog says which.
+- A storage error half-way leaves what was written: importing the same file again finishes the job.
+- The file is plain JSON: it is not encrypted, and holds no setting.
+
+### Ids
+
+- New projects, topics, tasks and follow-ups get a time-ordered id: a version 7 UUID, which starts
+  with its creation time (the idea of a ULID, in the standard UUID form). Existing ids are unchanged.
+
+### Compatibility
+
+- The data of 1.x opens as it is, in JSON files and in every database: no schema change.
+- The export file is format version 1. A file from a newer format is refused with a message, as is a
+  file that is not an export.
+- Why 2.0: this is the first release that moves your data in and out of the application, and its file
+  is a new format meant to last.
+
+### Dependencies
+
+- No change. Still held back: the Avalonia set (12.1.4; 12.1.6 and 12.2.2 are out, to be moved as
+  one), the .NET 11 majors of the `Microsoft.*` packages, Npgsql 11 and Serilog.Extensions.Hosting 11,
+  and ModelContextProtocol.AspNetCore 2.5.0, which asks for .NET 11 assemblies. No package has a known
+  vulnerability.
+
 ## 1.2.0 — 2026-12-18
 
 The application now introduces itself by its name in words, Enigma Work Tracker, and says which build

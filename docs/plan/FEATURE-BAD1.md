@@ -1,6 +1,6 @@
 # FEATURE-BAD1 — Dashboard kind icons, no startup alert
 
-**Status:** TODO
+**Status:** IN PROGRESS
 **Type:** FEATURE
 **Branch:** one per phase — `feature/feature-bad1-phase01-dashboard-kind-icons`, `feature/feature-bad1-phase02-no-startup-warning`
 **Run:** feature/2026-12-18-dashboard-kind-icons-release
@@ -39,7 +39,7 @@ InfoBar warning at startup.
 
 ## PHASE01 — Task kind icons on the dashboard
 
-**Status:** TODO
+**Status:** DONE
 **Branch:** `feature/feature-bad1-phase01-dashboard-kind-icons`
 
 ### Steps

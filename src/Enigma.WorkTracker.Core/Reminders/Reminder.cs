@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Enigma.WorkTracker.Core.Domain;
 
 namespace Enigma.WorkTracker.Core.Reminders;
 
@@ -36,6 +37,7 @@ public enum ReminderSeverity
 /// <param name="ProjectName">The name of the project.</param>
 /// <param name="TopicName">The name of the topic.</param>
 /// <param name="Tags">The tags of the task.</param>
+/// <param name="TaskKind">The kind of the task, e.g. a meeting or a phone call.</param>
 public sealed record Reminder(
     ReminderKind Kind,
     ReminderSeverity Severity,
@@ -47,4 +49,5 @@ public sealed record Reminder(
     Guid ProjectId,
     string ProjectName,
     string TopicName,
-    IReadOnlyList<string> Tags);
+    IReadOnlyList<string> Tags,
+    ActivityKind TaskKind);

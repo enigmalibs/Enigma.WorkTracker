@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Enigma.WorkTracker.Core.Domain;
 using Enigma.WorkTracker.Core.Reminders;
 using Xunit;
 
@@ -68,5 +69,5 @@ public sealed class ReminderFilterTests
     private static IReadOnlyList<string> Titles(ReminderFilter filter) => [.. filter.Apply(All).Select(r => r.Title)];
 
     private static Reminder New(string title, Guid projectId, Guid topicId, IReadOnlyList<string> tags)
-        => new(ReminderKind.TaskOverdue, ReminderSeverity.Critical, title, "Overdue by 1 day", null, Guid.NewGuid(), topicId, projectId, "P", "T", tags);
+        => new(ReminderKind.TaskOverdue, ReminderSeverity.Critical, title, "Overdue by 1 day", null, Guid.NewGuid(), topicId, projectId, "P", "T", tags, ActivityKind.General);
 }

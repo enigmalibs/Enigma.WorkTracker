@@ -3,8 +3,9 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.Input;
-using Enigma.WorkTracker.Core.Reminders;
 using Enigma.Icons.Phosphor;
+using Enigma.WorkTracker.Core.Reminders;
+using Enigma.WorkTracker.Desktop.Presentation;
 
 namespace Enigma.WorkTracker.Desktop.ViewModels.Dashboard;
 
@@ -21,16 +22,8 @@ public sealed class ReminderItemViewModel
         Reminder = reminder;
         DateLabel = reminder.Date?.ToString("d", CultureInfo.CurrentCulture) ?? string.Empty;
         Location = $"{reminder.ProjectName} › {reminder.TopicName}";
-        Icon = reminder.Kind switch
-        {
-            ReminderKind.TaskOverdue => PhosphorIcon.WarningCircle,
-            ReminderKind.TaskDueToday or ReminderKind.TaskDueSoon => PhosphorIcon.CalendarBlank,
-            ReminderKind.TaskBlocked => PhosphorIcon.Prohibit,
-            ReminderKind.TaskHighPriority => PhosphorIcon.Flag,
-            ReminderKind.TaskToTest => PhosphorIcon.Flask,
-            ReminderKind.TaskWaitingStale => PhosphorIcon.HourglassMedium,
-            _ => PhosphorIcon.Bell,
-        };
+        Icon = KindIcons.IconOf(reminder.TaskKind);
+        KindLabel = DisplayText.Label(reminder.TaskKind);
         OpenCommand = new AsyncRelayCommand(() => open(reminder));
         CompleteCommand = new AsyncRelayCommand(() => complete(reminder));
         OpenTopicCommand = new RelayCommand(() => openTopic(reminder));
@@ -63,7 +56,11 @@ public sealed class ReminderItemViewModel
 
     public bool HasTags => Tags.Count > 0;
 
+    /// <summary>The icon of the task's kind (a meeting, a phone call, …), coloured by the severity in the view.</summary>
     public PhosphorIcon Icon { get; }
+
+    /// <summary>The name of the task's kind, for the icon's tooltip and screen readers.</summary>
+    public string KindLabel { get; }
 
     /// <summary>Opens the task in its editor.</summary>
     public AsyncRelayCommand OpenCommand { get; }

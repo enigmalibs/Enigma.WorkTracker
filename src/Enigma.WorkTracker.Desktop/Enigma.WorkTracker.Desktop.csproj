@@ -3,6 +3,9 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+    <!-- Windows-only: gives the .exe its icon in Explorer and the taskbar. The running window's icon is set
+         separately on MainWindow, which is what Linux uses. -->
+    <ApplicationIcon>Assets/app.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Avalonia" />
@@ -29,5 +32,13 @@
   <ItemGroup>
     <ProjectReference Include="../Enigma.WorkTracker.Core/Enigma.WorkTracker.Core.csproj" />
     <ProjectReference Include="../Enigma.WorkTracker.Assistant/Enigma.WorkTracker.Assistant.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <AvaloniaResource Include="Assets/**" />
+  </ItemGroup>
+  <!-- The icon as a file too, beside the executable in the build output and the publish folder, for
+       shortcuts, launchers and installers to point at. -->
+  <ItemGroup>
+    <None Update="Assets/app.ico" CopyToOutputDirectory="PreserveNewest" TargetPath="app.ico" />
   </ItemGroup>
 </Project>

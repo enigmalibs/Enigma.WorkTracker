@@ -137,6 +137,7 @@ Every deletion it makes is written to the log.
 | `src/Enigma.WorkTracker.Desktop` | The Avalonia desktop application. |
 | `tests/Enigma.WorkTracker.Core.UnitTests` | xUnit v3 tests of the Core. |
 | `tests/Enigma.WorkTracker.Assistant.UnitTests` | xUnit v3 tests of the Assistant. |
+| `packaging/` | The application icon's sources (`packaging/icon/`) and the Linux launcher icons (`packaging/linux/icons/`). |
 | `docs/` | The roadmap (`docs/roadmap.md`), one plan per work item (`docs/plan/`) and one completion record per delivered piece (`docs/done/`). |
 
 ## Tests that need something external

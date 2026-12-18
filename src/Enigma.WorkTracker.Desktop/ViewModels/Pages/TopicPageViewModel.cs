@@ -29,11 +29,21 @@ public sealed class TopicPageViewModel : ObservableObject, INavigationViewModel,
     {
         ArgumentNullException.ThrowIfNull(notifier);
         ArgumentNullException.ThrowIfNull(navigator);
+        ArgumentNullException.ThrowIfNull(pane);
         _workspace = workspace;
         Pane = pane;
 
         RefreshCommand = new AsyncRelayCommand(ReloadAsync);
         BackCommand = new RelayCommand(() => navigator.NavigateTo(AppPage.Projects));
+
+        // A share of the height means nothing as a share of the width: another layout starts from its default.
+        pane.Layout.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(TopicLayoutViewModel.Orientation))
+            {
+                SplitRatio = null;
+            }
+        };
 
         // Any thread: the assistant changes data from its own threads.
         notifier.Changed += (_, _) => Dispatcher.UIThread.Post(RestartReloadTimer);
@@ -51,7 +61,10 @@ public sealed class TopicPageViewModel : ObservableObject, INavigationViewModel,
     /// <summary>Whether this page is the visible one: between its appearing and its disappearing.</summary>
     public bool IsActive { get; private set; }
 
-    /// <summary>The share of the height the user gave the tasks by dragging the separator; null until they do.</summary>
+    /// <summary>
+    /// The share of the room the user gave the tasks by dragging the separator, in the current layout; null
+    /// until they do.
+    /// </summary>
     public double? SplitRatio { get; set; }
 
     public bool IsLoading { get; private set => SetProperty(ref field, value); }

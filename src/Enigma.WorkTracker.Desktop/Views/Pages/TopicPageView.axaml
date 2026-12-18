@@ -22,7 +22,7 @@
   </UserControl.Styles>
 
   <DockPanel Margin="24">
-    <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Margin="0,0,0,8">
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="12" Margin="0,0,0,8">
       <Button Grid.Column="0"
               VerticalAlignment="Center"
               Command="{Binding BackCommand}"
@@ -35,7 +35,24 @@
                  Text="{Binding Pane.Title}"
                  TextTrimming="CharacterEllipsis"
                  VerticalAlignment="Center" />
-      <Button Grid.Column="2"
+      <!-- The layout switch: radio buttons drawn as toggle buttons, so one of the two is always chosen. -->
+      <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+        <RadioButton Theme="{DynamicResource {x:Type ToggleButton}}"
+                     GroupName="TopicLayout"
+                     IsChecked="{Binding Pane.Layout.IsSideBySide, Mode=TwoWay}"
+                     AutomationProperties.Name="Tasks and timeline side by side"
+                     ToolTip.Tip="Tasks and timeline side by side">
+          <ei:Icon Kind="Columns" Size="16" />
+        </RadioButton>
+        <RadioButton Theme="{DynamicResource {x:Type ToggleButton}}"
+                     GroupName="TopicLayout"
+                     IsChecked="{Binding Pane.Layout.IsStacked, Mode=TwoWay}"
+                     AutomationProperties.Name="Tasks above the timeline"
+                     ToolTip.Tip="Tasks above the timeline">
+          <ei:Icon Kind="Rows" Size="16" />
+        </RadioButton>
+      </StackPanel>
+      <Button Grid.Column="3"
               VerticalAlignment="Center"
               Command="{Binding RefreshCommand}"
               AutomationProperties.Name="Refresh"
@@ -58,13 +75,9 @@
                              Margin="0,8"
                              IsVisible="{Binding Pane.HasDescription}"
                              Markdown="{Binding Pane.Description}" />
+      <!-- Its rows or columns are set by the code behind: side by side or stacked, as the layout says. -->
       <Grid x:Name="SplitGrid">
-        <Grid.RowDefinitions>
-          <RowDefinition Height="*" MinHeight="120" />
-          <RowDefinition Height="Auto" />
-          <RowDefinition Height="*" MinHeight="120" />
-        </Grid.RowDefinitions>
-        <DockPanel x:Name="TasksSection" Grid.Row="0" DataContext="{Binding Pane.Tasks}" x:DataType="projects:TopicTasksViewModel" Margin="0">
+        <DockPanel x:Name="TasksSection" DataContext="{Binding Pane.Tasks}" x:DataType="projects:TopicTasksViewModel" Margin="0">
           <WrapPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,12" ItemSpacing="8" LineSpacing="8">
             <TextBlock Classes="section-title" VerticalAlignment="Center" Text="Tasks" />
             <Button Classes="accent" VerticalAlignment="Center" Command="{Binding NewTaskCommand}">
@@ -205,12 +218,10 @@
           </Panel>
         </DockPanel>
         <GridSplitter x:Name="SectionSplitter"
-                      Grid.Row="1"
                       Classes="section-splitter"
-                      ResizeDirection="Rows"
                       AutomationProperties.Name="Resize the tasks and the timeline"
                       DragCompleted="OnSplitterDragCompleted" />
-        <DockPanel x:Name="TimelineSection" Grid.Row="2" DataContext="{Binding Pane.Timeline}" x:DataType="projects:TopicTimelineViewModel" Margin="0">
+        <DockPanel x:Name="TimelineSection" DataContext="{Binding Pane.Timeline}" x:DataType="projects:TopicTimelineViewModel" Margin="0">
           <WrapPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,12" ItemSpacing="8" LineSpacing="8">
             <TextBlock Classes="section-title" VerticalAlignment="Center" Text="Timeline" />
             <Button Classes="accent" VerticalAlignment="Center" Command="{Binding NewFollowUpCommand}">

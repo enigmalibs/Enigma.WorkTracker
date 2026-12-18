@@ -104,7 +104,7 @@ Make the topic page easier to read and to use:
 
 ## PHASE02 — Side-by-side or stacked split
 
-**Status:** TODO
+**Status:** DONE
 **Branch:** `feature/feature-86d5-phase02-split-orientation`
 
 ### Steps

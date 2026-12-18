@@ -9,10 +9,11 @@ namespace Enigma.WorkTracker.Desktop.ViewModels.Projects;
 /// <summary>The content of the topic page.</summary>
 public sealed class TopicPaneViewModel : ObservableObject
 {
-    public TopicPaneViewModel(TopicTasksViewModel tasks, TopicTimelineViewModel timeline)
+    public TopicPaneViewModel(TopicTasksViewModel tasks, TopicTimelineViewModel timeline, TopicLayoutViewModel layout)
     {
         Tasks = tasks;
         Timeline = timeline;
+        Layout = layout;
     }
 
     /// <summary>"Project › Topic".</summary>
@@ -40,6 +41,9 @@ public sealed class TopicPaneViewModel : ObservableObject
 
     /// <summary>The timeline section.</summary>
     public TopicTimelineViewModel Timeline { get; }
+
+    /// <summary>Side by side or stacked.</summary>
+    public TopicLayoutViewModel Layout { get; }
 
     /// <summary>Shows <paramref name="topic"/> of <paramref name="project"/> and loads its tasks and timeline.</summary>
     public Task ShowAsync(ProjectOverview project, TopicOverview topic)

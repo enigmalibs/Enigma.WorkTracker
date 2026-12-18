@@ -22,6 +22,8 @@ Enigma.WorkTracker is a desktop application to track your work by project and to
   - Deleting a topic deletes its tasks and follow-ups.
   - The app asks for a confirmation that gives these counts.
 
+A topic's page shows its tasks and its timeline side by side (the default) or one above the other. The two buttons at the top of the page switch between them, and the choice is remembered. Drag the bar between the two lists to share the room differently.
+
 The Dashboard lists the tasks that need attention: overdue, due today, due soon (3 days by default), blocked, of high or urgent priority, to test, or waiting for too long (7 days by default). Settings › Reminders changes both durations.
 
 ## Requirements

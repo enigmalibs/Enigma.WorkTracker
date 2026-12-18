@@ -90,8 +90,9 @@
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="tasks:TaskRowViewModel">
                     <Border Classes="card" Margin="0,0,0,6" Padding="12,8" Background="{DynamicResource EnigmaSurfaceBrush}" DoubleTapped="OnTaskRowDoubleTapped">
-                      <Grid ColumnDefinitions="28,*,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="12">
+                      <Grid ColumnDefinitions="28,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="4">
                         <Button Grid.Column="0"
+                                Grid.RowSpan="2"
                                 Classes="row-title"
                                 VerticalAlignment="Center"
                                 IsVisible="{Binding !IsClosed}"
@@ -102,51 +103,59 @@
                           <ei:Icon Kind="CheckCircle" Size="18" />
                         </Button>
                         <Button Grid.Column="1"
+                                Grid.Row="0"
                                 Classes="row-title"
                                 VerticalAlignment="Center"
                                 Command="{Binding EditCommand}"
                                 ToolTip.Tip="Edit the task">
-                          <TextBlock Text="{Binding Title}" Classes.closed="{Binding IsClosed}" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Text="{Binding Title}"
+                                     Classes.closed="{Binding IsClosed}"
+                                     TextWrapping="Wrap"
+                                     MaxLines="2"
+                                     TextTrimming="CharacterEllipsis"
+                                     FontWeight="SemiBold" />
                         </Button>
-                        <ItemsControl Grid.Column="2" VerticalAlignment="Center" IsVisible="{Binding HasTags}" ItemsSource="{Binding Tags}">
-                          <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                              <StackPanel Orientation="Horizontal" Spacing="4" />
-                            </ItemsPanelTemplate>
-                          </ItemsControl.ItemsPanel>
-                          <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="x:String">
-                              <Border Classes="chip">
-                                <TextBlock Classes="caption" Text="{Binding}" />
-                              </Border>
-                            </DataTemplate>
-                          </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                        <TextBlock Grid.Column="3"
-                                   Classes="caption"
-                                   VerticalAlignment="Center"
-                                   IsVisible="{Binding HasRequester}"
-                                   Text="{Binding Requester}"
-                                   MaxWidth="160"
-                                   TextTrimming="CharacterEllipsis" />
-                        <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center" ToolTip.Tip="Priority">
-                          <ei:Icon Kind="Flag"
-                                   Size="14"
-                                   VerticalAlignment="Center"
-                                   IsVisible="{Binding IsHighPriority}"
-                                   Foreground="{DynamicResource EnigmaWarningBrush}" />
-                          <TextBlock Classes="caption" VerticalAlignment="Center" Text="{Binding PriorityLabel}" />
-                        </StackPanel>
-                        <TextBlock Grid.Column="5"
-                                   Classes="caption"
-                                   Classes.overdue="{Binding IsOverdue}"
-                                   VerticalAlignment="Center"
-                                   Text="{Binding DueLabel}"
-                                   ToolTip.Tip="Due date" />
-                        <Border Grid.Column="6" Classes="chip" VerticalAlignment="Center">
-                          <TextBlock Classes="caption" Text="{Binding StatusLabel}" />
-                        </Border>
-                        <Button Grid.Column="7"
+                        <WrapPanel Grid.Column="1" Grid.Row="1" Orientation="Horizontal" ItemSpacing="12" LineSpacing="4">
+                          <Border Classes="chip" VerticalAlignment="Center">
+                            <TextBlock Classes="caption" Text="{Binding StatusLabel}" />
+                          </Border>
+                          <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center" ToolTip.Tip="Priority">
+                            <ei:Icon Kind="Flag"
+                                     Size="14"
+                                     VerticalAlignment="Center"
+                                     IsVisible="{Binding IsHighPriority}"
+                                     Foreground="{DynamicResource EnigmaWarningBrush}" />
+                            <TextBlock Classes="caption" VerticalAlignment="Center" Text="{Binding PriorityLabel}" />
+                          </StackPanel>
+                          <TextBlock Classes="caption"
+                                     Classes.overdue="{Binding IsOverdue}"
+                                     VerticalAlignment="Center"
+                                     IsVisible="{Binding HasDueDate}"
+                                     Text="{Binding DueLabel}"
+                                     ToolTip.Tip="Due date" />
+                          <TextBlock Classes="caption"
+                                     VerticalAlignment="Center"
+                                     IsVisible="{Binding HasRequester}"
+                                     Text="{Binding Requester}"
+                                     MaxWidth="160"
+                                     TextTrimming="CharacterEllipsis" />
+                          <ItemsControl VerticalAlignment="Center" IsVisible="{Binding HasTags}" ItemsSource="{Binding Tags}">
+                            <ItemsControl.ItemsPanel>
+                              <ItemsPanelTemplate>
+                                <WrapPanel ItemSpacing="4" LineSpacing="4" />
+                              </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                              <DataTemplate x:DataType="x:String">
+                                <Border Classes="chip">
+                                  <TextBlock Classes="caption" Text="{Binding}" />
+                                </Border>
+                              </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                          </ItemsControl>
+                        </WrapPanel>
+                        <Button Grid.Column="2"
+                                Grid.RowSpan="2"
                                 VerticalAlignment="Center"
                                 AutomationProperties.Name="Task actions"
                                 ToolTip.Tip="Status, edit, delete">

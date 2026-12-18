@@ -349,7 +349,7 @@ The two tabs become two sections of one screen, tasks above the timeline, separa
 
 ## PHASE03 — Two-line task rows
 
-**Status:** TODO
+**Status:** DONE
 **Branch:** `feature/feature-e2fc-phase03-task-rows`
 
 ### Steps

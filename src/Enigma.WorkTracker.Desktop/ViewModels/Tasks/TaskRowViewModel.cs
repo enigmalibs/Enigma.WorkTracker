@@ -70,6 +70,8 @@ public sealed class TaskRowViewModel : ObservableObject
 
     public DateOnly? DueDate { get; }
 
+    public bool HasDueDate => DueDate is not null;
+
     public string DueLabel { get; }
 
     public string DueSortKey { get; }

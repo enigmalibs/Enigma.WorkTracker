@@ -35,7 +35,7 @@
 | FEATURE-E2FC | Project tiles and topic page        | IN PROGRESS | docs/plan/FEATURE-E2FC.md |
 | - PHASE01    | Topic page and navigation           | DONE        | (in FEATURE-E2FC.md)      |
 | - PHASE02    | Tasks and timeline split view       | DONE        | (in FEATURE-E2FC.md)      |
-| - PHASE03    | Two-line task rows                  | TODO        | (in FEATURE-E2FC.md)      |
+| - PHASE03    | Two-line task rows                  | DONE        | (in FEATURE-E2FC.md)      |
 | - PHASE04    | Timeline expander cards             | TODO        | (in FEATURE-E2FC.md)      |
 | - PHASE05    | Project tiles with topic lists      | TODO        | (in FEATURE-E2FC.md)      |
 | - PHASE06    | Drag to reorder projects and topics | TODO        | (in FEATURE-E2FC.md)      |

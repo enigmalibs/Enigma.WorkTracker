@@ -2,10 +2,11 @@ using System;
 using System.Globalization;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
+using Enigma.WorkTracker.Core.Services;
 
 namespace Enigma.WorkTracker.Desktop.ViewModels.Projects;
 
-/// <summary>The right pane of the Projects page when a topic is selected.</summary>
+/// <summary>The content of the topic page.</summary>
 public sealed class TopicPaneViewModel : ObservableObject
 {
     public TopicPaneViewModel(TopicTasksViewModel tasks, TopicTimelineViewModel timeline)
@@ -40,16 +41,17 @@ public sealed class TopicPaneViewModel : ObservableObject
     /// <summary>The Timeline tab.</summary>
     public TopicTimelineViewModel Timeline { get; }
 
-    /// <summary>Shows <paramref name="topic"/> and loads its tabs.</summary>
-    public Task ShowAsync(TopicNodeViewModel topic)
+    /// <summary>Shows <paramref name="topic"/> of <paramref name="project"/> and loads its tabs.</summary>
+    public Task ShowAsync(ProjectOverview project, TopicOverview topic)
     {
+        ArgumentNullException.ThrowIfNull(project);
         ArgumentNullException.ThrowIfNull(topic);
-        Title = $"{topic.ProjectName} › {topic.Name}";
-        Description = topic.Overview.Topic.Description;
+        Title = $"{project.Project.Name} › {topic.Topic.Name}";
+        Description = topic.Topic.Description;
         CountsText = string.Create(
             CultureInfo.CurrentCulture,
-            $"{topic.OpenTasks} open {Plural(topic.OpenTasks, "task")} · {topic.Overview.ClosedTasks} closed · {topic.FollowUps} {Plural(topic.FollowUps, "follow-up")}");
-        return Task.WhenAll(Tasks.LoadAsync(topic.Id), Timeline.LoadAsync(topic.Id));
+            $"{topic.OpenTasks} open {Plural(topic.OpenTasks, "task")} · {topic.ClosedTasks} closed · {topic.FollowUps} {Plural(topic.FollowUps, "follow-up")}");
+        return Task.WhenAll(Tasks.LoadAsync(topic.Topic.Id), Timeline.LoadAsync(topic.Topic.Id));
     }
 
     private static string Plural(int count, string noun) => count == 1 ? noun : noun + "s";

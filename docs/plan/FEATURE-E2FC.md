@@ -1,6 +1,6 @@
 # FEATURE-E2FC — Project tiles and topic page
 
-**Status:** TODO
+**Status:** IN PROGRESS
 **Type:** FEATURE
 **Branch:** one per phase — `feature/feature-e2fc-phase01-topic-page`, `feature/feature-e2fc-phase02-split-view`, `feature/feature-e2fc-phase03-task-rows`, `feature/feature-e2fc-phase04-timeline-expanders`, `feature/feature-e2fc-phase05-project-tiles`, `feature/feature-e2fc-phase06-drag-reorder`
 **Run:** feature/2026-12-18-feature-e378-plus-3
@@ -85,7 +85,7 @@ Replace the Projects page's tree and detail pane by two screens:
 
 ## PHASE01 — Topic page and navigation
 
-**Status:** TODO
+**Status:** DONE
 **Branch:** `feature/feature-e2fc-phase01-topic-page`
 
 The topic gets its own page, reached with "Open". Its content is today's two tabs, moved as they

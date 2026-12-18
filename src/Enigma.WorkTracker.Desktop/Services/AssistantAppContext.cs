@@ -6,34 +6,26 @@ using Enigma.WorkTracker.Desktop.ViewModels.Projects;
 namespace Enigma.WorkTracker.Desktop.Services;
 
 /// <summary>
-/// Default <see cref="IAssistantAppContext"/>: the node selected on the Projects page, while that page is the
-/// visible one.
+/// Default <see cref="IAssistantAppContext"/>: the topic of the topic page, while that page is the visible one.
 /// </summary>
 public sealed class AssistantAppContext : IAssistantAppContext
 {
-    private readonly ProjectsPageViewModel _projects;
+    private readonly TopicPageViewModel _topicPage;
 
-    public AssistantAppContext(ProjectsPageViewModel projects)
+    public AssistantAppContext(TopicPageViewModel topicPage)
     {
-        _projects = projects;
+        _topicPage = topicPage;
     }
 
     public string? Describe()
     {
-        if (!_projects.IsActive)
+        if (!_topicPage.IsActive || _topicPage.Location is not TopicLocation location)
         {
             return null;
         }
 
-        return _projects.SelectedNode switch
-        {
-            TopicNodeViewModel topic => $"{Project(topic.ProjectName, topic.ProjectId)} › topic \"{topic.Name}\" (id {Id(topic.Id)})",
-            ProjectNodeViewModel project => Project(project.Name, project.Id),
-            _ => null,
-        };
+        return $"Open in the app: project \"{location.ProjectName}\" (id {Id(location.ProjectId)}) › topic \"{location.TopicName}\" (id {Id(location.TopicId)})";
     }
-
-    private static string Project(string name, Guid id) => $"Open in the app: project \"{name}\" (id {Id(id)})";
 
     private static string Id(Guid id) => id.ToString("D", CultureInfo.InvariantCulture);
 }

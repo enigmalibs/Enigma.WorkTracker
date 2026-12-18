@@ -59,6 +59,8 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<DashboardPageViewModel>();
             services.AddTransient<ProjectsPageView>();
             services.AddSingleton<ProjectsPageViewModel>();
+            services.AddTransient<TopicPageView>();
+            services.AddSingleton<TopicPageViewModel>();
             services.AddSingleton<TopicPaneViewModel>();
             services.AddSingleton<TopicTasksViewModel>();
             services.AddSingleton<TopicTimelineViewModel>();

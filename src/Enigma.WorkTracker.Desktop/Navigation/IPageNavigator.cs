@@ -11,7 +11,7 @@ public interface IPageNavigator
     /// <summary>Selects <paramref name="page"/> in the rail, which navigates to it.</summary>
     void NavigateTo(AppPage page);
 
-    /// <summary>Navigates to the Projects page and selects the topic there.</summary>
+    /// <summary>Shows the page of the topic.</summary>
     void OpenTopic(Guid topicId);
 
     /// <summary>

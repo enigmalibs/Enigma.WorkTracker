@@ -98,7 +98,7 @@ Choose where the data is kept in Settings › Storage.
 
 **How it works.** The assistant runs Claude Code on your computer, with your Claude subscription. The app hosts a local MCP server, through which Claude Code reads and changes your data. The server listens on `127.0.0.1` only, on a random port, and requires a token renewed at each start.
 
-Open it with the button on the right edge of the window or `Ctrl+Shift+A`, or with "Ask the assistant" on the Dashboard. With each message, the app sends the current date and time and, when the Projects page is open, the selected project or topic. So "log a follow-up here" goes to the topic in front of you.
+Open it with the button on the right edge of the window or `Ctrl+Shift+A`, or with "Ask the assistant" on the Dashboard. With each message, the app sends the current date and time and, when a topic's page is open, that topic. So "log a follow-up here" goes to the topic in front of you.
 
 **What it can do:**
 - list, create, rename, describe, archive, move and delete projects and topics;

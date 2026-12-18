@@ -36,4 +36,18 @@
     <Setter Property="Background" Value="{DynamicResource EnigmaSurfaceBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource EnigmaBorderSubtleBrush}" />
   </Style>
+  <Style Selector="Button.row-title">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Left" />
+  </Style>
+  <!-- The title is a link-like button: no fill when hovered, pressed, or disabled while its dialog is open. -->
+  <Style Selector="Button.row-title:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.row-title:pressed /template/ ContentPresenter#PART_ContentPresenter, Button.row-title:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="Button.row-title:pointerover TextBlock">
+    <Setter Property="TextDecorations" Value="Underline" />
+  </Style>
 </Styles>

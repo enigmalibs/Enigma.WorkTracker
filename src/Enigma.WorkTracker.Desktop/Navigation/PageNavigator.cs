@@ -61,8 +61,9 @@ public sealed class PageNavigator : IPageNavigator
 
     public void OpenTopic(Guid topicId)
     {
-        NavigateTo(AppPage.Projects);
-        _ = _services.GetRequiredService<ProjectsPageViewModel>().SelectTopicAsync(topicId);
+        TopicPageView page = _services.GetRequiredService<TopicPageView>();
+        page.DataContext = _services.GetRequiredService<TopicPageViewModel>();
+        _ = _navigation.NavigateToAsync(page, topicId);
     }
 
     public void OpenAssistant(string suggestedPrompt)

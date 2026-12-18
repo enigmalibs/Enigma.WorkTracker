@@ -80,7 +80,7 @@ and uninstall, all copied from GitClient's and adapted.
 
 ## PHASE02 — Windows publish and MSI scripts
 
-**Status:** TODO
+**Status:** DONE
 **Branch:** `feature/feature-60b9-phase02-windows-packaging`
 
 ### Steps

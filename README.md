@@ -48,6 +48,41 @@ dotnet run --project src/Enigma.WorkTracker.Desktop
 
 The tests run on the Microsoft Testing Platform (see `global.json`). Tests that need a database server, Claude Code or a browser are skipped unless you turn them on: see [Tests that need something external](#tests-that-need-something-external).
 
+## Publish
+
+The publish script runs `dotnet publish` from any directory: a Release build compiled ReadyToRun, which
+runs on the installed .NET 10 and ASP.NET Core 10 runtimes, with the application icon beside the
+executable as `app.ico`.
+
+| Platform | Script | Result |
+|----------|--------|--------|
+| Windows | `packaging\windows\publish.ps1` or `publish.bat` | `src\Enigma.WorkTracker.Desktop\bin\Release\net10.0\win-x64\publish\` |
+
+## Windows installer
+
+`packaging\windows\buildmsi.ps1` (or `buildmsi.bat`, from a `cmd` prompt) builds
+`artifacts\Enigma.WorkTracker.X.Y.Z.msi` in one step:
+
+1. it runs `git clean -dxf`, which deletes **every file git does not track**: build output,
+   `artifacts\`, IDE folders, and any new file you have not added yet;
+2. it publishes with `publish.ps1`;
+3. it packages the result, uncompressed, with Enigma.Msi. A copy of Enigma.Msi's worker is in
+   `packaging\windows\Enigma.Msi.Worker\`.
+
+The MSI installs **Enigma Work Tracker** for all users in `%ProgramFiles%\Enigma Work Tracker`, with a
+shortcut on the desktop and one in the program menu. It replaces an earlier version installed from an
+MSI. The version is the one in `Directory.Build.props`. Building it needs Windows and the WiX CLI
+(`dotnet tool install --global wix`) as well as the .NET 10 SDK; the installed application needs the
+.NET 10 and ASP.NET Core 10 runtimes (and, for the assistant, Claude Code, as under **Requirements**).
+Your data stays where it was (see **Where the data lives**): installing, upgrading or uninstalling the
+application does not touch it.
+
+```powershell
+.\packaging\windows\buildmsi.ps1
+# Under Windows PowerShell's default execution policy, which refuses local scripts:
+powershell -ExecutionPolicy Bypass -File packaging\windows\buildmsi.ps1
+```
+
 ## Where the data lives
 
 Everything lives in one home folder:
@@ -137,7 +172,7 @@ Every deletion it makes is written to the log.
 | `src/Enigma.WorkTracker.Desktop` | The Avalonia desktop application. |
 | `tests/Enigma.WorkTracker.Core.UnitTests` | xUnit v3 tests of the Core. |
 | `tests/Enigma.WorkTracker.Assistant.UnitTests` | xUnit v3 tests of the Assistant. |
-| `packaging/` | The application icon's sources (`packaging/icon/`) and the Linux launcher icons (`packaging/linux/icons/`). |
+| `packaging/` | The application icon's sources (`packaging/icon/`), the Windows publish and installer scripts with Enigma.Msi's worker (`packaging/windows/`), and the Linux launcher icons (`packaging/linux/icons/`). |
 | `docs/` | The roadmap (`docs/roadmap.md`), one plan per work item (`docs/plan/`) and one completion record per delivered piece (`docs/done/`). |
 
 ## Tests that need something external

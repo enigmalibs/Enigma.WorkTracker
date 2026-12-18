@@ -56,7 +56,7 @@
 | - PHASE02    | Drag preview with a moving tile      | DONE        | (in FEATURE-6CE1.md)      |
 | FEATURE-60B9 | App icon and packaging scripts       | IN PROGRESS | docs/plan/FEATURE-60B9.md |
 | - PHASE01    | Application icon                     | DONE        | (in FEATURE-60B9.md)      |
-| - PHASE02    | Windows publish and MSI scripts      | TODO        | (in FEATURE-60B9.md)      |
+| - PHASE02    | Windows publish and MSI scripts      | DONE        | (in FEATURE-60B9.md)      |
 | - PHASE03    | Linux publish and install scripts    | TODO        | (in FEATURE-60B9.md)      |
 | FEATURE-50BD | First release 1.0.0                  | TODO        | docs/plan/FEATURE-50BD.md |
 | - PHASE01    | Dependency refresh and license audit | TODO        | (in FEATURE-50BD.md)      |

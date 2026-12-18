@@ -44,5 +44,5 @@
 | - PHASE02    | Follow-up editor page               | DONE        | (in FEATURE-615C.md)      |
 | FEATURE-8CFA | Task and follow-up kinds with icons | IN PROGRESS | docs/plan/FEATURE-8CFA.md |
 | - PHASE01    | Kind in the domain and the stores   | DONE        | (in FEATURE-8CFA.md)      |
-| - PHASE02    | Kind in the assistant               | TODO        | (in FEATURE-8CFA.md)      |
+| - PHASE02    | Kind in the assistant               | DONE        | (in FEATURE-8CFA.md)      |
 | - PHASE03    | Kind picker and list icons          | TODO        | (in FEATURE-8CFA.md)      |

@@ -104,6 +104,7 @@ Open it with the button on the right edge of the window or `Ctrl+Shift+A`, or wi
 - list, create, rename, describe, archive, move and delete projects and topics;
 - list, read, create, update, move and delete tasks;
 - list, read, create, update, extend and delete follow-ups, including summaries over a period;
+- choose the kind of each task and follow-up it creates (a meeting, a phone call, a bug…);
 - report what needs attention and list the tags in use;
 - print an HTML file to PDF with Edge, Chrome or Chromium, when file access is on;
 - ask you a question with options to click, when it needs you to choose.

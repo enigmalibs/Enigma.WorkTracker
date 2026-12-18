@@ -279,7 +279,7 @@ All paths are under `src/Enigma.WorkTracker.Core/` unless they start with `tests
 
 ## PHASE02 — Kind in the assistant
 
-**Status:** TODO
+**Status:** DONE
 **Branch:** `feature/feature-8cfa-phase02-kind-assistant`
 
 All paths are under `src/Enigma.WorkTracker.Assistant/` unless they start with `tests/`.

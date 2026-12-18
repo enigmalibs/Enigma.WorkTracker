@@ -169,6 +169,33 @@ public sealed class WorkTrackerMcpServerTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task TheCreateTools_RequireAKind_AndTheUpdateToolsDoNot()
+    {
+        await using McpClient client = await ConnectAsync();
+
+        IList<McpClientTool> tools = await client.ListToolsAsync(cancellationToken: Ct);
+
+        foreach (string name in new[] { "create_task", "create_follow_up" })
+        {
+            McpClientTool tool = Assert.Single(tools, tool => tool.Name == name);
+            Assert.Contains("kind", tool.JsonSchema.GetProperty("required").EnumerateArray().Select(item => item.GetString()));
+        }
+
+        foreach (string name in new[] { "update_task", "update_follow_up" })
+        {
+            McpClientTool tool = Assert.Single(tools, tool => tool.Name == name);
+            Assert.True(tool.JsonSchema.GetProperty("properties").TryGetProperty("kind", out _));
+            Assert.DoesNotContain("kind", tool.JsonSchema.GetProperty("required").EnumerateArray().Select(item => item.GetString()));
+        }
+    }
+
+    [Fact]
+    public void KindHint_NamesEveryKind()
+    {
+        Assert.All(Enum.GetNames<ActivityKind>(), name => Assert.Contains(name, WorkTrackerMcpTools.KindHint, StringComparison.Ordinal));
+    }
+
+    [Fact]
     public async Task AskUser_TakesAnArrayOfOptions_AndTellsTheModelToEndItsTurn()
     {
         await using McpClient client = await ConnectAsync();
@@ -236,12 +263,12 @@ public sealed class WorkTrackerMcpServerTests : IAsyncLifetime
 
         CallToolResult result = await client.CallToolAsync(
             "create_task",
-            new Dictionary<string, object?> { ["topicId"] = topic.Id.ToString("D"), ["title"] = "From the assistant", ["priority"] = "high", ["tags"] = new[] { "ERP" } },
+            new Dictionary<string, object?> { ["topicId"] = topic.Id.ToString("D"), ["title"] = "From the assistant", ["kind"] = "Meeting", ["priority"] = "high", ["tags"] = new[] { "ERP" } },
             cancellationToken: Ct);
 
         Assert.NotEqual(true, result.IsError);
         TaskItem task = Assert.Single(await _services.Tasks.GetAllAsync(cancellationToken: Ct));
-        Assert.Equal(("From the assistant", TaskPriority.High, topic.Id), (task.Title, task.Priority, task.TopicId));
+        Assert.Equal(("From the assistant", TaskPriority.High, topic.Id, ActivityKind.Meeting), (task.Title, task.Priority, task.TopicId, task.Kind));
         Assert.Equal(["erp"], task.Tags);
         using JsonDocument json = JsonDocument.Parse(TextOf(result));
         Assert.Equal(task.Id.ToString("D"), json.RootElement.GetProperty("id").GetString());
@@ -304,13 +331,14 @@ public sealed class WorkTrackerMcpServerTests : IAsyncLifetime
 
         CallToolResult result = await client.CallToolAsync(
             "create_follow_up",
-            new Dictionary<string, object?> { ["topicId"] = topic.Id.ToString("D"), ["title"] = "Workshop", ["occurredAt"] = "2026-11-20", ["approximate"] = true },
+            new Dictionary<string, object?> { ["topicId"] = topic.Id.ToString("D"), ["title"] = "Workshop", ["occurredAt"] = "2026-11-20", ["kind"] = "Training", ["approximate"] = true },
             cancellationToken: Ct);
 
         Assert.NotEqual(true, result.IsError);
         using JsonDocument json = JsonDocument.Parse(TextOf(result));
         Assert.Equal("2026-11-20", json.RootElement.GetProperty("occurredAt").GetString());
         Assert.Equal("Approximate", json.RootElement.GetProperty("precision").GetString());
+        Assert.Equal("Training", json.RootElement.GetProperty("kind").GetString());
     }
 
     [Fact]
@@ -373,7 +401,7 @@ public sealed class WorkTrackerMcpServerTests : IAsyncLifetime
         Directory.Delete(Path.Combine(_services.Paths.RootDirectory, "data"), recursive: true);
         File.WriteAllText(Path.Combine(_services.Paths.RootDirectory, "data"), "not a directory");
 
-        CallToolResult result = await client.CallToolAsync("create_task", new Dictionary<string, object?> { ["topicId"] = topic.Id.ToString("D"), ["title"] = "x" }, cancellationToken: Ct);
+        CallToolResult result = await client.CallToolAsync("create_task", new Dictionary<string, object?> { ["topicId"] = topic.Id.ToString("D"), ["title"] = "x", ["kind"] = "General" }, cancellationToken: Ct);
 
         Assert.True(result.IsError);
         Assert.StartsWith("The operation failed: ", TextOf(result), StringComparison.Ordinal);

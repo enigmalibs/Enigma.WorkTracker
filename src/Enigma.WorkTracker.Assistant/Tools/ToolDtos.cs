@@ -24,11 +24,13 @@ public sealed record ProjectDto(string Id, string Name, string? Description, boo
 public sealed record TopicDto(string Id, string Name, string? Description, bool IsArchived, string ProjectId, string Project, int OpenTasks, int ClosedTasks, int FollowUps);
 
 /// <summary>A task as the assistant sees it, with where it lives.</summary>
+/// <param name="Kind">The kind's name, e.g. <c>PhoneCall</c>.</param>
 /// <param name="Description">Cut to 300 characters in lists; whole from <c>get_task</c> and the write tools.</param>
 /// <param name="DescriptionTruncated"><see langword="true"/> when <paramref name="Description"/> was cut.</param>
 public sealed record TaskDto(
     string Id,
     string Title,
+    string Kind,
     string Status,
     string Priority,
     string? Requester,
@@ -44,6 +46,7 @@ public sealed record TaskDto(
     string? CompletedAt);
 
 /// <summary>A follow-up as the assistant sees it, with where it lives.</summary>
+/// <param name="Kind">The kind's name, e.g. <c>PhoneCall</c>.</param>
 /// <param name="OccurredAt"><c>yyyy-MM-ddTHH:mm</c> (local) when <paramref name="Precision"/> is <c>Exact</c>; <c>yyyy-MM-dd</c> otherwise.</param>
 /// <param name="Precision"><c>Exact</c>, <c>Day</c> or <c>Approximate</c>.</param>
 /// <param name="Description">Cut to 300 characters unless whole was asked (<c>get_follow_up</c>, <c>includeDescriptions</c>).</param>
@@ -51,6 +54,7 @@ public sealed record TaskDto(
 public sealed record FollowUpDto(
     string Id,
     string Title,
+    string Kind,
     string OccurredAt,
     string Precision,
     string? Description,

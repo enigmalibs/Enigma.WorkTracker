@@ -73,7 +73,7 @@ public sealed class ProjectService : IProjectService
             DateTimeOffset now = _time.GetUtcNow();
             project = new Project
             {
-                Id = Guid.NewGuid(),
+                Id = EntityId.New(now),
                 Name = clean.Name,
                 Description = clean.Description,
                 IsArchived = clean.IsArchived,

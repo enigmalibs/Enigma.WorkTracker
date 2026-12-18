@@ -98,7 +98,7 @@ public sealed class FollowUpService : IFollowUpService
             DateTimeOffset now = _time.GetUtcNow();
             followUp = new FollowUp
             {
-                Id = Guid.NewGuid(),
+                Id = EntityId.New(now),
                 TopicId = clean.TopicId,
                 OccurredAt = clean.OccurredAt,
                 Precision = clean.Precision,

@@ -18,6 +18,7 @@ Enigma Work Tracker is a desktop application to track your work by project and t
   - `Exact`: the date and time are known;
   - `Day`: the day is known, not the time;
   - `Approximate`: the day is an estimate.
+- **Ids**: every project, topic, task and follow-up gets an id when it is created, and keeps it for life: a version 7 UUID, which starts with its creation time, so ids sort in creation order (the idea of a ULID, in the standard UUID form).
 - **Archive or delete**: archiving a project or a topic hides it, with its tasks and follow-ups. Nothing is removed: the Projects page shows archived items when "Show archived" is checked, and they can be unarchived.
   - Deleting cannot be undone.
   - Deleting a project deletes its topics and all their tasks and follow-ups.

@@ -15,7 +15,7 @@ using Enigma.WorkTracker.Desktop.ViewModels.Projects;
 
 namespace Enigma.WorkTracker.Desktop.ViewModels.Pages;
 
-/// <summary>The Projects page: the tree of projects and topics, and the selected one on the right.</summary>
+/// <summary>The Projects page: one tile per project, which expands to list its topics.</summary>
 public sealed class ProjectsPageViewModel : ObservableObject, INavigationViewModel, IRefreshablePage
 {
     private static readonly TimeSpan ReloadDelay = TimeSpan.FromMilliseconds(150);
@@ -28,7 +28,7 @@ public sealed class ProjectsPageViewModel : ObservableObject, INavigationViewMod
     private bool _showArchived;
     private bool _reloading;
     private bool _reloadQueued;
-    private Guid? _pendingSelection;
+    private Guid? _pendingReveal;
 
     public ProjectsPageViewModel(IWorkspaceService workspace, IWorkspaceEditor editor, IDataChangeNotifier notifier, IPageNavigator navigator)
     {
@@ -45,47 +45,14 @@ public sealed class ProjectsPageViewModel : ObservableObject, INavigationViewMod
         MoveUpCommand = new AsyncRelayCommand<WorkspaceNodeViewModel?>(node => OnMoveAsync(node, -1));
         MoveDownCommand = new AsyncRelayCommand<WorkspaceNodeViewModel?>(node => OnMoveAsync(node, 1));
         DeleteCommand = new AsyncRelayCommand<WorkspaceNodeViewModel?>(OnDeleteAsync);
-        SelectNodeCommand = new RelayCommand<WorkspaceNodeViewModel?>(OnSelectNode);
         OpenTopicCommand = new RelayCommand<WorkspaceNodeViewModel?>(OnOpenTopic);
-        _nodeCommands = new WorkspaceNodeCommands(NewTopicCommand, EditCommand, ToggleArchivedCommand, MoveUpCommand, MoveDownCommand, DeleteCommand, SelectNodeCommand);
+        _nodeCommands = new WorkspaceNodeCommands(NewTopicCommand, EditCommand, ToggleArchivedCommand, MoveUpCommand, MoveDownCommand, DeleteCommand, OpenTopicCommand);
 
         // Any thread: the assistant changes data from its own threads.
         notifier.Changed += (_, _) => Dispatcher.UIThread.Post(RestartReloadTimer);
     }
 
     public ObservableCollection<ProjectNodeViewModel> Projects { get; } = [];
-
-    public WorkspaceNodeViewModel? SelectedNode
-    {
-        get;
-        set
-        {
-            if (!SetProperty(ref field, value))
-            {
-                return;
-            }
-
-            OnPropertyChanged(nameof(SelectedProject));
-            OnPropertyChanged(nameof(SelectedTopic));
-            OnPropertyChanged(nameof(IsProjectSelected));
-            OnPropertyChanged(nameof(IsTopicSelected));
-            OnPropertyChanged(nameof(IsNothingSelected));
-            OnPropertyChanged(nameof(ShowsSelectionHint));
-        }
-    }
-
-    public ProjectNodeViewModel? SelectedProject => SelectedNode as ProjectNodeViewModel;
-
-    public TopicNodeViewModel? SelectedTopic => SelectedNode as TopicNodeViewModel;
-
-    public bool IsProjectSelected => SelectedNode is ProjectNodeViewModel;
-
-    public bool IsTopicSelected => SelectedNode is TopicNodeViewModel;
-
-    public bool IsNothingSelected => SelectedNode is null;
-
-    /// <summary>Nothing selected while projects exist: "Select a project or a topic".</summary>
-    public bool ShowsSelectionHint => IsNothingSelected && !IsEmpty;
 
     /// <summary>Archived projects and topics are shown, dimmed, only when checked.</summary>
     public bool ShowArchived
@@ -103,17 +70,7 @@ public sealed class ProjectsPageViewModel : ObservableObject, INavigationViewMod
     public bool IsLoading { get; private set => SetProperty(ref field, value); }
 
     /// <summary>No project at all, archived ones included.</summary>
-    public bool IsEmpty
-    {
-        get;
-        private set
-        {
-            if (SetProperty(ref field, value))
-            {
-                OnPropertyChanged(nameof(ShowsSelectionHint));
-            }
-        }
-    }
+    public bool IsEmpty { get; private set => SetProperty(ref field, value); }
 
     /// <summary>Why the last load failed; <see langword="null"/> after a successful one.</summary>
     public string? LoadError
@@ -136,7 +93,7 @@ public sealed class ProjectsPageViewModel : ObservableObject, INavigationViewMod
 
     public AsyncRelayCommand NewProjectCommand { get; }
 
-    /// <summary>A new topic in the given node's project, else in the selected node's project.</summary>
+    /// <summary>A new topic in the given node's project: the project itself, or the topic's project.</summary>
     public AsyncRelayCommand<WorkspaceNodeViewModel?> NewTopicCommand { get; }
 
     public AsyncRelayCommand<WorkspaceNodeViewModel?> EditCommand { get; }
@@ -148,9 +105,6 @@ public sealed class ProjectsPageViewModel : ObservableObject, INavigationViewMod
     public AsyncRelayCommand<WorkspaceNodeViewModel?> MoveDownCommand { get; }
 
     public AsyncRelayCommand<WorkspaceNodeViewModel?> DeleteCommand { get; }
-
-    /// <summary>Selects a node in the tree, expanding its project.</summary>
-    public RelayCommand<WorkspaceNodeViewModel?> SelectNodeCommand { get; }
 
     /// <summary>Goes to the page of the given topic node.</summary>
     public RelayCommand<WorkspaceNodeViewModel?> OpenTopicCommand { get; }
@@ -215,74 +169,36 @@ public sealed class ProjectsPageViewModel : ObservableObject, INavigationViewMod
 
     private void Rebuild(WorkspaceOverview overview)
     {
-        Guid? wanted = _pendingSelection ?? SelectedNode?.Id;
-        Guid? fallbackProject = SelectedNode switch
-        {
-            TopicNodeViewModel topic => topic.ProjectId,
-            ProjectNodeViewModel project => project.Id,
-            _ => null,
-        };
+        // A project seen before keeps its state; a new one is expanded unless it is archived.
+        HashSet<Guid> known = [.. Projects.Select(project => project.Id)];
         HashSet<Guid> expanded = [.. Projects.Where(project => project.IsExpanded).Select(project => project.Id)];
-        bool fromPending = _pendingSelection is not null;
-        _pendingSelection = null;
 
         Projects.Clear();
         foreach (ProjectOverview project in overview.Projects.Where(p => _showArchived || !p.Project.IsArchived))
         {
+            Guid id = project.Project.Id;
             ProjectNodeViewModel node = new(project, project.Topics.Where(t => _showArchived || !t.Topic.IsArchived), _nodeCommands)
             {
-                IsExpanded = expanded.Contains(project.Project.Id),
+                IsExpanded = known.Contains(id) ? expanded.Contains(id) : !project.Project.IsArchived,
             };
             Projects.Add(node);
         }
 
         IsEmpty = overview.Projects.Count == 0;
 
-        WorkspaceNodeViewModel? selection = Find(wanted) ?? Find(fallbackProject);
-        if (fromPending && selection is not null)
-        {
-            Expand(selection);
-        }
-
-        SelectedNode = selection;
-    }
-
-    private WorkspaceNodeViewModel? Find(Guid? id)
-    {
-        if (id is null)
-        {
-            return null;
-        }
-
-        foreach (ProjectNodeViewModel project in Projects)
-        {
-            if (project.Id == id)
-            {
-                return project;
-            }
-
-            if (project.Topics.FirstOrDefault(topic => topic.Id == id) is { } found)
-            {
-                return found;
-            }
-        }
-
-        return null;
-    }
-
-    /// <summary>Expands a project, or the project of a topic, so that the node can be selected and seen.</summary>
-    private void Expand(WorkspaceNodeViewModel node)
-    {
-        Guid projectId = node is TopicNodeViewModel topic ? topic.ProjectId : node.Id;
-        if (Projects.FirstOrDefault(project => project.Id == projectId) is { } parent)
+        if (_pendingReveal is { } revealed
+            && Projects.FirstOrDefault(p => p.Id == revealed || p.Topics.Any(t => t.Id == revealed)) is { } parent)
         {
             parent.IsExpanded = true;
         }
+
+        _pendingReveal = null;
     }
 
-    private Task SelectAfterReloadAsync(Guid id)
+    /// <summary>Reloads, then expands the project with that id, or the project holding the topic with that id.</summary>
+    private Task RevealAfterReloadAsync(Guid id)
     {
-        _pendingSelection = id;
+        _pendingReveal = id;
         return ReloadAsync();
     }
 
@@ -290,13 +206,13 @@ public sealed class ProjectsPageViewModel : ObservableObject, INavigationViewMod
     {
         if (await _editor.CreateProjectAsync() is { } id)
         {
-            await SelectAfterReloadAsync(id);
+            await RevealAfterReloadAsync(id);
         }
     }
 
     private async Task OnNewTopicAsync(WorkspaceNodeViewModel? node)
     {
-        Guid? projectId = (node ?? SelectedNode) switch
+        Guid? projectId = node switch
         {
             ProjectNodeViewModel project => project.Id,
             TopicNodeViewModel topic => topic.ProjectId,
@@ -304,7 +220,7 @@ public sealed class ProjectsPageViewModel : ObservableObject, INavigationViewMod
         };
         if (projectId is { } target && await _editor.CreateTopicAsync(target) is { } id)
         {
-            await SelectAfterReloadAsync(id);
+            await RevealAfterReloadAsync(id);
         }
     }
 
@@ -361,15 +277,6 @@ public sealed class ProjectsPageViewModel : ObservableObject, INavigationViewMod
         if (deleted)
         {
             await ReloadAsync();
-        }
-    }
-
-    private void OnSelectNode(WorkspaceNodeViewModel? node)
-    {
-        if (node is not null)
-        {
-            Expand(node);
-            SelectedNode = node;
         }
     }
 

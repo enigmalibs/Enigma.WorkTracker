@@ -436,7 +436,7 @@ The two tabs become two sections of one screen, tasks above the timeline, separa
 
 ## PHASE05 — Project tiles with topic lists
 
-**Status:** TODO
+**Status:** DONE
 **Branch:** `feature/feature-e2fc-phase05-project-tiles`
 
 The tree, the splitter and the right pane are replaced by one list of project tiles.

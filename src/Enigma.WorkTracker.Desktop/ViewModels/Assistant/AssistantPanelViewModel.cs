@@ -11,6 +11,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Enigma.WorkTracker.Assistant;
 using Enigma.WorkTracker.Assistant.Cli;
+using Enigma.WorkTracker.Core.Diagnostics;
 using Enigma.WorkTracker.Core.Settings;
 using Enigma.WorkTracker.Desktop.Services;
 
@@ -22,7 +23,7 @@ namespace Enigma.WorkTracker.Desktop.ViewModels.Assistant;
 /// </summary>
 public sealed class AssistantPanelViewModel : ObservableObject
 {
-    internal const string NoDataNotice = "The assistant cannot reach your Enigma.WorkTracker data right now; it can only chat.";
+    internal const string NoDataNotice = $"The assistant cannot reach your {ProductInformation.DisplayName} data right now; it can only chat.";
     internal const string LimitReachedNotice = "Your Claude subscription's usage limit is reached. The assistant can answer again once it resets.";
     internal const string LimitCloseNotice = "Your Claude subscription's usage limit is close.";
     internal const string StoppedNotice = "Stopped.";

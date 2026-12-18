@@ -4,6 +4,7 @@ using System.IO;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using Enigma.WorkTracker.Core.Diagnostics;
 using Microsoft.Extensions.Logging;
 
 namespace Enigma.WorkTracker.Core.Storage.Json;
@@ -278,7 +279,7 @@ internal class JsonFileCollection<T> : IRepository<T>
 
         if (envelope.SchemaVersion > CurrentSchemaVersion)
         {
-            throw new StorageException($"The file {_filePath} was created by a newer version of Enigma.WorkTracker (schema version {envelope.SchemaVersion}).");
+            throw new StorageException($"The file {_filePath} was created by a newer version of {ProductInformation.DisplayName} (schema version {envelope.SchemaVersion}).");
         }
 
         if (envelope.SchemaVersion < 1)

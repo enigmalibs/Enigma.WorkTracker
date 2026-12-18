@@ -1,6 +1,6 @@
 # FEATURE-B59D — Display name and About dialog
 
-**Status:** TODO
+**Status:** IN PROGRESS
 **Type:** FEATURE
 **Branch:** one per phase — `feature/feature-b59d-phase01-display-name`, `feature/feature-b59d-phase02-about-dialog`
 **Run:** feature/2026-12-18-display-name-about-release
@@ -64,7 +64,7 @@ and the copyright, with a single Close button, opened from the Settings page.
 
 ## PHASE01 — Display name Enigma Work Tracker
 
-**Status:** TODO
+**Status:** DONE
 **Branch:** `feature/feature-b59d-phase01-display-name`
 
 ### Steps

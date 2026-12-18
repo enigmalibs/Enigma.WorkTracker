@@ -285,7 +285,7 @@ public sealed partial class WorkTrackerMcpTools
     // ---- Files and questions
 
     [McpServerTool(Name = "save_pdf")]
-    [Description("Print an HTML file to a PDF file with a headless browser. Write the report as a self-contained HTML file first (inline CSS, no external resources). A relative path is taken from the files folder. Only works while the user has turned on file access; in app-folder mode both files must be inside the Enigma.WorkTracker folder. Returns the PDF's full path and size.")]
+    [Description("Print an HTML file to a PDF file with a headless browser. Write the report as a self-contained HTML file first (inline CSS, no external resources). A relative path is taken from the files folder. Only works while the user has turned on file access; in app-folder mode both files must be inside the Enigma Work Tracker folder. Returns the PDF's full path and size.")]
     public Task<CallToolResult> SavePdfAsync(
         [Description("The HTML file to print, .html or .htm.")] string htmlPath,
         [Description("The PDF file to write, ending with .pdf; replaced if it exists.")] string pdfPath,

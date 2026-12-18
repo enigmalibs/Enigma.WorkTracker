@@ -7,6 +7,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Enigma.Avalonia.Desktop.Services;
 using Enigma.WorkTracker.Assistant.Cli;
+using Enigma.WorkTracker.Core.Diagnostics;
 using Enigma.WorkTracker.Core.Settings;
 using Enigma.WorkTracker.Desktop.Presentation;
 using Enigma.WorkTracker.Desktop.Services;
@@ -20,7 +21,7 @@ public sealed class AssistantSettingsViewModel : ObservableObject
 {
     internal const string NotInstalledText = "Claude Code was not found. Install it, then press Refresh.";
     internal const string SignedOutText = "Claude Code is installed but not signed in. Open a terminal, run \"claude\", then \"/login\" and choose your Claude subscription.";
-    internal const string OtherLoginText = "Claude Code is signed in with an API key or another provider. Enigma.WorkTracker expects the Claude subscription login.";
+    internal const string OtherLoginText = $"Claude Code is signed in with an API key or another provider. {ProductInformation.DisplayName} expects the Claude subscription login.";
 
     private readonly IClaudeCliStatusService _status;
     private readonly IAppSettingsStore _settings;

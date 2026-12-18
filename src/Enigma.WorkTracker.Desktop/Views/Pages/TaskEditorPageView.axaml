@@ -4,6 +4,7 @@
              xmlns:tasks="using:Enigma.WorkTracker.Desktop.ViewModels.Tasks"
              xmlns:editors="using:Enigma.Avalonia.Desktop.Controls.Editors"
              xmlns:ei="https://github.com/josueclement/Enigma.Icons"
+             xmlns:presentation="using:Enigma.WorkTracker.Desktop.Presentation"
              x:Class="Enigma.WorkTracker.Desktop.Views.Pages.TaskEditorPageView"
              x:DataType="vm:TaskEditorPageViewModel">
   <UserControl.Styles>
@@ -54,6 +55,28 @@
                           Text="{Binding Form.Title, Mode=TwoWay}"
                           MaxLength="200"
                           PlaceholderText="What needs to be done?" />
+      <StackPanel Spacing="4">
+        <TextBlock Classes="caption" Text="Kind" />
+        <ListBox Classes="kind-picker"
+                 ItemsSource="{Binding Form.Kinds}"
+                 SelectedItem="{Binding Form.SelectedKind, Mode=TwoWay}"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                 AutomationProperties.Name="Kind">
+          <ListBox.ItemsPanel>
+            <ItemsPanelTemplate>
+              <WrapPanel Orientation="Horizontal" ItemSpacing="6" LineSpacing="6" />
+            </ItemsPanelTemplate>
+          </ListBox.ItemsPanel>
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="presentation:KindOption">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <ei:Icon Kind="{Binding Icon}" Size="16" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+              </StackPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </StackPanel>
       <WrapPanel Orientation="Horizontal" ItemSpacing="16" LineSpacing="12">
         <StackPanel Spacing="4">
           <TextBlock Classes="caption" Text="Topic" />

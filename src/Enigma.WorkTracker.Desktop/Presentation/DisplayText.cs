@@ -29,6 +29,30 @@ public static class DisplayText
         _ => priority.ToString(),
     };
 
+    public static string Label(ActivityKind kind) => kind switch
+    {
+        ActivityKind.General => "General",
+        ActivityKind.Meeting => "Meeting",
+        ActivityKind.PhoneCall => "Phone call",
+        ActivityKind.Email => "Email",
+        ActivityKind.Message => "Message",
+        ActivityKind.ClientVisit => "Client visit",
+        ActivityKind.Development => "Development",
+        ActivityKind.Bug => "Bug",
+        ActivityKind.Repair => "Repair",
+        ActivityKind.Test => "Test",
+        ActivityKind.Review => "Review",
+        ActivityKind.Documentation => "Documentation",
+        ActivityKind.Research => "Research",
+        ActivityKind.Decision => "Decision",
+        ActivityKind.Deployment => "Deployment",
+        ActivityKind.Administrative => "Administrative",
+        ActivityKind.Training => "Training",
+        ActivityKind.Support => "Support",
+        ActivityKind.Planning => "Planning",
+        _ => kind.ToString(),
+    };
+
     /// <summary><c>""</c> without a date, <c>Today</c>, <c>Tomorrow</c>, else the short date of the current culture.</summary>
     public static string DueLabel(DateOnly? due, DateOnly today)
     {

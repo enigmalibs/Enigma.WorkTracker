@@ -42,6 +42,22 @@ public sealed class FollowUpEditorViewModel : ObservableValidator
         }
     } = string.Empty;
 
+    /// <summary>Every kind, in the enum's order.</summary>
+    public IReadOnlyList<KindOption> Kinds => KindOption.All;
+
+    public KindOption? SelectedKind
+    {
+        get;
+        set
+        {
+            // A list box may clear its selection; the form always has a kind.
+            if (value is not null)
+            {
+                SetProperty(ref field, value);
+            }
+        }
+    } = KindOption.All[0];
+
     /// <summary>The day, for <c>CalendarDatePicker.SelectedDate</c>; required.</summary>
     public DateTime? Date
     {
@@ -142,6 +158,7 @@ public sealed class FollowUpEditorViewModel : ObservableValidator
         }
 
         Title = existing.Title;
+        SelectedKind = Kinds.First(option => option.Kind == existing.Kind);
         Date = existing.OccurredAt.Date;
         Time = existing.Precision == FollowUpDatePrecision.Exact ? existing.OccurredAt.TimeOfDay : null;
         IsApproximate = existing.Precision == FollowUpDatePrecision.Approximate;
@@ -161,6 +178,7 @@ public sealed class FollowUpEditorViewModel : ObservableValidator
             TopicId = SelectedTopic?.Value ?? Guid.Empty,
             OccurredAt = occurredAt,
             Precision = precision,
+            Kind = SelectedKind?.Kind ?? ActivityKind.General,
             Title = Title,
             Description = string.IsNullOrWhiteSpace(Description) ? null : Description,
         };

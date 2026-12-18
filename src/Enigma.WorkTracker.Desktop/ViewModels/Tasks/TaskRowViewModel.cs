@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Enigma.Icons.Phosphor;
 using Enigma.WorkTracker.Core.Domain;
 using Enigma.WorkTracker.Desktop.Presentation;
 
@@ -30,6 +31,8 @@ public sealed class TaskRowViewModel : ObservableObject
 
         Id = task.Id;
         Title = task.Title;
+        KindIcon = KindIcons.IconOf(task.Kind);
+        KindLabel = DisplayText.Label(task.Kind);
         Status = task.Status;
         StatusLabel = DisplayText.Label(task.Status);
         StatusOrder = (int)task.Status;
@@ -44,12 +47,16 @@ public sealed class TaskRowViewModel : ObservableObject
         IsOverdue = task.DueDate is { } dueDate && dueDate < today && !IsClosed;
         IsHighPriority = task.Priority is TaskPriority.High or TaskPriority.Urgent;
         Tags = task.Tags;
-        SearchText = string.Join('\n', [task.Title, task.Requester ?? string.Empty, .. task.Tags]).ToLowerInvariant();
+        SearchText = string.Join('\n', [task.Title, KindLabel, task.Requester ?? string.Empty, .. task.Tags]).ToLowerInvariant();
     }
 
     public Guid Id { get; }
 
     public string Title { get; }
+
+    public PhosphorIcon KindIcon { get; }
+
+    public string KindLabel { get; }
 
     public TaskItemStatus Status { get; }
 

@@ -1,9 +1,11 @@
 using System;
 using System.Globalization;
 using System.Threading.Tasks;
+using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Enigma.WorkTracker.Core.Domain;
+using Enigma.WorkTracker.Desktop.Presentation;
 
 namespace Enigma.WorkTracker.Desktop.ViewModels.FollowUps;
 
@@ -26,12 +28,14 @@ public sealed class FollowUpCardViewModel : ObservableObject
         ArgumentNullException.ThrowIfNull(actions);
         Id = followUp.Id;
         Title = followUp.Title;
+        KindGeometry = KindIcons.GeometryOf(followUp.Kind);
+        KindLabel = DisplayText.Label(followUp.Kind);
         DateText = FollowUpDate.Format(followUp.OccurredAt, followUp.Precision, CultureInfo.CurrentCulture);
         _description = followUp.Description;
         HasDescription = !string.IsNullOrWhiteSpace(followUp.Description);
         string flat = (followUp.Description ?? string.Empty).ReplaceLineEndings(" ");
         Preview = flat.Length <= PreviewLength ? flat : flat[..PreviewLength] + "…";
-        SearchText = string.Join('\n', followUp.Title, followUp.Description ?? string.Empty).ToLowerInvariant();
+        SearchText = string.Join('\n', followUp.Title, KindLabel, followUp.Description ?? string.Empty).ToLowerInvariant();
 
         EditCommand = new AsyncRelayCommand(() => actions.Edit(Id));
         DeleteCommand = new AsyncRelayCommand(() => actions.Delete(this));
@@ -41,6 +45,14 @@ public sealed class FollowUpCardViewModel : ObservableObject
 
     public string Title { get; }
 
+    /// <summary>The kind's icon, for the card's <c>IconData</c>.</summary>
+    public Geometry KindGeometry { get; }
+
+    public string KindLabel { get; }
+
+    /// <summary>"Kind: Title", for screen readers: the icon alone says nothing.</summary>
+    public string AutomationName => $"{KindLabel}: {Title}";
+
     /// <summary>The date as <see cref="FollowUpDate.Format"/> words it in the current culture.</summary>
     public string DateText { get; }
 
@@ -49,7 +61,7 @@ public sealed class FollowUpCardViewModel : ObservableObject
 
     public bool HasDescription { get; }
 
-    /// <summary>Title and description, lower-cased.</summary>
+    /// <summary>Title, kind and description, lower-cased.</summary>
     public string SearchText { get; }
 
     public bool IsExpanded

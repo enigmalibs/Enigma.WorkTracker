@@ -7,11 +7,12 @@ Enigma.WorkTracker is a desktop application to track your work by project and to
 - **Project**: groups topics. It has a name (unique, case ignored) and a markdown description.
 - **Topic**: belongs to one project and holds tasks and follow-ups. Its name is unique within its project. A topic can move to another project and takes its tasks and follow-ups with it.
 - **Task**: belongs to one topic.
-  - Fields: a title, a markdown description, a status, a priority, a requester, a due date and tags.
+  - Fields: a title, a kind, a markdown description, a status, a priority, a requester, a due date and tags.
+  - Kinds: `General`, `Meeting`, `PhoneCall`, `Email`, `Message`, `ClientVisit`, `Development`, `Bug`, `Repair`, `Test`, `Review`, `Documentation`, `Research`, `Decision`, `Deployment`, `Administrative`, `Training`, `Support` and `Planning`. The kind is shown as an icon.
   - Statuses: `Idea`, `Todo`, `InProgress`, `Waiting`, `Blocked`, `ToTest`, `Done` and `Cancelled`. `Done` and `Cancelled` are the closed statuses.
   - Priorities: `Low`, `Normal`, `High` and `Urgent`.
   - Tags: short words stored in lower case, at most 40 characters each and 20 per task.
-- **Follow-up**: something that happened in a topic. It has a date, a title and a markdown description, from one sentence to a full meeting summary. The date has one of three precisions:
+- **Follow-up**: something that happened in a topic. It has a date, a kind, a title and a markdown description, from one sentence to a full meeting summary. Its kinds are those of a task. The date has one of three precisions:
   - `Exact`: the date and time are known;
   - `Day`: the day is known, not the time;
   - `Approximate`: the day is an estimate.

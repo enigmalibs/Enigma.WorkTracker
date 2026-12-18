@@ -24,8 +24,8 @@ rest works without it. The README gained **Install on Linux** and a Linux row in
   about 150 MB and 46 MB.
 - The uninstaller has no `FORMER_APP_EXE` (this application never had another launcher name), and
   names the data folder from `ENIGMA_WORKTRACKER_HOME` when it is set.
-- The `--rid` default and the launcher's terminal hint lost GitClient's `<repository>` argument; this
-  application takes none.
+- The installer's closing terminal hint lost GitClient's `<repository>` argument; this application
+  takes none.
 - Not tested on a Linux machine; Windows remains the main platform (README **Requirements** unchanged).
 
 ## Build/test evidence

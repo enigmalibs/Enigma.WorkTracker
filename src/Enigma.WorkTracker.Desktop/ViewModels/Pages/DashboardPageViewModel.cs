@@ -25,7 +25,6 @@ public sealed class DashboardPageViewModel : ObservableObject, INavigationViewMo
     private readonly IPageNavigator _navigator;
     private readonly IUserFeedback _feedback;
     private IReadOnlyList<Reminder> _unfiltered = [];
-    private bool _loadedOnce;
     private bool _isVisible;
     private bool _updatingOptions;
 
@@ -177,17 +176,6 @@ public sealed class DashboardPageViewModel : ObservableObject, INavigationViewMo
         _unfiltered = reminders;
         RebuildOptions();
         ApplyFilter();
-
-        if (!_loadedOnce)
-        {
-            _loadedOnce = true;
-            if (OverdueCount > 0)
-            {
-                _feedback.Warning(OverdueCount == 1
-                    ? "1 overdue item needs your attention."
-                    : $"{OverdueCount} overdue items need your attention.");
-            }
-        }
     }
 
     /// <summary>Tiles and groups of the reminders the filter keeps; the engine's filter is the only one.</summary>

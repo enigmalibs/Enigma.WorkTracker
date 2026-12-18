@@ -1,6 +1,6 @@
 # FEATURE-BAD1 — Dashboard kind icons, no startup alert
 
-**Status:** IN PROGRESS
+**Status:** DONE
 **Type:** FEATURE
 **Branch:** one per phase — `feature/feature-bad1-phase01-dashboard-kind-icons`, `feature/feature-bad1-phase02-no-startup-warning`
 **Run:** feature/2026-12-18-dashboard-kind-icons-release
@@ -65,7 +65,7 @@ InfoBar warning at startup.
 
 ## PHASE02 — No overdue InfoBar at startup
 
-**Status:** TODO
+**Status:** DONE
 **Branch:** `feature/feature-bad1-phase02-no-startup-warning`
 
 ### Steps

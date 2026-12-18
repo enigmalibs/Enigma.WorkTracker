@@ -50,8 +50,11 @@ public sealed class FollowUpCardViewModel : ObservableObject
 
     public string KindLabel { get; }
 
-    /// <summary>"Kind: Title", for screen readers: the icon alone says nothing.</summary>
-    public string AutomationName => $"{KindLabel}: {Title}";
+    /// <summary>"Kind, date: Title", for screen readers: the icon alone says nothing.</summary>
+    public string AutomationName => $"{KindLabel}, {DateText}: {Title}";
+
+    /// <summary>The card's header: the date first, so it reads at a glance in a collapsed timeline.</summary>
+    public string HeaderText => $"{DateText} · {Title}";
 
     /// <summary>The date as <see cref="FollowUpDate.Format"/> words it in the current culture.</summary>
     public string DateText { get; }
@@ -72,7 +75,7 @@ public sealed class FollowUpCardViewModel : ObservableObject
             if (SetProperty(ref field, value))
             {
                 OnPropertyChanged(nameof(RenderedDescription));
-                OnPropertyChanged(nameof(Summary));
+                OnPropertyChanged(nameof(PreviewText));
             }
         }
     }
@@ -80,8 +83,11 @@ public sealed class FollowUpCardViewModel : ObservableObject
     /// <summary>The description while expanded; <see langword="null"/> otherwise, so nothing is rendered.</summary>
     public string? RenderedDescription => IsExpanded ? _description : null;
 
-    /// <summary>The date, followed by the preview of the description while the card is collapsed.</summary>
-    public string Summary => IsExpanded || !HasDescription ? DateText : $"{DateText} — {Preview}";
+    /// <summary>
+    /// The preview of the description while the card is collapsed; <see langword="null"/> when expanded or
+    /// when there is no description, so the card shows no second line.
+    /// </summary>
+    public string? PreviewText => IsExpanded || !HasDescription ? null : Preview;
 
     public AsyncRelayCommand EditCommand { get; }
 

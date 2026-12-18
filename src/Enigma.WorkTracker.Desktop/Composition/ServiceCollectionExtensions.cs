@@ -62,6 +62,7 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<TopicPaneViewModel>();
             services.AddSingleton<TopicTasksViewModel>();
             services.AddSingleton<TopicTimelineViewModel>();
+            services.AddSingleton<TopicLayoutViewModel>();
             services.AddTransient<SettingsPageView>();
             services.AddSingleton<SettingsPageViewModel>();
 

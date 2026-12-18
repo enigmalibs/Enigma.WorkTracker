@@ -104,7 +104,7 @@
     </Grid>
 
     <Panel>
-      <ScrollViewer IsVisible="{Binding HasReminders}">
+      <ScrollViewer Classes="page-list" IsVisible="{Binding HasReminders}">
         <ItemsControl ItemsSource="{Binding Groups}">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="dashboard:ReminderGroupViewModel">

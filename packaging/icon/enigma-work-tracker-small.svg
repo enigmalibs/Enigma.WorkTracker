@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Enigma.WorkTracker application icon without the tile, filling the frame (final3), simplified for the 16 to 32 px frames: enigma-work-tracker.svg with heavier marks and fewer details.
+  Drawn on the live area, 16 to 240, with its straight edges on the 16-unit grid.
+  Regenerate the SVGs, the PNG frames and the .ico with: python3 Branding/Apps/export.py final3
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 256 256">
+  <rect x="112" y="16" width="32" height="224" fill="#4F7FDB"/>
+  <path d="M176 16H224A16 16 0 0 1 240 32V64A16 16 0 0 1 224 80H176A16 16 0 0 1 160 64V32A16 16 0 0 1 176 16ZM162 60L148 48L162 36Z" fill="#63C77D"/>
+  <path d="M32 96H80A16 16 0 0 1 96 112V144A16 16 0 0 1 80 160H32A16 16 0 0 1 16 144V112A16 16 0 0 1 32 96ZM94 116L108 128L94 140Z" fill="#6A9BF4"/>
+  <path d="M176 176H224A16 16 0 0 1 240 192V224A16 16 0 0 1 224 240H176A16 16 0 0 1 160 224V192A16 16 0 0 1 176 176ZM162 220L148 208L162 196Z" fill="#6A9BF4"/>
+</svg>

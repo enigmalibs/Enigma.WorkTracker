@@ -12,9 +12,6 @@
              x:Class="Enigma.WorkTracker.Desktop.Views.Pages.TopicPageView"
              x:DataType="vm:TopicPageViewModel">
   <UserControl.Styles>
-    <Style Selector="TextBlock.closed">
-      <Setter Property="Foreground" Value="{DynamicResource EnigmaForegroundSecondaryBrush}" />
-    </Style>
     <Style Selector="TextBlock.overdue">
       <Setter Property="Foreground" Value="{DynamicResource EnigmaErrorBrush}" />
       <Setter Property="FontWeight" Value="SemiBold" />
@@ -22,7 +19,7 @@
   </UserControl.Styles>
 
   <DockPanel Margin="24">
-    <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Margin="0,0,0,8">
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="12" Margin="0,0,0,8">
       <Button Grid.Column="0"
               VerticalAlignment="Center"
               Command="{Binding BackCommand}"
@@ -35,7 +32,24 @@
                  Text="{Binding Pane.Title}"
                  TextTrimming="CharacterEllipsis"
                  VerticalAlignment="Center" />
-      <Button Grid.Column="2"
+      <!-- The layout switch: radio buttons drawn as toggle buttons, so one of the two is always chosen. -->
+      <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+        <RadioButton Theme="{DynamicResource {x:Type ToggleButton}}"
+                     GroupName="TopicLayout"
+                     IsChecked="{Binding Pane.Layout.IsSideBySide, Mode=TwoWay}"
+                     AutomationProperties.Name="Tasks and timeline side by side"
+                     ToolTip.Tip="Tasks and timeline side by side">
+          <ei:Icon Kind="Columns" Size="16" />
+        </RadioButton>
+        <RadioButton Theme="{DynamicResource {x:Type ToggleButton}}"
+                     GroupName="TopicLayout"
+                     IsChecked="{Binding Pane.Layout.IsStacked, Mode=TwoWay}"
+                     AutomationProperties.Name="Tasks above the timeline"
+                     ToolTip.Tip="Tasks above the timeline">
+          <ei:Icon Kind="Rows" Size="16" />
+        </RadioButton>
+      </StackPanel>
+      <Button Grid.Column="3"
               VerticalAlignment="Center"
               Command="{Binding RefreshCommand}"
               AutomationProperties.Name="Refresh"
@@ -58,13 +72,9 @@
                              Margin="0,8"
                              IsVisible="{Binding Pane.HasDescription}"
                              Markdown="{Binding Pane.Description}" />
+      <!-- Its rows or columns are set by the code behind: side by side or stacked, as the layout says. -->
       <Grid x:Name="SplitGrid">
-        <Grid.RowDefinitions>
-          <RowDefinition Height="*" MinHeight="120" />
-          <RowDefinition Height="Auto" />
-          <RowDefinition Height="*" MinHeight="120" />
-        </Grid.RowDefinitions>
-        <DockPanel x:Name="TasksSection" Grid.Row="0" DataContext="{Binding Pane.Tasks}" x:DataType="projects:TopicTasksViewModel" Margin="0">
+        <DockPanel x:Name="TasksSection" DataContext="{Binding Pane.Tasks}" x:DataType="projects:TopicTasksViewModel" Margin="0">
           <WrapPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,12" ItemSpacing="8" LineSpacing="8">
             <TextBlock Classes="section-title" VerticalAlignment="Center" Text="Tasks" />
             <Button Classes="accent" VerticalAlignment="Center" Command="{Binding NewTaskCommand}">
@@ -86,108 +96,91 @@
             <TextBlock Classes="caption" VerticalAlignment="Center" Text="{Binding CountText}" />
           </WrapPanel>
           <Panel>
-            <ScrollViewer x:Name="TasksScroll">
+            <ScrollViewer x:Name="TasksScroll" Classes="page-list">
               <ItemsControl ItemsSource="{Binding TasksView.View}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="tasks:TaskRowViewModel">
-                    <Border Classes="card" Margin="0,0,0,6" Padding="12,8" Background="{DynamicResource EnigmaSurfaceBrush}" DoubleTapped="OnTaskRowDoubleTapped">
-                      <Grid ColumnDefinitions="28,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="4">
-                        <Button Grid.Column="0"
-                                Grid.RowSpan="2"
-                                Classes="row-title"
-                                VerticalAlignment="Center"
-                                IsVisible="{Binding !IsClosed}"
-                                Command="{Binding SetStatusCommand}"
-                                CommandParameter="{x:Static domain:TaskItemStatus.Done}"
-                                AutomationProperties.Name="Mark done"
-                                ToolTip.Tip="Mark done">
-                          <ei:Icon Kind="CheckCircle" Size="18" />
-                        </Button>
-                        <Grid Grid.Column="1" Grid.Row="0" ColumnDefinitions="Auto,*" ColumnSpacing="8">
-                          <ei:Icon Grid.Column="0"
-                                   Kind="{Binding KindIcon}"
-                                   Size="16"
-                                   VerticalAlignment="Top"
-                                   Margin="0,2,0,0"
-                                   Foreground="{DynamicResource EnigmaForegroundSecondaryBrush}"
-                                   ToolTip.Tip="{Binding KindLabel}"
-                                   AutomationProperties.Name="{Binding KindLabel}" />
-                          <Button Grid.Column="1"
-                                  Classes="row-title"
-                                  VerticalAlignment="Center"
-                                  Command="{Binding EditCommand}"
-                                  ToolTip.Tip="Edit the task">
-                            <TextBlock Text="{Binding Title}"
-                                       Classes.closed="{Binding IsClosed}"
-                                       TextWrapping="Wrap"
-                                       MaxLines="2"
-                                       TextTrimming="CharacterEllipsis"
-                                       FontWeight="SemiBold" />
-                          </Button>
-                        </Grid>
-                        <WrapPanel Grid.Column="1" Grid.Row="1" Orientation="Horizontal" ItemSpacing="12" LineSpacing="4">
-                          <Border Classes="chip" VerticalAlignment="Center">
-                            <TextBlock Classes="caption" Text="{Binding StatusLabel}" />
-                          </Border>
-                          <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center" ToolTip.Tip="Priority">
-                            <ei:Icon Kind="Flag"
-                                     Size="14"
-                                     VerticalAlignment="Center"
-                                     IsVisible="{Binding IsHighPriority}"
-                                     Foreground="{DynamicResource EnigmaWarningBrush}" />
-                            <TextBlock Classes="caption" VerticalAlignment="Center" Text="{Binding PriorityLabel}" />
-                          </StackPanel>
-                          <TextBlock Classes="caption"
-                                     Classes.overdue="{Binding IsOverdue}"
-                                     VerticalAlignment="Center"
-                                     IsVisible="{Binding HasDueDate}"
-                                     Text="{Binding DueLabel}"
-                                     ToolTip.Tip="Due date" />
-                          <TextBlock Classes="caption"
-                                     VerticalAlignment="Center"
-                                     IsVisible="{Binding HasRequester}"
-                                     Text="{Binding Requester}"
-                                     MaxWidth="160"
-                                     TextTrimming="CharacterEllipsis" />
-                          <ItemsControl VerticalAlignment="Center" IsVisible="{Binding HasTags}" ItemsSource="{Binding Tags}">
-                            <ItemsControl.ItemsPanel>
-                              <ItemsPanelTemplate>
-                                <WrapPanel ItemSpacing="4" LineSpacing="4" />
-                              </ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-                            <ItemsControl.ItemTemplate>
-                              <DataTemplate x:DataType="x:String">
-                                <Border Classes="chip">
-                                  <TextBlock Classes="caption" Text="{Binding}" />
-                                </Border>
-                              </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                          </ItemsControl>
-                        </WrapPanel>
-                        <Button Grid.Column="2"
-                                Grid.RowSpan="2"
-                                VerticalAlignment="Center"
-                                AutomationProperties.Name="Task actions"
-                                ToolTip.Tip="Status, edit, delete">
-                          <ei:Icon Kind="DotsThreeVertical" Size="16" />
-                          <Button.Flyout>
-                            <MenuFlyout Placement="BottomEdgeAlignedRight">
-                              <MenuItem Header="Idea" Command="{Binding SetStatusCommand}" CommandParameter="{x:Static domain:TaskItemStatus.Idea}" />
-                              <MenuItem Header="To do" Command="{Binding SetStatusCommand}" CommandParameter="{x:Static domain:TaskItemStatus.Todo}" />
-                              <MenuItem Header="In progress" Command="{Binding SetStatusCommand}" CommandParameter="{x:Static domain:TaskItemStatus.InProgress}" />
-                              <MenuItem Header="Waiting" Command="{Binding SetStatusCommand}" CommandParameter="{x:Static domain:TaskItemStatus.Waiting}" />
-                              <MenuItem Header="Blocked" Command="{Binding SetStatusCommand}" CommandParameter="{x:Static domain:TaskItemStatus.Blocked}" />
-                              <MenuItem Header="To test" Command="{Binding SetStatusCommand}" CommandParameter="{x:Static domain:TaskItemStatus.ToTest}" />
-                              <MenuItem Header="Done" Command="{Binding SetStatusCommand}" CommandParameter="{x:Static domain:TaskItemStatus.Done}" />
-                              <MenuItem Header="Cancelled" Command="{Binding SetStatusCommand}" CommandParameter="{x:Static domain:TaskItemStatus.Cancelled}" />
-                              <Separator />
-                              <MenuItem Header="Edit" Command="{Binding EditCommand}" />
-                              <MenuItem Header="Delete" Command="{Binding DeleteCommand}" />
-                            </MenuFlyout>
-                          </Button.Flyout>
-                        </Button>
-                      </Grid>
-                    </Border>
+                    <!-- A click anywhere opens the task; a right click, or the menu key, opens its menu. -->
+                    <controls:WorkCard Margin="0,0,0,6"
+                                       Header="{Binding Title}"
+                                       IconData="{Binding KindGeometry}"
+                                       Command="{Binding EditCommand}"
+                                       Classes.muted="{Binding IsClosed}"
+                                       AutomationProperties.Name="{Binding AutomationName}">
+                      <controls:WorkCard.ContextMenu>
+                        <ContextMenu>
+                          <MenuItem Header="Mark done"
+                                    IsVisible="{Binding !IsClosed}"
+                                    Command="{Binding SetStatusCommand}"
+                                    CommandParameter="{x:Static domain:TaskItemStatus.Done}">
+                            <MenuItem.Icon>
+                              <ei:Icon Kind="CheckCircle" Size="16" />
+                            </MenuItem.Icon>
+                          </MenuItem>
+                          <MenuItem Header="Edit" Command="{Binding EditCommand}">
+                            <MenuItem.Icon>
+                              <ei:Icon Kind="PencilSimple" Size="16" />
+                            </MenuItem.Icon>
+                          </MenuItem>
+                          <Separator />
+                          <MenuItem Header="Idea" Command="{Binding SetStatusCommand}" CommandParameter="{x:Static domain:TaskItemStatus.Idea}" />
+                          <MenuItem Header="To do" Command="{Binding SetStatusCommand}" CommandParameter="{x:Static domain:TaskItemStatus.Todo}" />
+                          <MenuItem Header="In progress" Command="{Binding SetStatusCommand}" CommandParameter="{x:Static domain:TaskItemStatus.InProgress}" />
+                          <MenuItem Header="Waiting" Command="{Binding SetStatusCommand}" CommandParameter="{x:Static domain:TaskItemStatus.Waiting}" />
+                          <MenuItem Header="Blocked" Command="{Binding SetStatusCommand}" CommandParameter="{x:Static domain:TaskItemStatus.Blocked}" />
+                          <MenuItem Header="To test" Command="{Binding SetStatusCommand}" CommandParameter="{x:Static domain:TaskItemStatus.ToTest}" />
+                          <MenuItem Header="Done" Command="{Binding SetStatusCommand}" CommandParameter="{x:Static domain:TaskItemStatus.Done}" />
+                          <MenuItem Header="Cancelled" Command="{Binding SetStatusCommand}" CommandParameter="{x:Static domain:TaskItemStatus.Cancelled}" />
+                          <Separator />
+                          <MenuItem Header="Delete" Command="{Binding DeleteCommand}">
+                            <MenuItem.Icon>
+                              <ei:Icon Kind="Trash" Size="16" />
+                            </MenuItem.Icon>
+                          </MenuItem>
+                        </ContextMenu>
+                      </controls:WorkCard.ContextMenu>
+                      <controls:WorkCard.Details>
+                          <WrapPanel Orientation="Horizontal" ItemSpacing="12" LineSpacing="4">
+                            <Border Classes="chip" VerticalAlignment="Center">
+                              <TextBlock Classes="caption" Text="{Binding StatusLabel}" />
+                            </Border>
+                            <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center" ToolTip.Tip="Priority">
+                              <ei:Icon Kind="Flag"
+                                       Size="14"
+                                       VerticalAlignment="Center"
+                                       IsVisible="{Binding IsHighPriority}"
+                                       Foreground="{DynamicResource EnigmaWarningBrush}" />
+                              <TextBlock Classes="caption" VerticalAlignment="Center" Text="{Binding PriorityLabel}" />
+                            </StackPanel>
+                            <TextBlock Classes="caption"
+                                       Classes.overdue="{Binding IsOverdue}"
+                                       VerticalAlignment="Center"
+                                       IsVisible="{Binding HasDueDate}"
+                                       Text="{Binding DueLabel}"
+                                       ToolTip.Tip="Due date" />
+                            <TextBlock Classes="caption"
+                                       VerticalAlignment="Center"
+                                       IsVisible="{Binding HasRequester}"
+                                       Text="{Binding Requester}"
+                                       MaxWidth="160"
+                                       TextTrimming="CharacterEllipsis" />
+                            <ItemsControl VerticalAlignment="Center" IsVisible="{Binding HasTags}" ItemsSource="{Binding Tags}">
+                              <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                  <WrapPanel ItemSpacing="4" LineSpacing="4" />
+                                </ItemsPanelTemplate>
+                              </ItemsControl.ItemsPanel>
+                              <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="x:String">
+                                  <Border Classes="chip">
+                                    <TextBlock Classes="caption" Text="{Binding}" />
+                                  </Border>
+                                </DataTemplate>
+                              </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                          </WrapPanel>
+                      </controls:WorkCard.Details>
+                    </controls:WorkCard>
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
@@ -204,15 +197,11 @@
                        Text="No task matches" />
           </Panel>
         </DockPanel>
-        <Border Grid.Row="1" Height="1" VerticalAlignment="Center" IsHitTestVisible="False"
-                Background="{DynamicResource EnigmaBorderSubtleBrush}" />
-        <ei:Icon Grid.Row="1" Kind="DotsSix" Size="14" HorizontalAlignment="Center" VerticalAlignment="Center"
-                 IsHitTestVisible="False" Foreground="{DynamicResource EnigmaForegroundSecondaryBrush}" />
-        <GridSplitter x:Name="SectionSplitter" Grid.Row="1" Height="13" ResizeDirection="Rows"
-                      HorizontalAlignment="Stretch" Background="Transparent"
+        <GridSplitter x:Name="SectionSplitter"
+                      Classes="section-splitter"
                       AutomationProperties.Name="Resize the tasks and the timeline"
                       DragCompleted="OnSplitterDragCompleted" />
-        <DockPanel x:Name="TimelineSection" Grid.Row="2" DataContext="{Binding Pane.Timeline}" x:DataType="projects:TopicTimelineViewModel" Margin="0">
+        <DockPanel x:Name="TimelineSection" DataContext="{Binding Pane.Timeline}" x:DataType="projects:TopicTimelineViewModel" Margin="0">
           <WrapPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,12" ItemSpacing="8" LineSpacing="8">
             <TextBlock Classes="section-title" VerticalAlignment="Center" Text="Timeline" />
             <Button Classes="accent" VerticalAlignment="Center" Command="{Binding NewFollowUpCommand}">
@@ -245,37 +234,37 @@
             <TextBlock Classes="caption" VerticalAlignment="Center" Text="{Binding CountText}" />
           </WrapPanel>
           <Panel>
-            <ScrollViewer x:Name="TimelineScroll">
+            <ScrollViewer x:Name="TimelineScroll" Classes="page-list">
               <ItemsControl ItemsSource="{Binding CardsView.View}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="followUps:FollowUpCardViewModel">
-                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="0,0,0,8">
-                      <enigma:SettingsCardExpander Grid.Column="0"
-                                                   Header="{Binding Title}"
-                                                   Description="{Binding Summary}"
-                                                   IconData="{Binding KindGeometry}"
-                                                   IsExpanded="{Binding IsExpanded, Mode=TwoWay}"
-                                                   AutomationProperties.Name="{Binding AutomationName}">
-                        <Panel>
-                          <controls:MarkdownView IsVisible="{Binding HasDescription}" Markdown="{Binding RenderedDescription}" />
-                          <TextBlock Classes="caption" IsVisible="{Binding !HasDescription}" Text="No description" />
-                        </Panel>
-                      </enigma:SettingsCardExpander>
-                      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Top" Margin="0,16,0,0">
-                        <Button VerticalAlignment="Center"
-                                Command="{Binding EditCommand}"
-                                AutomationProperties.Name="Edit"
-                                ToolTip.Tip="Edit">
-                          <ei:Icon Kind="PencilSimple" Size="16" />
-                        </Button>
-                        <Button VerticalAlignment="Center"
-                                Command="{Binding DeleteCommand}"
-                                AutomationProperties.Name="Delete"
-                                ToolTip.Tip="Delete">
-                          <ei:Icon Kind="Trash" Size="16" />
-                        </Button>
-                      </StackPanel>
-                    </Grid>
+                    <!-- A click toggles the card; a right click, or the menu key, opens its menu
+                         (OnTimelinePointerPressed keeps the right press from toggling it). -->
+                    <enigma:SettingsCardExpander Margin="0,0,0,8"
+                                                 Header="{Binding HeaderText}"
+                                                 Description="{Binding PreviewText}"
+                                                 IconData="{Binding KindGeometry}"
+                                                 IsExpanded="{Binding IsExpanded, Mode=TwoWay}"
+                                                 AutomationProperties.Name="{Binding AutomationName}">
+                      <enigma:SettingsCardExpander.ContextMenu>
+                        <ContextMenu>
+                          <MenuItem Header="Edit" Command="{Binding EditCommand}">
+                            <MenuItem.Icon>
+                              <ei:Icon Kind="PencilSimple" Size="16" />
+                            </MenuItem.Icon>
+                          </MenuItem>
+                          <MenuItem Header="Delete" Command="{Binding DeleteCommand}">
+                            <MenuItem.Icon>
+                              <ei:Icon Kind="Trash" Size="16" />
+                            </MenuItem.Icon>
+                          </MenuItem>
+                        </ContextMenu>
+                      </enigma:SettingsCardExpander.ContextMenu>
+                      <Panel>
+                        <controls:MarkdownView IsVisible="{Binding HasDescription}" Markdown="{Binding RenderedDescription}" />
+                        <TextBlock Classes="caption" IsVisible="{Binding !HasDescription}" Text="No description" />
+                      </Panel>
+                    </enigma:SettingsCardExpander>
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>

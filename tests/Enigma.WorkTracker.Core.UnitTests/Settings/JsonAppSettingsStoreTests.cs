@@ -138,6 +138,37 @@ public sealed class JsonAppSettingsStoreTests : IDisposable
     }
 
     [Fact]
+    public void Defaults_PutTheTopicSectionsSideBySide()
+    {
+        Assert.Equal(TopicSplitOrientation.SideBySide, new AppSettings().TopicSplit);
+    }
+
+    [Fact]
+    public async Task TopicSplit_RoundTrips_AsAString()
+    {
+        JsonAppSettingsStore store = CreateStore();
+
+        await store.SaveAsync(new AppSettings { TopicSplit = TopicSplitOrientation.Stacked }, TestContext.Current.CancellationToken);
+
+        JsonAppSettingsStore reopened = CreateStore();
+        reopened.Load();
+        Assert.Equal(TopicSplitOrientation.Stacked, reopened.Current.TopicSplit);
+        Assert.Contains("\"topicSplit\": \"Stacked\"", await File.ReadAllTextAsync(_paths.SettingsFilePath, TestContext.Current.CancellationToken), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Load_AFileWithoutTopicSplit_PutsTheSectionsSideBySide()
+    {
+        File.WriteAllText(_paths.SettingsFilePath, """{ "theme": "Dark", "reminders": { "dueSoonDays": 5 } }""");
+        JsonAppSettingsStore store = CreateStore();
+
+        store.Load();
+
+        Assert.Equal(TopicSplitOrientation.SideBySide, store.Current.TopicSplit);
+        Assert.Equal(AppTheme.Dark, store.Current.Theme);
+    }
+
+    [Fact]
     public void Load_UnknownProperties_AreIgnored()
     {
         File.WriteAllText(_paths.SettingsFilePath, """{ "theme": "Light", "somethingElse": 42 }""");

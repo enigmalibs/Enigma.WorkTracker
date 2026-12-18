@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Threading.Tasks;
+using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Enigma.Icons.Phosphor;
 using Enigma.WorkTracker.Core.Domain;
 using Enigma.WorkTracker.Desktop.Presentation;
 
@@ -31,7 +31,7 @@ public sealed class TaskRowViewModel : ObservableObject
 
         Id = task.Id;
         Title = task.Title;
-        KindIcon = KindIcons.IconOf(task.Kind);
+        KindGeometry = KindIcons.GeometryOf(task.Kind);
         KindLabel = DisplayText.Label(task.Kind);
         Status = task.Status;
         StatusLabel = DisplayText.Label(task.Status);
@@ -54,9 +54,13 @@ public sealed class TaskRowViewModel : ObservableObject
 
     public string Title { get; }
 
-    public PhosphorIcon KindIcon { get; }
+    /// <summary>The kind's icon, for the card's <c>IconData</c>.</summary>
+    public Geometry KindGeometry { get; }
 
     public string KindLabel { get; }
+
+    /// <summary>"Kind: Title", for screen readers: the icon alone says nothing.</summary>
+    public string AutomationName => $"{KindLabel}: {Title}";
 
     public TaskItemStatus Status { get; }
 

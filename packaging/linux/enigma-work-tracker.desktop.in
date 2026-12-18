@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Version=1.5
+Name=Enigma Work Tracker
+GenericName=Work Tracker
+Comment=Track your work by project and topic: tasks, a timeline of follow-ups and reminders
+Exec=@EXEC@
+Icon=enigma-work-tracker
+Terminal=false
+Categories=Office;ProjectManagement;
+Keywords=tasks;projects;topics;follow-ups;timeline;reminders;work;
+StartupNotify=true
+StartupWMClass=Enigma.WorkTracker.Desktop

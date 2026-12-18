@@ -2,6 +2,8 @@
 
 Enigma.WorkTracker is a desktop application to track your work by project and topic. Each topic holds its tasks and a timeline of follow-ups: calls, meetings, decisions, notes. A Dashboard shows what needs attention, and an AI assistant reads and changes your data through your own Claude subscription.
 
+> **What's new in 1.0** — the first release: projects, topics, tasks and a timeline of follow-ups, a Dashboard, an AI assistant, five storage back-ends, and installers for Windows and Linux. See RELEASENOTES.md.
+
 ## Concepts
 
 - **Project**: groups topics. It has a name (unique, case ignored) and a markdown description.
@@ -21,6 +23,8 @@ Enigma.WorkTracker is a desktop application to track your work by project and to
   - Deleting a project deletes its topics and all their tasks and follow-ups.
   - Deleting a topic deletes its tasks and follow-ups.
   - The app asks for a confirmation that gives these counts.
+
+A topic's page shows its tasks and its timeline side by side (the default) or one above the other. The two buttons at the top of the page switch between them, and the choice is remembered. Drag the bar between the two lists to share the room differently.
 
 The Dashboard lists the tasks that need attention: overdue, due today, due soon (3 days by default), blocked, of high or urgent priority, to test, or waiting for too long (7 days by default). Settings › Reminders changes both durations.
 
@@ -45,6 +49,66 @@ dotnet run --project src/Enigma.WorkTracker.Desktop
 ```
 
 The tests run on the Microsoft Testing Platform (see `global.json`). Tests that need a database server, Claude Code or a browser are skipped unless you turn them on: see [Tests that need something external](#tests-that-need-something-external).
+
+## Publish
+
+The publish scripts run `dotnet publish` from any directory: a Release build compiled ReadyToRun, which
+runs on the installed .NET 10 and ASP.NET Core 10 runtimes, with the application icon beside the
+executable as `app.ico`.
+
+| Platform | Script | Result |
+|----------|--------|--------|
+| Windows | `packaging\windows\publish.ps1` or `publish.bat` | `src\Enigma.WorkTracker.Desktop\bin\Release\net10.0\win-x64\publish\` |
+| Linux | `packaging/linux/publish.sh` | `src/Enigma.WorkTracker.Desktop/bin/Release/net10.0/linux-x64/publish/` |
+
+## Windows installer
+
+`packaging\windows\buildmsi.ps1` (or `buildmsi.bat`, from a `cmd` prompt) builds
+`artifacts\Enigma.WorkTracker.X.Y.Z.msi` in one step:
+
+1. it runs `git clean -dxf`, which deletes **every file git does not track**: build output,
+   `artifacts\`, IDE folders, and any new file you have not added yet;
+2. it publishes with `publish.ps1`;
+3. it packages the result, uncompressed, with Enigma.Msi. A copy of Enigma.Msi's worker is in
+   `packaging\windows\Enigma.Msi.Worker\`.
+
+The MSI installs **Enigma Work Tracker** for all users in `%ProgramFiles%\Enigma Work Tracker`, with a
+shortcut on the desktop and one in the program menu. It replaces an earlier version installed from an
+MSI. The version is the one in `Directory.Build.props`. Building it needs Windows and the WiX CLI
+(`dotnet tool install --global wix`) as well as the .NET 10 SDK; the installed application needs the
+.NET 10 and ASP.NET Core 10 runtimes (and, for the assistant, Claude Code, as under **Requirements**).
+Your data stays where it was (see **Where the data lives**): installing, upgrading or uninstalling the
+application does not touch it.
+
+```powershell
+.\packaging\windows\buildmsi.ps1
+# Under Windows PowerShell's default execution policy, which refuses local scripts:
+powershell -ExecutionPolicy Bypass -File packaging\windows\buildmsi.ps1
+```
+
+## Install on Linux
+
+`packaging/linux/install.sh` builds the application from this repository and installs it for you (no
+root, no `sudo`, nothing outside your home directory), so that **Enigma Work Tracker** is in your
+application launcher:
+
+```bash
+./packaging/linux/install.sh
+```
+
+| What | Where (`XDG_DATA_HOME` and `XDG_BIN_HOME` are honoured) |
+|------|---------------------------------------------------------|
+| The application | `~/.local/share/enigma-work-tracker` |
+| A launcher command, `enigma-work-tracker` | `~/.local/bin/enigma-work-tracker` |
+| The desktop entry | `~/.local/share/applications/enigma-work-tracker.desktop` |
+| The icon, in eight sizes | `~/.local/share/icons/hicolor/<N>x<N>/apps/enigma-work-tracker.png` |
+
+By default the .NET runtimes are bundled with the application (about 150 MB), so it runs whatever is
+installed on the machine. `--framework-dependent` builds against the installed .NET 10 and ASP.NET
+Core 10 runtimes instead (about 46 MB); `--from DIR` installs a directory you published yourself, and
+`--rid` picks another runtime identifier. Run the installer again to upgrade in place.
+`./packaging/linux/uninstall.sh` removes those four things and nothing else: your data in
+`~/.config/Enigma.WorkTracker` (or in `ENIGMA_WORKTRACKER_HOME`) is left as it is.
 
 ## Where the data lives
 
@@ -135,7 +199,8 @@ Every deletion it makes is written to the log.
 | `src/Enigma.WorkTracker.Desktop` | The Avalonia desktop application. |
 | `tests/Enigma.WorkTracker.Core.UnitTests` | xUnit v3 tests of the Core. |
 | `tests/Enigma.WorkTracker.Assistant.UnitTests` | xUnit v3 tests of the Assistant. |
-| `docs/` | The roadmap (`docs/roadmap.md`), one plan per work item (`docs/plan/`) and one completion record per delivered piece (`docs/done/`). |
+| `packaging/` | The application icon's sources (`packaging/icon/`), the Windows publish and installer scripts with Enigma.Msi's worker (`packaging/windows/`), and the Linux publish and install scripts with their desktop entry and icons (`packaging/linux/`). |
+| `docs/` | The roadmap (`docs/roadmap.md`), one plan per work item (`docs/plan/`), one completion record per delivered piece (`docs/done/`), and the release runbook (`docs/RELEASE.md`). |
 
 ## Tests that need something external
 

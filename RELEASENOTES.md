@@ -1,5 +1,25 @@
 # Release notes
 
+## 1.1.0 — 2026-12-18
+
+A Dashboard refinement: its rows now say what each task is, and it no longer greets you with a warning
+it already shows.
+
+### The Dashboard
+
+- Each task shows its kind's icon (a meeting, a phone call, a bug, … the same icon as on the topic's
+  cards) in place of the reason icon. The colour still tells the urgency: red for Critical, orange for
+  High. The reason stays in the row's text ("Overdue by 2 days", "Blocked", …), and hovering the icon
+  names the kind.
+- The "N overdue items need your attention" warning no longer appears at startup: the Overdue tile and
+  the Critical group already show it.
+
+### Dependencies
+
+- No change. Still held back: the Avalonia set (12.1.4; 12.2.2 is out, to be moved as one), the .NET 11
+  majors of the `Microsoft.*` packages, Npgsql 11 and Serilog.Extensions.Hosting 11, and
+  ModelContextProtocol.AspNetCore 2.5.0, which asks for .NET 11 assemblies.
+
 ## 1.0.0 — 2026-12-18
 
 The first release: a desktop application to track your work by project and topic. Each topic holds its

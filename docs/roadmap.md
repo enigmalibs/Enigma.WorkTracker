@@ -65,4 +65,4 @@
 | FEATURE-BAD1 | Dashboard kind icons, no startup alert | DONE   | docs/plan/FEATURE-BAD1.md |
 | - PHASE01    | Task kind icons on the dashboard       | DONE   | (in FEATURE-BAD1.md)      |
 | - PHASE02    | No overdue InfoBar at startup          | DONE   | (in FEATURE-BAD1.md)      |
-| FEATURE-937D | Release 1.1.0                          | TODO   | docs/plan/FEATURE-937D.md |
+| FEATURE-937D | Release 1.1.0                          | DONE   | docs/plan/FEATURE-937D.md |

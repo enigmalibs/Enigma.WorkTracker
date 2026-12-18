@@ -2,7 +2,7 @@
 
 Enigma.WorkTracker is a desktop application to track your work by project and topic. Each topic holds its tasks and a timeline of follow-ups: calls, meetings, decisions, notes. A Dashboard shows what needs attention, and an AI assistant reads and changes your data through your own Claude subscription.
 
-> **What's new in 1.0** — the first release: projects, topics, tasks and a timeline of follow-ups, a Dashboard, an AI assistant, five storage back-ends, and installers for Windows and Linux. See RELEASENOTES.md.
+> **What's new in 1.1** — the Dashboard shows each task's kind icon, still red for Critical and orange for High, and no longer warns about overdue items at startup. See RELEASENOTES.md.
 
 ## Concepts
 

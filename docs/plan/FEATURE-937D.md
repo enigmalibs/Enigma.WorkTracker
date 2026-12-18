@@ -1,6 +1,6 @@
 # FEATURE-937D — Release 1.1.0
 
-**Status:** TODO
+**Status:** DONE
 **Type:** FEATURE
 **Branch:** `feature/feature-937d-release-1-1-0`
 **Run:** feature/2026-12-18-dashboard-kind-icons-release

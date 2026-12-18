@@ -28,8 +28,8 @@ Run from the repository root, on the branch that will be merged:
       ```bash
       dotnet test --solution Enigma.WorkTracker.slnx -c Release
       ```
-- [ ] The build carries `X.Y.Z`. The application has no About dialog: read the version off the
-      build, which prints it with the commit the build was cut from, `X.Y.Z+<sha>`:
+- [ ] The build carries `X.Y.Z`. Read the version off the build, which prints it with the commit the
+      build was cut from, `X.Y.Z+<sha>` (the running app shows the same in Settings › About):
       ```powershell
       [System.Diagnostics.FileVersionInfo]::GetVersionInfo("$PWD\src\Enigma.WorkTracker.Core\bin\Release\net10.0\Enigma.WorkTracker.Core.dll").ProductVersion
       ```

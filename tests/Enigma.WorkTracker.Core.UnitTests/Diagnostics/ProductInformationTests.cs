@@ -12,6 +12,22 @@ public sealed class ProductInformationTests
     public void DisplayName_IsTheProductInWords()
         => Assert.Equal("Enigma Work Tracker", ProductInformation.DisplayName);
 
+    [Fact]
+    public void Version_IsTheBuildsVersion_WithoutTheRevision()
+    {
+        Assert.False(string.IsNullOrWhiteSpace(ProductInformation.Version));
+        Assert.DoesNotContain("+", ProductInformation.Version, StringComparison.Ordinal);
+        Assert.Equal(typeof(ProductInformation).Assembly.GetName().Version!.ToString(3), ProductInformation.Version);
+    }
+
+    [Fact]
+    public void BuildSha_IsShortWhenThereIsOne()
+        => Assert.True(ProductInformation.BuildSha is null || ProductInformation.BuildSha.Length is > 0 and <= 7);
+
+    [Fact]
+    public void Copyright_IsTheOneTheBuildStamps()
+        => Assert.StartsWith("Copyright ©", ProductInformation.Copyright, StringComparison.Ordinal);
+
     // The packaging names the product in files no compiler links to the code: they must not drift apart.
     [Fact]
     public void TheLinuxDesktopEntry_IsNamedAfterTheDisplayName()

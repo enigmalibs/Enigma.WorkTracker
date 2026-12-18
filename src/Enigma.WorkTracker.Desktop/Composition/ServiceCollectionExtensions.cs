@@ -47,6 +47,7 @@ public static class ServiceCollectionExtensions
             services.AddTransient<FollowUpEditorViewModel>();
             services.AddSingleton<IAssistantAppContext, AssistantAppContext>();
             services.AddSingleton<IFolderLauncher, FolderLauncher>();
+            services.AddSingleton<IAboutDialogService, AboutDialogService>();
             services.AddSingleton<AssistantPanelViewModel>();
 
             services.AddTransient<DashboardPageView>();

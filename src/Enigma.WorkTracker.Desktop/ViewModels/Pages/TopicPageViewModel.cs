@@ -51,6 +51,9 @@ public sealed class TopicPageViewModel : ObservableObject, INavigationViewModel,
     /// <summary>Whether this page is the visible one: between its appearing and its disappearing.</summary>
     public bool IsActive { get; private set; }
 
+    /// <summary>The share of the height the user gave the tasks by dragging the separator; null until they do.</summary>
+    public double? SplitRatio { get; set; }
+
     public bool IsLoading { get; private set => SetProperty(ref field, value); }
 
     /// <summary>The last load found the topic.</summary>
@@ -85,6 +88,7 @@ public sealed class TopicPageViewModel : ObservableObject, INavigationViewModel,
             TopicId = id;
             Location = null;
             HasTopic = false;
+            SplitRatio = null;
         }
 
         IsActive = true;

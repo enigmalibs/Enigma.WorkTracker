@@ -218,7 +218,7 @@ are. The Projects page keeps its tree for now; its right pane no longer shows th
 
 ## PHASE02 — Tasks and timeline split view
 
-**Status:** TODO
+**Status:** DONE
 **Branch:** `feature/feature-e2fc-phase02-split-view`
 
 The two tabs become two sections of one screen, tasks above the timeline, separated by a bar.

@@ -1,5 +1,57 @@
 <Styles xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ei="https://github.com/josueclement/Enigma.Icons">
+  <!-- A page's list: the Fluent scrollbar is drawn over the content, so the right padding keeps the
+       items clear of it. -->
+  <Style Selector="ScrollViewer.page-list">
+    <Setter Property="Padding" Value="0,0,16,0" />
+  </Style>
+
+  <!-- The bar between two sections of a page: a 16-px band that takes the pointer, with a visible
+       6-px rounded bar and a grip in its middle. It is still a GridSplitter, so the arrow keys resize
+       too once it has the focus. -->
+  <Style Selector="GridSplitter.section-splitter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Panel Background="{TemplateBinding Background}">
+          <Border x:Name="PART_Bar" CornerRadius="3" Background="{DynamicResource EnigmaBorderSubtleBrush}" />
+          <ei:Icon x:Name="PART_Grip"
+                   Kind="DotsSix"
+                   Size="14"
+                   HorizontalAlignment="Center"
+                   VerticalAlignment="Center"
+                   Foreground="{DynamicResource EnigmaForegroundSecondaryBrush}" />
+        </Panel>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="GridSplitter.section-splitter[ResizeDirection=Rows]">
+    <Setter Property="Height" Value="16" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+  </Style>
+  <Style Selector="GridSplitter.section-splitter[ResizeDirection=Rows] /template/ Border#PART_Bar">
+    <Setter Property="Height" Value="6" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="GridSplitter.section-splitter[ResizeDirection=Columns]">
+    <Setter Property="Width" Value="16" />
+    <Setter Property="VerticalAlignment" Value="Stretch" />
+  </Style>
+  <Style Selector="GridSplitter.section-splitter[ResizeDirection=Columns] /template/ Border#PART_Bar">
+    <Setter Property="Width" Value="6" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="GridSplitter.section-splitter[ResizeDirection=Columns] /template/ ei|Icon#PART_Grip">
+    <Setter Property="Kind" Value="DotsSixVertical" />
+  </Style>
+  <Style Selector="GridSplitter.section-splitter:pointerover /template/ Border#PART_Bar, GridSplitter.section-splitter:pressed /template/ Border#PART_Bar">
+    <Setter Property="Background" Value="{DynamicResource EnigmaBorderBrush}" />
+  </Style>
+  <Style Selector="GridSplitter.section-splitter:focus-visible /template/ Border#PART_Bar">
+    <Setter Property="Background" Value="{DynamicResource EnigmaAccentBrush}" />
+  </Style>
+
   <Style Selector="TextBlock.page-title">
     <Setter Property="FontSize" Value="24" />
     <Setter Property="FontWeight" Value="SemiBold" />

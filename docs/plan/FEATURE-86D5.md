@@ -1,6 +1,6 @@
 # FEATURE-86D5 — Topic page split and cards
 
-**Status:** TODO
+**Status:** IN PROGRESS
 **Type:** FEATURE
 **Branch:** one per phase — `feature/feature-86d5-phase01-scrollbar-room`, `feature/feature-86d5-phase02-split-orientation`, `feature/feature-86d5-phase03-task-cards`, `feature/feature-86d5-phase04-timeline-cards`
 **Run:** feature/2026-12-18-cards-packaging-release
@@ -69,7 +69,7 @@ Make the topic page easier to read and to use:
 
 ## PHASE01 — Scrollbar room and a wider split bar
 
-**Status:** TODO
+**Status:** DONE
 **Branch:** `feature/feature-86d5-phase01-scrollbar-room`
 
 ### Steps

@@ -64,7 +64,7 @@
           </StackPanel>
         </Button>
       </StackPanel>
-      <ScrollViewer x:Name="ProjectScroll" IsVisible="{Binding !IsEmpty}">
+      <ScrollViewer x:Name="ProjectScroll" Classes="page-list" IsVisible="{Binding !IsEmpty}">
         <ItemsControl x:Name="ProjectList" ItemsSource="{Binding Projects}" Margin="0,6">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="projects:ProjectNodeViewModel">

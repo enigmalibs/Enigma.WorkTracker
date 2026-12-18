@@ -86,7 +86,7 @@
             <TextBlock Classes="caption" VerticalAlignment="Center" Text="{Binding CountText}" />
           </WrapPanel>
           <Panel>
-            <ScrollViewer x:Name="TasksScroll">
+            <ScrollViewer x:Name="TasksScroll" Classes="page-list">
               <ItemsControl ItemsSource="{Binding TasksView.View}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="tasks:TaskRowViewModel">
@@ -204,12 +204,10 @@
                        Text="No task matches" />
           </Panel>
         </DockPanel>
-        <Border Grid.Row="1" Height="1" VerticalAlignment="Center" IsHitTestVisible="False"
-                Background="{DynamicResource EnigmaBorderSubtleBrush}" />
-        <ei:Icon Grid.Row="1" Kind="DotsSix" Size="14" HorizontalAlignment="Center" VerticalAlignment="Center"
-                 IsHitTestVisible="False" Foreground="{DynamicResource EnigmaForegroundSecondaryBrush}" />
-        <GridSplitter x:Name="SectionSplitter" Grid.Row="1" Height="13" ResizeDirection="Rows"
-                      HorizontalAlignment="Stretch" Background="Transparent"
+        <GridSplitter x:Name="SectionSplitter"
+                      Grid.Row="1"
+                      Classes="section-splitter"
+                      ResizeDirection="Rows"
                       AutomationProperties.Name="Resize the tasks and the timeline"
                       DragCompleted="OnSplitterDragCompleted" />
         <DockPanel x:Name="TimelineSection" Grid.Row="2" DataContext="{Binding Pane.Timeline}" x:DataType="projects:TopicTimelineViewModel" Margin="0">
@@ -245,7 +243,7 @@
             <TextBlock Classes="caption" VerticalAlignment="Center" Text="{Binding CountText}" />
           </WrapPanel>
           <Panel>
-            <ScrollViewer x:Name="TimelineScroll">
+            <ScrollViewer x:Name="TimelineScroll" Classes="page-list">
               <ItemsControl ItemsSource="{Binding CardsView.View}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="followUps:FollowUpCardViewModel">

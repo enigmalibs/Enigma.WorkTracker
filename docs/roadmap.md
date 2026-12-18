@@ -31,7 +31,7 @@
 | - PHASE06    | Assistant panel                     | DONE   | (in FEATURE-3496.md)      |
 | - PHASE07    | Assistant settings                  | DONE   | (in FEATURE-3496.md)      |
 | FEATURE-5D93 | Project README                      | DONE   | docs/plan/FEATURE-5D93.md |
-| FEATURE-E378 | Pastel topic link on the dashboard  | TODO   | docs/plan/FEATURE-E378.md |
+| FEATURE-E378 | Pastel topic link on the dashboard  | DONE   | docs/plan/FEATURE-E378.md |
 | FEATURE-E2FC | Project tiles and topic page        | TODO   | docs/plan/FEATURE-E2FC.md |
 | - PHASE01    | Topic page and navigation           | TODO   | (in FEATURE-E2FC.md)      |
 | - PHASE02    | Tasks and timeline split view       | TODO   | (in FEATURE-E2FC.md)      |

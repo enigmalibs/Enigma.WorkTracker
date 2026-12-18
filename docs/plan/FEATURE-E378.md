@@ -1,6 +1,6 @@
 # FEATURE-E378 — Pastel topic link on the dashboard
 
-**Status:** TODO
+**Status:** DONE
 **Type:** FEATURE
 **Branch:** `feature/feature-e378-pastel-topic-link`
 **Run:** feature/2026-12-18-feature-e378-plus-3

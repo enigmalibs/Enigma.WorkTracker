@@ -6,8 +6,9 @@ namespace Enigma.WorkTracker.Core.Storage.Sql;
 
 /// <summary>
 /// What differs between database engines: the connection type, the column types, the
-/// <c>CREATE TABLE</c> statement, a credential-free description of a target and pool clearing. Every
-/// other statement is plain SQL with <c>@Name</c> parameters and is shared by all engines.
+/// <c>CREATE TABLE</c> statement and the <c>ALTER TABLE … ADD</c> statement, a credential-free description
+/// of a target and pool clearing. Every other statement is plain SQL with <c>@Name</c> parameters and is
+/// shared by all engines.
 /// </summary>
 public abstract class SqlDialect
 {
@@ -35,6 +36,22 @@ public abstract class SqlDialect
         ArgumentNullException.ThrowIfNull(table);
         return $"CREATE TABLE IF NOT EXISTS {table.Name} ({RenderColumns(table)})";
     }
+
+    /// <summary>An <c>ALTER TABLE</c> statement adding a nullable column to an existing table.</summary>
+    public string AddColumnStatement(string table, ColumnDefinition column)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(table);
+        ArgumentNullException.ThrowIfNull(column);
+        if (!column.IsNullable || column.IsPrimaryKey)
+        {
+            throw new ArgumentException("Only a nullable column can be added to an existing table.", nameof(column));
+        }
+
+        return $"ALTER TABLE {table} {AddColumnKeyword} {column.Name} {TypeName(column)} NULL";
+    }
+
+    /// <summary>The words between the table and the new column.</summary>
+    protected virtual string AddColumnKeyword => "ADD COLUMN";
 
     /// <summary>The column list: <c>name TYPE NOT NULL</c> or <c>name TYPE NULL</c>, the key followed by <c>PRIMARY KEY</c>.</summary>
     protected string RenderColumns(TableDefinition table)

@@ -41,11 +41,13 @@ public sealed class StorageTransferServiceTests : IDisposable
 
         await new StorageTransferService().CopyAllAsync(json, sqlite, Ct);
         await data.AssertStoredInAsync(sqlite);
+        Assert.Equal(ActivityKind.Repair, (await sqlite.Tasks.GetAsync(data.Tasks[0].Id, Ct))!.Kind);
 
         await using JsonWorkTrackerStore back = NewJson("json-back");
         await back.InitializeAsync(Ct);
         await new StorageTransferService().CopyAllAsync(sqlite, back, Ct);
         await data.AssertStoredInAsync(back);
+        Assert.Equal(ActivityKind.Repair, (await back.Tasks.GetAsync(data.Tasks[0].Id, Ct))!.Kind);
     }
 
     [Theory]
@@ -95,6 +97,7 @@ public sealed class StorageTransferServiceTests : IDisposable
             TopicId = migration.Id,
             Title = "Do it",
             Status = TaskItemStatus.Done,
+            Kind = ActivityKind.Repair,
             Tags = ["erp", "client", "été"],
             DueDate = new DateOnly(2026, 12, 31),
             CreatedAt = Created,

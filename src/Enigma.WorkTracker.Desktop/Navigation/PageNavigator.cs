@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using Avalonia.Controls;
 using Enigma.Avalonia.Desktop.Controls.InfoBar;
 using Enigma.Avalonia.Desktop.Controls.Navigation;
@@ -61,8 +62,49 @@ public sealed class PageNavigator : IPageNavigator
 
     public void OpenTopic(Guid topicId)
     {
-        NavigateTo(AppPage.Projects);
-        _ = _services.GetRequiredService<ProjectsPageViewModel>().SelectTopicAsync(topicId);
+        TopicPageView page = _services.GetRequiredService<TopicPageView>();
+        page.DataContext = _services.GetRequiredService<TopicPageViewModel>();
+        _ = _navigation.NavigateToAsync(page, topicId);
+    }
+
+    public async Task OpenTaskEditorAsync(TaskEditorRequest request)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        TaskEditorPageViewModel viewModel = _services.GetRequiredService<TaskEditorPageViewModel>();
+        if (!await viewModel.LoadAsync(request))
+        {
+            return;
+        }
+
+        TaskEditorPageView page = _services.GetRequiredService<TaskEditorPageView>();
+        page.DataContext = viewModel;
+        await _navigation.NavigateToAsync(page);
+    }
+
+    public async Task OpenFollowUpEditorAsync(FollowUpEditorRequest request)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        FollowUpEditorPageViewModel viewModel = _services.GetRequiredService<FollowUpEditorPageViewModel>();
+        if (!await viewModel.LoadAsync(request))
+        {
+            return;
+        }
+
+        FollowUpEditorPageView page = _services.GetRequiredService<FollowUpEditorPageView>();
+        page.DataContext = viewModel;
+        await _navigation.NavigateToAsync(page);
+    }
+
+    public void ReturnFromEditor(EditorOrigin origin, Guid topicId)
+    {
+        if (origin == EditorOrigin.Dashboard)
+        {
+            NavigateTo(AppPage.Dashboard);
+        }
+        else
+        {
+            OpenTopic(topicId);
+        }
     }
 
     public void OpenAssistant(string suggestedPrompt)

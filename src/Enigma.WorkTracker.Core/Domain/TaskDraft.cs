@@ -16,6 +16,9 @@ public sealed record TaskDraft
 
     public TaskPriority Priority { get; init; } = TaskPriority.Normal;
 
+    /// <summary>What it is about; shown as an icon.</summary>
+    public ActivityKind Kind { get; init; } = ActivityKind.General;
+
     public string? Requester { get; init; }
 
     public DateOnly? DueDate { get; init; }

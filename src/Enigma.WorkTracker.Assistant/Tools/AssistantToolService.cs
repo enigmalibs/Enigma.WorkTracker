@@ -122,6 +122,7 @@ public sealed class AssistantToolService : IAssistantToolService
                 Description = args.Description,
                 Status = string.IsNullOrWhiteSpace(args.Status) ? TaskItemStatus.Todo : ToolParsing.ParseEnum<TaskItemStatus>(args.Status, "status"),
                 Priority = string.IsNullOrWhiteSpace(args.Priority) ? TaskPriority.Normal : ToolParsing.ParseEnum<TaskPriority>(args.Priority, "priority"),
+                Kind = string.IsNullOrWhiteSpace(args.Kind) ? ActivityKind.General : ToolParsing.ParseEnum<ActivityKind>(args.Kind, "kind"),
                 Requester = args.Requester,
                 DueDate = string.IsNullOrWhiteSpace(args.DueDate) ? null : ToolParsing.ParseDate(args.DueDate, "due date"),
                 Tags = args.Tags ?? [],
@@ -146,6 +147,7 @@ public sealed class AssistantToolService : IAssistantToolService
                 Description = args.Description is null ? existing.Description : ToolParsing.NullIfEmpty(args.Description),
                 Status = args.Status is null ? existing.Status : ToolParsing.ParseEnum<TaskItemStatus>(args.Status, "status"),
                 Priority = args.Priority is null ? existing.Priority : ToolParsing.ParseEnum<TaskPriority>(args.Priority, "priority"),
+                Kind = args.Kind is null ? existing.Kind : ToolParsing.ParseEnum<ActivityKind>(args.Kind, "kind"),
                 Requester = args.Requester is null ? existing.Requester : ToolParsing.NullIfEmpty(args.Requester),
                 DueDate = args.DueDate is null ? existing.DueDate : args.DueDate.Length == 0 ? null : ToolParsing.ParseDate(args.DueDate, "due date"),
                 Tags = args.Tags ?? existing.Tags,
@@ -213,6 +215,7 @@ public sealed class AssistantToolService : IAssistantToolService
                 TopicId = topicId,
                 OccurredAt = occurredAt,
                 Precision = precision,
+                Kind = string.IsNullOrWhiteSpace(args.Kind) ? ActivityKind.General : ToolParsing.ParseEnum<ActivityKind>(args.Kind, "kind"),
                 Title = args.Title ?? string.Empty,
                 Description = args.Description,
             };
@@ -238,6 +241,7 @@ public sealed class AssistantToolService : IAssistantToolService
                 TopicId = topicId ?? existing.TopicId,
                 OccurredAt = occurredAt,
                 Precision = precision,
+                Kind = args.Kind is null ? existing.Kind : ToolParsing.ParseEnum<ActivityKind>(args.Kind, "kind"),
                 Title = args.Title ?? existing.Title,
                 Description = args.Description is null ? existing.Description : ToolParsing.NullIfEmpty(args.Description),
             };
@@ -368,6 +372,7 @@ public sealed class AssistantToolService : IAssistantToolService
         return new TaskDto(
             ToolParsing.Id(task.Id),
             task.Title,
+            task.Kind.ToString(),
             task.Status.ToString(),
             task.Priority.ToString(),
             task.Requester,
@@ -390,6 +395,7 @@ public sealed class AssistantToolService : IAssistantToolService
         return new FollowUpDto(
             ToolParsing.Id(followUp.Id),
             followUp.Title,
+            followUp.Kind.ToString(),
             ToolParsing.FormatOccurredAt(followUp.OccurredAt, followUp.Precision),
             followUp.Precision.ToString(),
             cut ? ToolParsing.Cut(followUp.Description) : followUp.Description,

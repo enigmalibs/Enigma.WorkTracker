@@ -64,6 +64,8 @@ internal sealed class TaskItemRow
     public string UpdatedAt { get; set; } = string.Empty;
 
     public string? CompletedAt { get; set; }
+
+    public string? Kind { get; set; }
 }
 
 internal sealed class FollowUpRow
@@ -83,4 +85,6 @@ internal sealed class FollowUpRow
     public string CreatedAt { get; set; } = string.Empty;
 
     public string UpdatedAt { get; set; } = string.Empty;
+
+    public string? Kind { get; set; }
 }

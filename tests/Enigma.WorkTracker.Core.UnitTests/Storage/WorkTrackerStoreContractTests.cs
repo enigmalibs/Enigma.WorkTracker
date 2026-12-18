@@ -119,6 +119,20 @@ public abstract class WorkTrackerStoreContractTests
         Assert.Equal(full, await store.FollowUps.GetAsync(full.Id, Ct));
     }
 
+    [Fact]
+    public async Task Kind_RoundTrips_ForTasksAndFollowUps()
+    {
+        await using IWorkTrackerStore store = await OpenAsync();
+        TaskItem task = MinimalTask() with { Kind = ActivityKind.Meeting };
+        FollowUp followUp = MinimalFollowUp() with { Kind = ActivityKind.ClientVisit };
+
+        await store.Tasks.InsertAsync(task, Ct);
+        await store.FollowUps.InsertAsync(followUp, Ct);
+
+        Assert.Equal(ActivityKind.Meeting, (await store.Tasks.GetAsync(task.Id, Ct))!.Kind);
+        Assert.Equal(ActivityKind.ClientVisit, (await store.FollowUps.GetAsync(followUp.Id, Ct))!.Kind);
+    }
+
     [Theory]
     [InlineData(FollowUpDatePrecision.Exact, 14, 37)]
     [InlineData(FollowUpDatePrecision.Day, 0, 0)]

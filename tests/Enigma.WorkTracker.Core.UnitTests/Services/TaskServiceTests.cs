@@ -208,6 +208,42 @@ public sealed class TaskServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task Create_And_Update_StoreTheKind()
+    {
+        TaskItem task = await _service.CreateAsync(Draft("Call the supplier") with { Kind = ActivityKind.PhoneCall }, Ct);
+        Assert.Equal(ActivityKind.PhoneCall, task.Kind);
+        Assert.Equal(ActivityKind.General, (await _service.CreateAsync(Draft("T"), Ct)).Kind);
+
+        TaskItem updated = await _service.UpdateAsync(task.Id, Draft("Fix the printer") with { Kind = ActivityKind.Repair }, Ct);
+
+        Assert.Equal(ActivityKind.Repair, updated.Kind);
+        Assert.Equal(ActivityKind.Repair, (await _service.GetAsync(task.Id, Ct))!.Kind);
+    }
+
+    [Fact]
+    public async Task Create_And_Update_RejectAnUnknownKind()
+    {
+        DomainValidationException created = await Assert.ThrowsAsync<DomainValidationException>(
+            () => _service.CreateAsync(Draft("T") with { Kind = (ActivityKind)999 }, Ct));
+        TaskItem task = await _service.CreateAsync(Draft("T"), Ct);
+        DomainValidationException updated = await Assert.ThrowsAsync<DomainValidationException>(
+            () => _service.UpdateAsync(task.Id, Draft("T") with { Kind = (ActivityKind)999 }, Ct));
+
+        Assert.Contains("The kind is not valid.", created.Message, StringComparison.Ordinal);
+        Assert.Contains("The kind is not valid.", updated.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task SetStatus_KeepsTheKind()
+    {
+        TaskItem task = await _service.CreateAsync(Draft("T") with { Kind = ActivityKind.Bug }, Ct);
+
+        TaskItem done = await _service.SetStatusAsync(task.Id, TaskItemStatus.Done, Ct);
+
+        Assert.Equal(ActivityKind.Bug, done.Kind);
+    }
+
+    [Fact]
     public async Task UnknownId_Throws_KeyNotFound()
     {
         Guid unknown = Guid.NewGuid();

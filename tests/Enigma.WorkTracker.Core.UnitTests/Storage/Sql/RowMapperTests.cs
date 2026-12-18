@@ -223,4 +223,88 @@ public sealed class RowMapperTests
         Assert.Equal("Exact", row.Precision);
         Assert.Equal(followUp, RowMapper.ToDomain(row));
     }
+
+    [Fact]
+    public void TaskKind_IsStoredByName()
+    {
+        TaskItem task = new()
+        {
+            Id = Guid.NewGuid(),
+            TopicId = Guid.NewGuid(),
+            Title = "Call",
+            Kind = ActivityKind.PhoneCall,
+            CreatedAt = new DateTimeOffset(2026, 12, 1, 8, 0, 0, TimeSpan.Zero),
+            UpdatedAt = new DateTimeOffset(2026, 12, 1, 8, 0, 0, TimeSpan.Zero),
+        };
+
+        TaskItemRow row = RowMapper.ToRow(task);
+
+        Assert.Equal("PhoneCall", row.Kind);
+        Assert.Equal(ActivityKind.PhoneCall, RowMapper.ToDomain(row).Kind);
+    }
+
+    [Fact]
+    public void FollowUpKind_IsStoredByName()
+    {
+        FollowUp followUp = new()
+        {
+            Id = Guid.NewGuid(),
+            TopicId = Guid.NewGuid(),
+            OccurredAt = new DateTime(2026, 11, 30, 9, 15, 0),
+            Title = "Call",
+            Kind = ActivityKind.PhoneCall,
+            CreatedAt = new DateTimeOffset(2026, 12, 1, 8, 0, 0, TimeSpan.Zero),
+            UpdatedAt = new DateTimeOffset(2026, 12, 1, 8, 0, 0, TimeSpan.Zero),
+        };
+
+        FollowUpRow row = RowMapper.ToRow(followUp);
+
+        Assert.Equal("PhoneCall", row.Kind);
+        Assert.Equal(ActivityKind.PhoneCall, RowMapper.ToDomain(row).Kind);
+    }
+
+    [Fact]
+    public void Kind_NullColumn_IsGeneral()
+    {
+        Assert.Equal(ActivityKind.General, RowMapper.ToKind(null));
+
+        TaskItemRow taskRow = RowMapper.ToRow(Task());
+        taskRow.Kind = null;
+        FollowUpRow followUpRow = RowMapper.ToRow(FollowUp());
+        followUpRow.Kind = null;
+
+        Assert.Equal(ActivityKind.General, RowMapper.ToDomain(taskRow).Kind);
+        Assert.Equal(ActivityKind.General, RowMapper.ToDomain(followUpRow).Kind);
+    }
+
+    [Fact]
+    public void Kind_UnknownName_ThrowsStorageException()
+    {
+        TaskItemRow taskRow = RowMapper.ToRow(Task());
+        taskRow.Kind = "Nope";
+        FollowUpRow followUpRow = RowMapper.ToRow(FollowUp());
+        followUpRow.Kind = "Nope";
+
+        Assert.Throws<StorageException>(() => RowMapper.ToDomain(taskRow));
+        Assert.Throws<StorageException>(() => RowMapper.ToDomain(followUpRow));
+    }
+
+    private static TaskItem Task() => new()
+    {
+        Id = Guid.NewGuid(),
+        TopicId = Guid.NewGuid(),
+        Title = "T",
+        CreatedAt = new DateTimeOffset(2026, 12, 1, 8, 0, 0, TimeSpan.Zero),
+        UpdatedAt = new DateTimeOffset(2026, 12, 1, 8, 0, 0, TimeSpan.Zero),
+    };
+
+    private static FollowUp FollowUp() => new()
+    {
+        Id = Guid.NewGuid(),
+        TopicId = Guid.NewGuid(),
+        OccurredAt = new DateTime(2026, 11, 30, 9, 15, 0),
+        Title = "F",
+        CreatedAt = new DateTimeOffset(2026, 12, 1, 8, 0, 0, TimeSpan.Zero),
+        UpdatedAt = new DateTimeOffset(2026, 12, 1, 8, 0, 0, TimeSpan.Zero),
+    };
 }

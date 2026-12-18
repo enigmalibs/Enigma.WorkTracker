@@ -52,10 +52,26 @@ public sealed class SchemaMigrator
 
         foreach (SchemaMigration migration in _migrations.Where(m => m.Version > current))
         {
+            // Probed before the transaction: on PostgreSQL a failed statement inside it would abort it.
+            List<ColumnAddition> missing = [];
+            foreach (ColumnAddition addition in migration.AddedColumns)
+            {
+                if (!await HasColumnAsync(connection, addition, cancellationToken).ConfigureAwait(false))
+                {
+                    missing.Add(addition);
+                }
+            }
+
             await using DbTransaction transaction = await connection.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
             foreach (string statement in migration.Statements(_dialect))
             {
                 await connection.ExecuteAsync(new CommandDefinition(statement, transaction: transaction, cancellationToken: cancellationToken)).ConfigureAwait(false);
+            }
+
+            foreach (ColumnAddition addition in missing)
+            {
+                string addColumn = _dialect.AddColumnStatement(addition.Table, addition.Column);
+                await connection.ExecuteAsync(new CommandDefinition(addColumn, transaction: transaction, cancellationToken: cancellationToken)).ConfigureAwait(false);
             }
 
             await connection.ExecuteAsync(new CommandDefinition(InsertVersion, new { migration.Version }, transaction, cancellationToken: cancellationToken)).ConfigureAwait(false);
@@ -64,6 +80,21 @@ public sealed class SchemaMigrator
         }
 
         return current;
+    }
+
+    // Valid on every engine and reads no row: it fails only when the column does not exist.
+    private static async Task<bool> HasColumnAsync(DbConnection connection, ColumnAddition addition, CancellationToken cancellationToken)
+    {
+        try
+        {
+            string probe = $"SELECT {addition.Column.Name} FROM {addition.Table} WHERE 1 = 0";
+            await connection.ExecuteAsync(new CommandDefinition(probe, cancellationToken: cancellationToken)).ConfigureAwait(false);
+            return true;
+        }
+        catch (DbException)
+        {
+            return false;
+        }
     }
 
     /// <summary>The recorded version, 0 for a database never migrated.</summary>

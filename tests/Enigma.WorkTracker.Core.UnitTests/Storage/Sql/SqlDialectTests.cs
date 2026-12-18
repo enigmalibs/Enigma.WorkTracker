@@ -17,12 +17,15 @@ public sealed class SqlDialectTests
 
     private static TableDefinition FollowUps => SqlSchema.Tables.Single(table => table.Name == "follow_ups");
 
+    private static ColumnDefinition TaskKind => SqlSchema.Tables.Single(table => table.Name == "tasks").Columns.Single(column => column.Name == "kind");
+
     [Fact]
     public void Sqlite_CreateTable_FollowUps()
     {
         Assert.Equal(
             "CREATE TABLE IF NOT EXISTS follow_ups (id TEXT NOT NULL PRIMARY KEY, topic_id TEXT NOT NULL, occurred_at TEXT NOT NULL, " +
-            "date_precision TEXT NOT NULL, title TEXT NOT NULL, description TEXT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL)",
+            "date_precision TEXT NOT NULL, title TEXT NOT NULL, description TEXT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL, " +
+            "kind TEXT NULL)",
             new SqliteDialect().CreateTableStatement(FollowUps));
     }
 
@@ -107,7 +110,7 @@ public sealed class SqlDialectTests
         Assert.Equal(
             "CREATE TABLE IF NOT EXISTS follow_ups (id VARCHAR(36) NOT NULL PRIMARY KEY, topic_id VARCHAR(36) NOT NULL, " +
             "occurred_at VARCHAR(32) NOT NULL, date_precision VARCHAR(20) NOT NULL, title VARCHAR(200) NOT NULL, " +
-            "description TEXT NULL, created_at VARCHAR(32) NOT NULL, updated_at VARCHAR(32) NOT NULL)",
+            "description TEXT NULL, created_at VARCHAR(32) NOT NULL, updated_at VARCHAR(32) NOT NULL, kind VARCHAR(32) NULL)",
             dialect.CreateTableStatement(FollowUps));
         Assert.Equal("CREATE TABLE IF NOT EXISTS schema_version (version INTEGER NOT NULL)", dialect.CreateTableStatement(SqlSchema.VersionTable));
     }
@@ -121,7 +124,7 @@ public sealed class SqlDialectTests
             "IF OBJECT_ID(N'follow_ups', N'U') IS NULL CREATE TABLE follow_ups (id NVARCHAR(36) NOT NULL PRIMARY KEY, " +
             "topic_id NVARCHAR(36) NOT NULL, occurred_at NVARCHAR(32) NOT NULL, date_precision NVARCHAR(20) NOT NULL, " +
             "title NVARCHAR(200) NOT NULL, description NVARCHAR(MAX) NULL, created_at NVARCHAR(32) NOT NULL, " +
-            "updated_at NVARCHAR(32) NOT NULL)",
+            "updated_at NVARCHAR(32) NOT NULL, kind NVARCHAR(32) NULL)",
             dialect.CreateTableStatement(FollowUps));
         Assert.Equal(
             "IF OBJECT_ID(N'schema_version', N'U') IS NULL CREATE TABLE schema_version (version INT NOT NULL)",
@@ -136,11 +139,44 @@ public sealed class SqlDialectTests
         Assert.Equal(
             "CREATE TABLE IF NOT EXISTS follow_ups (id VARCHAR(36) NOT NULL PRIMARY KEY, topic_id VARCHAR(36) NOT NULL, " +
             "occurred_at VARCHAR(32) NOT NULL, date_precision VARCHAR(20) NOT NULL, title VARCHAR(200) NOT NULL, " +
-            "description LONGTEXT NULL, created_at VARCHAR(32) NOT NULL, updated_at VARCHAR(32) NOT NULL) DEFAULT CHARSET=utf8mb4",
+            "description LONGTEXT NULL, created_at VARCHAR(32) NOT NULL, updated_at VARCHAR(32) NOT NULL, kind VARCHAR(32) NULL) " +
+            "DEFAULT CHARSET=utf8mb4",
             dialect.CreateTableStatement(FollowUps));
         Assert.Equal(
             "CREATE TABLE IF NOT EXISTS schema_version (version INT NOT NULL) DEFAULT CHARSET=utf8mb4",
             dialect.CreateTableStatement(SqlSchema.VersionTable));
+    }
+
+    [Fact]
+    public void Sqlite_AddColumn()
+    {
+        Assert.Equal("ALTER TABLE tasks ADD COLUMN kind TEXT NULL", new SqliteDialect().AddColumnStatement("tasks", TaskKind));
+    }
+
+    [Fact]
+    public void PostgreSql_AddColumn()
+    {
+        Assert.Equal("ALTER TABLE tasks ADD COLUMN kind VARCHAR(32) NULL", new PostgreSqlDialect().AddColumnStatement("tasks", TaskKind));
+    }
+
+    [Fact]
+    public void SqlServer_AddColumn()
+    {
+        Assert.Equal("ALTER TABLE tasks ADD kind NVARCHAR(32) NULL", new SqlServerDialect().AddColumnStatement("tasks", TaskKind));
+    }
+
+    [Fact]
+    public void MySql_AddColumn()
+    {
+        Assert.Equal("ALTER TABLE tasks ADD COLUMN kind VARCHAR(32) NULL", new MySqlDialect().AddColumnStatement("tasks", TaskKind));
+    }
+
+    [Fact]
+    public void AddColumn_NotNullable_Throws()
+    {
+        ColumnDefinition required = new("kind", SqlColumnType.ShortText, 32);
+
+        Assert.Throws<ArgumentException>(() => new SqliteDialect().AddColumnStatement("tasks", required));
     }
 
     [Fact]

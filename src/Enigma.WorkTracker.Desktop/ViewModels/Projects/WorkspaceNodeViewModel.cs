@@ -5,8 +5,8 @@ using CommunityToolkit.Mvvm.Input;
 namespace Enigma.WorkTracker.Desktop.ViewModels.Projects;
 
 /// <summary>
-/// The page commands a node's context menu runs, each taking the node as its parameter. A context menu lives
-/// in a popup, outside the page's visual tree, so the nodes carry the commands rather than look them up.
+/// The page commands of a row's menu and buttons, each taking the node as its parameter. A menu lives in a
+/// popup, outside the page's visual tree, so the nodes carry the commands rather than look them up.
 /// </summary>
 public sealed record WorkspaceNodeCommands(
     IAsyncRelayCommand<WorkspaceNodeViewModel?> NewTopic,
@@ -15,9 +15,9 @@ public sealed record WorkspaceNodeCommands(
     IAsyncRelayCommand<WorkspaceNodeViewModel?> MoveUp,
     IAsyncRelayCommand<WorkspaceNodeViewModel?> MoveDown,
     IAsyncRelayCommand<WorkspaceNodeViewModel?> Delete,
-    IRelayCommand<WorkspaceNodeViewModel?> Select);
+    IRelayCommand<WorkspaceNodeViewModel?> Open);
 
-/// <summary>A node of the project tree: a project or a topic.</summary>
+/// <summary>A row of the Projects page: a project tile or a topic row.</summary>
 public abstract class WorkspaceNodeViewModel : ObservableObject
 {
     protected WorkspaceNodeViewModel(WorkspaceNodeCommands commands)
@@ -34,6 +34,15 @@ public abstract class WorkspaceNodeViewModel : ObservableObject
     public abstract int OpenTasks { get; }
 
     public bool IsExpanded { get; set => SetProperty(ref field, value); }
+
+    /// <summary>The row is being dragged: it is faded in its place.</summary>
+    public bool IsDragged { get; set => SetProperty(ref field, value); }
+
+    /// <summary>A dragged row would land in the gap before this one: a line marks it.</summary>
+    public bool ShowsDropBefore { get; set => SetProperty(ref field, value); }
+
+    /// <summary>A dragged row would land in the gap after this one, the last of its list: a line marks it.</summary>
+    public bool ShowsDropAfter { get; set => SetProperty(ref field, value); }
 
     public WorkspaceNodeCommands Commands { get; }
 

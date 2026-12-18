@@ -76,6 +76,9 @@ public sealed record CreateTaskArgs
     /// <summary>A <c>TaskPriority</c> name; <see langword="null"/> = Normal.</summary>
     public string? Priority { get; init; }
 
+    /// <summary>An <c>ActivityKind</c> name; <see langword="null"/> = General.</summary>
+    public string? Kind { get; init; }
+
     public string? Requester { get; init; }
 
     /// <summary>yyyy-MM-dd.</summary>
@@ -96,6 +99,9 @@ public sealed record UpdateTaskArgs
     public string? Status { get; init; }
 
     public string? Priority { get; init; }
+
+    /// <summary>An <c>ActivityKind</c> name; <see langword="null"/> = unchanged.</summary>
+    public string? Kind { get; init; }
 
     public string? Requester { get; init; }
 
@@ -139,6 +145,9 @@ public sealed record CreateFollowUpArgs
     /// <summary>The date is an estimate; the time is dropped.</summary>
     public bool Approximate { get; init; }
 
+    /// <summary>An <c>ActivityKind</c> name; <see langword="null"/> = General.</summary>
+    public string? Kind { get; init; }
+
     /// <summary>Markdown.</summary>
     public string? Description { get; init; }
 }
@@ -156,6 +165,9 @@ public sealed record UpdateFollowUpArgs
     public string? OccurredAt { get; init; }
 
     public bool? Approximate { get; init; }
+
+    /// <summary>An <c>ActivityKind</c> name; <see langword="null"/> = unchanged.</summary>
+    public string? Kind { get; init; }
 
     public string? Description { get; init; }
 

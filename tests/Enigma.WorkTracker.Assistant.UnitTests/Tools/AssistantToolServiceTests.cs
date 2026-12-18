@@ -189,7 +189,7 @@ public sealed class AssistantToolServiceTests : IAsyncLifetime
 
         Assert.Equal(
             new TaskDto(
-                task.Id.ToString("D"), "Prepare slides", "InProgress", "High", "Anna", "2026-12-18", dto.Tags, "Ten slides", false,
+                task.Id.ToString("D"), "Prepare slides", "General", "InProgress", "High", "Anna", "2026-12-18", dto.Tags, "Ten slides", false,
                 _training.Id.ToString("D"), "Training", _erp.Id.ToString("D"), "ERP", "2026-12-13T09:01:00Z", null),
             dto);
         Assert.Equal(["erp", "slides"], dto.Tags);
@@ -292,6 +292,46 @@ public sealed class AssistantToolServiceTests : IAsyncLifetime
 
         Assert.Equal("Done", updated.Status);
         Assert.Equal("2026-12-13T15:30:00Z", updated.CompletedAt);
+    }
+
+    [Fact]
+    public async Task CreateTask_Kind_IsParsedLoosely_AndStored()
+    {
+        TaskDto created = await Tools.CreateTaskAsync(new CreateTaskArgs { TopicId = _migration.Id.ToString(), Title = "Call the supplier", Kind = "phone_call" }, Ct);
+
+        Assert.Equal("PhoneCall", created.Kind);
+        Assert.Equal(ActivityKind.PhoneCall, Assert.Single(await _services.Tasks.GetAllAsync(cancellationToken: Ct)).Kind);
+    }
+
+    [Fact]
+    public async Task CreateTask_WithoutKind_IsGeneral()
+    {
+        TaskDto created = await Tools.CreateTaskAsync(new CreateTaskArgs { TopicId = _migration.Id.ToString(), Title = "Something" }, Ct);
+
+        Assert.Equal("General", created.Kind);
+    }
+
+    [Fact]
+    public async Task UnknownKind_ListsTheValidNames()
+    {
+        string task = await ErrorOfAsync(() => Tools.CreateTaskAsync(new CreateTaskArgs { TopicId = _migration.Id.ToString(), Title = "x", Kind = "nope" }, Ct));
+        string followUp = await ErrorOfAsync(() => Tools.CreateFollowUpAsync(new CreateFollowUpArgs { TopicId = _migration.Id.ToString(), Title = "x", OccurredAt = "2026-12-01", Kind = "nope" }, Ct));
+
+        Assert.Contains("Meeting", task, StringComparison.Ordinal);
+        Assert.Contains("Meeting", followUp, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task UpdateTask_KeepsTheKind_WithoutKind_AndChangesItWithOne()
+    {
+        TaskItem task = await _services.Tasks.CreateAsync(new TaskDraft { TopicId = _migration.Id, Title = "Visit", Kind = ActivityKind.ClientVisit }, Ct);
+
+        TaskDto renamed = await Tools.UpdateTaskAsync(new UpdateTaskArgs { TaskId = task.Id.ToString(), Title = "Client visit" }, Ct);
+        TaskDto changed = await Tools.UpdateTaskAsync(new UpdateTaskArgs { TaskId = task.Id.ToString(), Kind = "Bug" }, Ct);
+
+        Assert.Equal("ClientVisit", renamed.Kind);
+        Assert.Equal("Bug", changed.Kind);
+        Assert.Equal(ActivityKind.Bug, (await _services.Tasks.GetAsync(task.Id, Ct))!.Kind);
     }
 
     [Fact]
@@ -459,6 +499,36 @@ public sealed class AssistantToolServiceTests : IAsyncLifetime
         FollowUpDto updated = await Tools.UpdateFollowUpAsync(new UpdateFollowUpArgs { FollowUpId = followUp.Id.ToString(), Approximate = false }, Ct);
 
         Assert.Equal(("2026-12-05T16:45", "Exact"), (updated.OccurredAt, updated.Precision));
+    }
+
+    [Fact]
+    public async Task CreateFollowUp_Kind_IsParsedLoosely_AndStored_AndDefaultsToGeneral()
+    {
+        FollowUpDto call = await Tools.CreateFollowUpAsync(
+            new CreateFollowUpArgs { TopicId = _migration.Id.ToString(), Title = "Call", OccurredAt = "2026-12-01", Kind = "phone_call" },
+            Ct);
+        FollowUpDto note = await Tools.CreateFollowUpAsync(
+            new CreateFollowUpArgs { TopicId = _migration.Id.ToString(), Title = "Note", OccurredAt = "2026-12-02" },
+            Ct);
+
+        Assert.Equal("PhoneCall", call.Kind);
+        Assert.Equal("General", note.Kind);
+        Assert.Equal(ActivityKind.PhoneCall, (await _services.FollowUps.GetAsync(Guid.Parse(call.Id), Ct))!.Kind);
+    }
+
+    [Fact]
+    public async Task UpdateFollowUp_KeepsTheKind_WithoutKind_AndChangesItWithOne()
+    {
+        FollowUp followUp = await _services.FollowUps.CreateAsync(
+            new FollowUpDraft { TopicId = _migration.Id, Title = "Visit", OccurredAt = new DateTime(2026, 12, 5), Kind = ActivityKind.ClientVisit },
+            Ct);
+
+        FollowUpDto renamed = await Tools.UpdateFollowUpAsync(new UpdateFollowUpArgs { FollowUpId = followUp.Id.ToString(), Title = "Site visit" }, Ct);
+        FollowUpDto changed = await Tools.UpdateFollowUpAsync(new UpdateFollowUpArgs { FollowUpId = followUp.Id.ToString(), Kind = "Bug" }, Ct);
+
+        Assert.Equal("ClientVisit", renamed.Kind);
+        Assert.Equal("Bug", changed.Kind);
+        Assert.Equal(ActivityKind.Bug, (await _services.FollowUps.GetAsync(followUp.Id, Ct))!.Kind);
     }
 
     [Fact]

@@ -1,4 +1,5 @@
 using System;
+using Enigma.WorkTracker.Core.Domain;
 using Enigma.WorkTracker.Core.Settings;
 using Xunit;
 
@@ -15,6 +16,13 @@ public sealed class AssistantSystemPromptTests
         Assert.Contains("list_projects", AssistantSystemPrompt.Text, StringComparison.Ordinal);
         Assert.Contains("Open in the app", AssistantSystemPrompt.Text, StringComparison.Ordinal);
         Assert.Contains("approximate to true", AssistantSystemPrompt.Text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ThePrompt_NamesEveryKind()
+    {
+        Assert.All(Enum.GetNames<ActivityKind>(), name => Assert.Contains(name, AssistantSystemPrompt.Text, StringComparison.Ordinal));
+        Assert.Contains("Always set kind when you create a task or a follow-up.", AssistantSystemPrompt.Text, StringComparison.Ordinal);
     }
 
     [Fact]

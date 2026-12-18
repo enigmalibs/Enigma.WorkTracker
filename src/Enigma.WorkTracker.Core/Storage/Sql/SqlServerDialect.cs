@@ -39,6 +39,8 @@ public sealed class SqlServerDialect : SqlDialect
         return $"IF OBJECT_ID(N'{table.Name}', N'U') IS NULL CREATE TABLE {table.Name} ({RenderColumns(table)})";
     }
 
+    protected override string AddColumnKeyword => "ADD";
+
     protected override string TypeName(ColumnDefinition column)
     {
         ArgumentNullException.ThrowIfNull(column);

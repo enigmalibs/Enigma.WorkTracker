@@ -1,8 +1,9 @@
 # FEATURE-8CFA — Task and follow-up kinds with icons
 
-**Status:** TODO
+**Status:** DONE
 **Type:** FEATURE
 **Branch:** one per phase — `feature/feature-8cfa-phase01-kind-domain-storage`, `feature/feature-8cfa-phase02-kind-assistant`, `feature/feature-8cfa-phase03-kind-picker-icons`
+**Run:** feature/2026-12-18-feature-e378-plus-3
 
 ## Objective
 
@@ -84,7 +85,7 @@ the task list and in the timeline, and set by the assistant when it creates item
 
 ## PHASE01 — Kind in the domain and the stores
 
-**Status:** TODO
+**Status:** DONE
 **Branch:** `feature/feature-8cfa-phase01-kind-domain-storage`
 
 All paths are under `src/Enigma.WorkTracker.Core/` unless they start with `tests/`.
@@ -278,7 +279,7 @@ All paths are under `src/Enigma.WorkTracker.Core/` unless they start with `tests
 
 ## PHASE02 — Kind in the assistant
 
-**Status:** TODO
+**Status:** DONE
 **Branch:** `feature/feature-8cfa-phase02-kind-assistant`
 
 All paths are under `src/Enigma.WorkTracker.Assistant/` unless they start with `tests/`.
@@ -350,7 +351,7 @@ All paths are under `src/Enigma.WorkTracker.Assistant/` unless they start with `
 
 ## PHASE03 — Kind picker and list icons
 
-**Status:** TODO
+**Status:** DONE
 **Branch:** `feature/feature-8cfa-phase03-kind-picker-icons`
 
 All paths are under `src/Enigma.WorkTracker.Desktop/`.

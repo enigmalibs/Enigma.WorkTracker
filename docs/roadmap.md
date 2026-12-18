@@ -31,18 +31,18 @@
 | - PHASE06    | Assistant panel                     | DONE   | (in FEATURE-3496.md)      |
 | - PHASE07    | Assistant settings                  | DONE   | (in FEATURE-3496.md)      |
 | FEATURE-5D93 | Project README                      | DONE   | docs/plan/FEATURE-5D93.md |
-| FEATURE-E378 | Pastel topic link on the dashboard  | TODO   | docs/plan/FEATURE-E378.md |
-| FEATURE-E2FC | Project tiles and topic page        | TODO   | docs/plan/FEATURE-E2FC.md |
-| - PHASE01    | Topic page and navigation           | TODO   | (in FEATURE-E2FC.md)      |
-| - PHASE02    | Tasks and timeline split view       | TODO   | (in FEATURE-E2FC.md)      |
-| - PHASE03    | Two-line task rows                  | TODO   | (in FEATURE-E2FC.md)      |
-| - PHASE04    | Timeline expander cards             | TODO   | (in FEATURE-E2FC.md)      |
-| - PHASE05    | Project tiles with topic lists      | TODO   | (in FEATURE-E2FC.md)      |
-| - PHASE06    | Drag to reorder projects and topics | TODO   | (in FEATURE-E2FC.md)      |
-| FEATURE-615C | Task and follow-up editor pages     | TODO   | docs/plan/FEATURE-615C.md |
-| - PHASE01    | Task editor page                    | TODO   | (in FEATURE-615C.md)      |
-| - PHASE02    | Follow-up editor page               | TODO   | (in FEATURE-615C.md)      |
-| FEATURE-8CFA | Task and follow-up kinds with icons | TODO   | docs/plan/FEATURE-8CFA.md |
-| - PHASE01    | Kind in the domain and the stores   | TODO   | (in FEATURE-8CFA.md)      |
-| - PHASE02    | Kind in the assistant               | TODO   | (in FEATURE-8CFA.md)      |
-| - PHASE03    | Kind picker and list icons          | TODO   | (in FEATURE-8CFA.md)      |
+| FEATURE-E378 | Pastel topic link on the dashboard  | DONE   | docs/plan/FEATURE-E378.md |
+| FEATURE-E2FC | Project tiles and topic page        | DONE   | docs/plan/FEATURE-E2FC.md |
+| - PHASE01    | Topic page and navigation           | DONE   | (in FEATURE-E2FC.md)      |
+| - PHASE02    | Tasks and timeline split view       | DONE   | (in FEATURE-E2FC.md)      |
+| - PHASE03    | Two-line task rows                  | DONE   | (in FEATURE-E2FC.md)      |
+| - PHASE04    | Timeline expander cards             | DONE   | (in FEATURE-E2FC.md)      |
+| - PHASE05    | Project tiles with topic lists      | DONE   | (in FEATURE-E2FC.md)      |
+| - PHASE06    | Drag to reorder projects and topics | DONE   | (in FEATURE-E2FC.md)      |
+| FEATURE-615C | Task and follow-up editor pages     | DONE   | docs/plan/FEATURE-615C.md |
+| - PHASE01    | Task editor page                    | DONE   | (in FEATURE-615C.md)      |
+| - PHASE02    | Follow-up editor page               | DONE   | (in FEATURE-615C.md)      |
+| FEATURE-8CFA | Task and follow-up kinds with icons | DONE   | docs/plan/FEATURE-8CFA.md |
+| - PHASE01    | Kind in the domain and the stores   | DONE   | (in FEATURE-8CFA.md)      |
+| - PHASE02    | Kind in the assistant               | DONE   | (in FEATURE-8CFA.md)      |
+| - PHASE03    | Kind picker and list icons          | DONE   | (in FEATURE-8CFA.md)      |

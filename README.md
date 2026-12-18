@@ -7,11 +7,12 @@ Enigma.WorkTracker is a desktop application to track your work by project and to
 - **Project**: groups topics. It has a name (unique, case ignored) and a markdown description.
 - **Topic**: belongs to one project and holds tasks and follow-ups. Its name is unique within its project. A topic can move to another project and takes its tasks and follow-ups with it.
 - **Task**: belongs to one topic.
-  - Fields: a title, a markdown description, a status, a priority, a requester, a due date and tags.
+  - Fields: a title, a kind, a markdown description, a status, a priority, a requester, a due date and tags.
+  - Kinds: `General`, `Meeting`, `PhoneCall`, `Email`, `Message`, `ClientVisit`, `Development`, `Bug`, `Repair`, `Test`, `Review`, `Documentation`, `Research`, `Decision`, `Deployment`, `Administrative`, `Training`, `Support` and `Planning`. The kind is shown as an icon.
   - Statuses: `Idea`, `Todo`, `InProgress`, `Waiting`, `Blocked`, `ToTest`, `Done` and `Cancelled`. `Done` and `Cancelled` are the closed statuses.
   - Priorities: `Low`, `Normal`, `High` and `Urgent`.
   - Tags: short words stored in lower case, at most 40 characters each and 20 per task.
-- **Follow-up**: something that happened in a topic. It has a date, a title and a markdown description, from one sentence to a full meeting summary. The date has one of three precisions:
+- **Follow-up**: something that happened in a topic. It has a date, a kind, a title and a markdown description, from one sentence to a full meeting summary. Its kinds are those of a task. The date has one of three precisions:
   - `Exact`: the date and time are known;
   - `Day`: the day is known, not the time;
   - `Approximate`: the day is an estimate.
@@ -79,7 +80,7 @@ Choose where the data is kept in Settings › Storage.
   - an empty connection string means `worktracker.db` in the `data/` folder;
   - a relative file is resolved against the `data/` folder;
   - the folder of an absolute file is created if it is missing.
-- **PostgreSQL, SQL Server and MySQL**: the database must exist. Enigma.WorkTracker creates its tables.
+- **PostgreSQL, SQL Server and MySQL**: the database must exist. Enigma.WorkTracker creates its tables. A database created by an earlier version is upgraded when the app starts.
 - **The connection string** is saved in `settings.json`:
   - on Windows, encrypted for the current Windows user (DPAPI);
   - elsewhere, in plain text.
@@ -98,12 +99,13 @@ Choose where the data is kept in Settings › Storage.
 
 **How it works.** The assistant runs Claude Code on your computer, with your Claude subscription. The app hosts a local MCP server, through which Claude Code reads and changes your data. The server listens on `127.0.0.1` only, on a random port, and requires a token renewed at each start.
 
-Open it with the button on the right edge of the window or `Ctrl+Shift+A`, or with "Ask the assistant" on the Dashboard. With each message, the app sends the current date and time and, when the Projects page is open, the selected project or topic. So "log a follow-up here" goes to the topic in front of you.
+Open it with the button on the right edge of the window or `Ctrl+Shift+A`, or with "Ask the assistant" on the Dashboard. With each message, the app sends the current date and time and, when a topic's page is open, that topic. So "log a follow-up here" goes to the topic in front of you.
 
 **What it can do:**
 - list, create, rename, describe, archive, move and delete projects and topics;
 - list, read, create, update, move and delete tasks;
 - list, read, create, update, extend and delete follow-ups, including summaries over a period;
+- choose the kind of each task and follow-up it creates (a meeting, a phone call, a bug…);
 - report what needs attention and list the tags in use;
 - print an HTML file to PDF with Edge, Chrome or Chromium, when file access is on;
 - ask you a question with options to click, when it needs you to choose.

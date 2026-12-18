@@ -1,8 +1,9 @@
 # FEATURE-E2FC — Project tiles and topic page
 
-**Status:** TODO
+**Status:** DONE
 **Type:** FEATURE
 **Branch:** one per phase — `feature/feature-e2fc-phase01-topic-page`, `feature/feature-e2fc-phase02-split-view`, `feature/feature-e2fc-phase03-task-rows`, `feature/feature-e2fc-phase04-timeline-expanders`, `feature/feature-e2fc-phase05-project-tiles`, `feature/feature-e2fc-phase06-drag-reorder`
+**Run:** feature/2026-12-18-feature-e378-plus-3
 
 ## Objective
 
@@ -84,7 +85,7 @@ Replace the Projects page's tree and detail pane by two screens:
 
 ## PHASE01 — Topic page and navigation
 
-**Status:** TODO
+**Status:** DONE
 **Branch:** `feature/feature-e2fc-phase01-topic-page`
 
 The topic gets its own page, reached with "Open". Its content is today's two tabs, moved as they
@@ -217,7 +218,7 @@ are. The Projects page keeps its tree for now; its right pane no longer shows th
 
 ## PHASE02 — Tasks and timeline split view
 
-**Status:** TODO
+**Status:** DONE
 **Branch:** `feature/feature-e2fc-phase02-split-view`
 
 The two tabs become two sections of one screen, tasks above the timeline, separated by a bar.
@@ -348,7 +349,7 @@ The two tabs become two sections of one screen, tasks above the timeline, separa
 
 ## PHASE03 — Two-line task rows
 
-**Status:** TODO
+**Status:** DONE
 **Branch:** `feature/feature-e2fc-phase03-task-rows`
 
 ### Steps
@@ -380,7 +381,7 @@ The two tabs become two sections of one screen, tasks above the timeline, separa
 
 ## PHASE04 — Timeline expander cards
 
-**Status:** TODO
+**Status:** DONE
 **Branch:** `feature/feature-e2fc-phase04-timeline-expanders`
 
 ### Steps
@@ -435,7 +436,7 @@ The two tabs become two sections of one screen, tasks above the timeline, separa
 
 ## PHASE05 — Project tiles with topic lists
 
-**Status:** TODO
+**Status:** DONE
 **Branch:** `feature/feature-e2fc-phase05-project-tiles`
 
 The tree, the splitter and the right pane are replaced by one list of project tiles.
@@ -548,7 +549,7 @@ The tree, the splitter and the right pane are replaced by one list of project ti
 
 ## PHASE06 — Drag to reorder projects and topics
 
-**Status:** TODO
+**Status:** DONE
 **Branch:** `feature/feature-e2fc-phase06-drag-reorder`
 
 ### Steps

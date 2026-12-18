@@ -217,20 +217,20 @@ public sealed class SqlWorkTrackerStore : IWorkTrackerStore
         private const string Columns =
             "id AS Id, topic_id AS TopicId, title AS Title, description AS Description, status AS Status, " +
             "priority AS Priority, requester AS Requester, due_date AS DueDate, tags AS Tags, " +
-            "created_at AS CreatedAt, updated_at AS UpdatedAt, completed_at AS CompletedAt";
+            "created_at AS CreatedAt, updated_at AS UpdatedAt, completed_at AS CompletedAt, kind AS Kind";
 
         private const string SelectAll = "SELECT " + Columns + " FROM tasks ORDER BY created_at, id";
         private const string SelectOne = "SELECT " + Columns + " FROM tasks WHERE id = @Id";
 
         private const string Insert =
             "INSERT INTO tasks (id, topic_id, title, description, status, priority, requester, due_date, tags, " +
-            "created_at, updated_at, completed_at) VALUES (@Id, @TopicId, @Title, @Description, @Status, " +
-            "@Priority, @Requester, @DueDate, @Tags, @CreatedAt, @UpdatedAt, @CompletedAt)";
+            "created_at, updated_at, completed_at, kind) VALUES (@Id, @TopicId, @Title, @Description, @Status, " +
+            "@Priority, @Requester, @DueDate, @Tags, @CreatedAt, @UpdatedAt, @CompletedAt, @Kind)";
 
         private const string Update =
             "UPDATE tasks SET topic_id = @TopicId, title = @Title, description = @Description, status = @Status, " +
             "priority = @Priority, requester = @Requester, due_date = @DueDate, tags = @Tags, " +
-            "created_at = @CreatedAt, updated_at = @UpdatedAt, completed_at = @CompletedAt WHERE id = @Id";
+            "created_at = @CreatedAt, updated_at = @UpdatedAt, completed_at = @CompletedAt, kind = @Kind WHERE id = @Id";
 
         private const string Delete = "DELETE FROM tasks WHERE id = @Id";
         private const string DeleteByTopic = "DELETE FROM tasks WHERE topic_id = @TopicId";
@@ -258,18 +258,18 @@ public sealed class SqlWorkTrackerStore : IWorkTrackerStore
     {
         private const string Columns =
             "id AS Id, topic_id AS TopicId, occurred_at AS OccurredAt, date_precision AS Precision, title AS Title, " +
-            "description AS Description, created_at AS CreatedAt, updated_at AS UpdatedAt";
+            "description AS Description, created_at AS CreatedAt, updated_at AS UpdatedAt, kind AS Kind";
 
         private const string SelectAll = "SELECT " + Columns + " FROM follow_ups ORDER BY created_at, id";
         private const string SelectOne = "SELECT " + Columns + " FROM follow_ups WHERE id = @Id";
 
         private const string Insert =
-            "INSERT INTO follow_ups (id, topic_id, occurred_at, date_precision, title, description, created_at, updated_at) " +
-            "VALUES (@Id, @TopicId, @OccurredAt, @Precision, @Title, @Description, @CreatedAt, @UpdatedAt)";
+            "INSERT INTO follow_ups (id, topic_id, occurred_at, date_precision, title, description, created_at, updated_at, kind) " +
+            "VALUES (@Id, @TopicId, @OccurredAt, @Precision, @Title, @Description, @CreatedAt, @UpdatedAt, @Kind)";
 
         private const string Update =
             "UPDATE follow_ups SET topic_id = @TopicId, occurred_at = @OccurredAt, date_precision = @Precision, title = @Title, " +
-            "description = @Description, created_at = @CreatedAt, updated_at = @UpdatedAt WHERE id = @Id";
+            "description = @Description, created_at = @CreatedAt, updated_at = @UpdatedAt, kind = @Kind WHERE id = @Id";
 
         private const string Delete = "DELETE FROM follow_ups WHERE id = @Id";
         private const string DeleteByTopic = "DELETE FROM follow_ups WHERE topic_id = @TopicId";

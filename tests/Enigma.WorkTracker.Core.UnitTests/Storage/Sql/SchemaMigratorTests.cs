@@ -41,8 +41,8 @@ public sealed class SchemaMigratorTests : IDisposable
         int version = await migrator.MigrateAsync(connection, Ct);
 
         Assert.Equal(migrator.LatestVersion, version);
-        Assert.Equal(1, version);
-        Assert.Equal(1, await SchemaMigrator.ReadVersionAsync(connection, Ct));
+        Assert.Equal(2, version);
+        Assert.Equal(2, await SchemaMigrator.ReadVersionAsync(connection, Ct));
         foreach (string table in new[] { "projects", "topics", "tasks", "follow_ups" })
         {
             Assert.Equal(0L, await connection.ExecuteScalarAsync<long>(new CommandDefinition("SELECT COUNT(*) FROM " + table, cancellationToken: Ct)));
@@ -59,8 +59,8 @@ public sealed class SchemaMigratorTests : IDisposable
 
         int version = await migrator.MigrateAsync(connection, Ct);
 
-        Assert.Equal(1, version);
-        Assert.Equal(1L, await connection.ExecuteScalarAsync<long>(new CommandDefinition("SELECT COUNT(*) FROM schema_version", cancellationToken: Ct)));
+        Assert.Equal(2, version);
+        Assert.Equal(2L, await connection.ExecuteScalarAsync<long>(new CommandDefinition("SELECT COUNT(*) FROM schema_version", cancellationToken: Ct)));
         Assert.Equal(schemaBefore, await SchemaTextAsync(connection));
     }
 
@@ -76,7 +76,39 @@ public sealed class SchemaMigratorTests : IDisposable
 
         int version = await new SchemaMigrator(_dialect).MigrateAsync(connection, Ct);
 
-        Assert.Equal(1, version);
+        Assert.Equal(2, version);
+    }
+
+    [Fact]
+    public async Task ADatabaseAtVersion1_GainsTheKindColumns()
+    {
+        await using DbConnection connection = await OpenAsync();
+        await CreateVersion1Async(connection);
+        await ExecuteAsync(connection,
+            "INSERT INTO tasks (id, topic_id, title, description, status, priority, requester, due_date, tags, created_at, updated_at, completed_at) " +
+            "VALUES ('6f1c2d3e-0000-0000-0000-000000000001', '6f1c2d3e-0000-0000-0000-000000000002', 'Old task', NULL, 'Todo', 'Normal', " +
+            "NULL, NULL, '[]', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z', NULL)");
+
+        int version = await new SchemaMigrator(_dialect).MigrateAsync(connection, Ct);
+
+        Assert.Equal(2, version);
+        Assert.Equal(1L, await KindColumnCountAsync(connection, "tasks"));
+        Assert.Equal(1L, await KindColumnCountAsync(connection, "follow_ups"));
+        Assert.Equal(1L, await connection.ExecuteScalarAsync<long>(new CommandDefinition("SELECT COUNT(*) FROM tasks WHERE title = 'Old task' AND kind IS NULL", cancellationToken: Ct)));
+    }
+
+    [Fact]
+    public async Task AKindColumnAddedBeforeAnInterruption_IsNotAddedTwice()
+    {
+        await using DbConnection connection = await OpenAsync();
+        await CreateVersion1Async(connection);
+        await ExecuteAsync(connection, "ALTER TABLE tasks ADD COLUMN kind TEXT NULL");
+
+        int version = await new SchemaMigrator(_dialect).MigrateAsync(connection, Ct);
+
+        Assert.Equal(2, version);
+        Assert.Equal(1L, await KindColumnCountAsync(connection, "tasks"));
+        Assert.Equal(1L, await KindColumnCountAsync(connection, "follow_ups"));
     }
 
     [Fact]
@@ -102,6 +134,26 @@ public sealed class SchemaMigratorTests : IDisposable
         Assert.Equal(0, await SchemaMigrator.ReadVersionAsync(connection, Ct));
         Assert.Equal(0L, await connection.ExecuteScalarAsync<long>(new CommandDefinition("SELECT COUNT(*) FROM sqlite_master WHERE name = 'probe'", cancellationToken: Ct)));
     }
+
+    // The tables of version 1, written out: SqlSchema.Tables describes the current schema.
+    private static async Task CreateVersion1Async(DbConnection connection)
+    {
+        await ExecuteAsync(connection,
+            "CREATE TABLE tasks (id TEXT NOT NULL PRIMARY KEY, topic_id TEXT NOT NULL, title TEXT NOT NULL, description TEXT NULL, " +
+            "status TEXT NOT NULL, priority TEXT NOT NULL, requester TEXT NULL, due_date TEXT NULL, tags TEXT NOT NULL, " +
+            "created_at TEXT NOT NULL, updated_at TEXT NOT NULL, completed_at TEXT NULL)");
+        await ExecuteAsync(connection,
+            "CREATE TABLE follow_ups (id TEXT NOT NULL PRIMARY KEY, topic_id TEXT NOT NULL, occurred_at TEXT NOT NULL, " +
+            "date_precision TEXT NOT NULL, title TEXT NOT NULL, description TEXT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL)");
+        await ExecuteAsync(connection, "CREATE TABLE schema_version (version INTEGER NOT NULL)");
+        await ExecuteAsync(connection, "INSERT INTO schema_version (version) VALUES (1)");
+    }
+
+    private static Task<long> KindColumnCountAsync(DbConnection connection, string table)
+        => connection.ExecuteScalarAsync<long>(new CommandDefinition($"SELECT COUNT(*) FROM pragma_table_info('{table}') WHERE name = 'kind'", cancellationToken: Ct));
+
+    private static Task<int> ExecuteAsync(DbConnection connection, string sql)
+        => connection.ExecuteAsync(new CommandDefinition(sql, cancellationToken: Ct));
 
     private async Task<DbConnection> OpenAsync()
     {

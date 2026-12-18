@@ -4,7 +4,7 @@ using Enigma.WorkTracker.Core.Services;
 
 namespace Enigma.WorkTracker.Desktop.ViewModels.Projects;
 
-/// <summary>A topic of the tree.</summary>
+/// <summary>A topic row of a project tile.</summary>
 public sealed class TopicNodeViewModel : WorkspaceNodeViewModel
 {
     public TopicNodeViewModel(TopicOverview overview, Guid projectId, string projectName, WorkspaceNodeCommands commands)

@@ -9,9 +9,7 @@ using Enigma.WorkTracker.Desktop.ViewModels.Projects;
 using Enigma.WorkTracker.Desktop.ViewModels.Settings;
 using Enigma.WorkTracker.Desktop.ViewModels.Tasks;
 using Enigma.WorkTracker.Desktop.Views;
-using Enigma.WorkTracker.Desktop.Views.FollowUps;
 using Enigma.WorkTracker.Desktop.Views.Pages;
-using Enigma.WorkTracker.Desktop.Views.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Enigma.WorkTracker.Desktop.Composition;
@@ -45,12 +43,8 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<ReminderFeedTriggers>();
             services.AddSingleton<ReminderFeed>();
             services.AddSingleton<IWorkspaceEditor, WorkspaceEditor>();
-            services.AddSingleton<ITaskEditorDialog, TaskEditorDialog>();
             services.AddTransient<TaskEditorViewModel>();
-            services.AddTransient<TaskEditorView>();
-            services.AddSingleton<IFollowUpEditorDialog, FollowUpEditorDialog>();
             services.AddTransient<FollowUpEditorViewModel>();
-            services.AddTransient<FollowUpEditorView>();
             services.AddSingleton<IAssistantAppContext, AssistantAppContext>();
             services.AddSingleton<IFolderLauncher, FolderLauncher>();
             services.AddSingleton<AssistantPanelViewModel>();
@@ -59,6 +53,12 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<DashboardPageViewModel>();
             services.AddTransient<ProjectsPageView>();
             services.AddSingleton<ProjectsPageViewModel>();
+            services.AddTransient<TopicPageView>();
+            services.AddSingleton<TopicPageViewModel>();
+            services.AddTransient<TaskEditorPageView>();
+            services.AddTransient<TaskEditorPageViewModel>();
+            services.AddTransient<FollowUpEditorPageView>();
+            services.AddTransient<FollowUpEditorPageViewModel>();
             services.AddSingleton<TopicPaneViewModel>();
             services.AddSingleton<TopicTasksViewModel>();
             services.AddSingleton<TopicTimelineViewModel>();

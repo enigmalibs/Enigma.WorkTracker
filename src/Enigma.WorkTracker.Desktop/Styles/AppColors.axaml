@@ -1,0 +1,16 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- The application's own colours. Colours are theme-scoped and brushes are not, as in
+       Enigma.Avalonia.Desktop: one brush per key whose Color follows the active variant. -->
+  <ResourceDictionary.ThemeDictionaries>
+    <ResourceDictionary x:Key="Dark">
+      <Color x:Key="WorkTrackerLinkColor">#8AB4F8</Color>
+    </ResourceDictionary>
+    <ResourceDictionary x:Key="Light">
+      <Color x:Key="WorkTrackerLinkColor">#3A66B8</Color>
+    </ResourceDictionary>
+  </ResourceDictionary.ThemeDictionaries>
+
+  <!-- A link to another place of the app. -->
+  <SolidColorBrush x:Key="WorkTrackerLinkBrush" Color="{DynamicResource WorkTrackerLinkColor}" />
+</ResourceDictionary>

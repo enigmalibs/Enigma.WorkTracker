@@ -1,0 +1,298 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Enigma.WorkTracker.Desktop.ViewModels.Pages"
+             xmlns:projects="using:Enigma.WorkTracker.Desktop.ViewModels.Projects"
+             xmlns:tasks="using:Enigma.WorkTracker.Desktop.ViewModels.Tasks"
+             xmlns:followUps="using:Enigma.WorkTracker.Desktop.ViewModels.FollowUps"
+             xmlns:controls="using:Enigma.WorkTracker.Desktop.Controls"
+             xmlns:editors="using:Enigma.Avalonia.Desktop.Controls.Editors"
+             xmlns:enigma="using:Enigma.Avalonia.Desktop.Controls"
+             xmlns:domain="using:Enigma.WorkTracker.Core.Domain"
+             xmlns:ei="https://github.com/josueclement/Enigma.Icons"
+             x:Class="Enigma.WorkTracker.Desktop.Views.Pages.TopicPageView"
+             x:DataType="vm:TopicPageViewModel">
+  <UserControl.Styles>
+    <Style Selector="TextBlock.closed">
+      <Setter Property="Foreground" Value="{DynamicResource EnigmaForegroundSecondaryBrush}" />
+    </Style>
+    <Style Selector="TextBlock.overdue">
+      <Setter Property="Foreground" Value="{DynamicResource EnigmaErrorBrush}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+  </UserControl.Styles>
+
+  <DockPanel Margin="24">
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Margin="0,0,0,8">
+      <Button Grid.Column="0"
+              VerticalAlignment="Center"
+              Command="{Binding BackCommand}"
+              AutomationProperties.Name="Back to projects"
+              ToolTip.Tip="Back to projects">
+        <ei:Icon Kind="ArrowLeft" Size="16" />
+      </Button>
+      <TextBlock Grid.Column="1"
+                 Classes="page-title"
+                 Text="{Binding Pane.Title}"
+                 TextTrimming="CharacterEllipsis"
+                 VerticalAlignment="Center" />
+      <Button Grid.Column="2"
+              VerticalAlignment="Center"
+              Command="{Binding RefreshCommand}"
+              AutomationProperties.Name="Refresh"
+              ToolTip.Tip="Refresh (F5)">
+        <ei:Icon Kind="ArrowClockwise" Size="16" />
+      </Button>
+    </Grid>
+    <ProgressBar DockPanel.Dock="Top" IsIndeterminate="True" IsVisible="{Binding IsLoading}" Margin="0,0,0,4" />
+    <TextBlock DockPanel.Dock="Top"
+               IsVisible="{Binding HasLoadError}"
+               Text="{Binding LoadError}"
+               TextWrapping="Wrap"
+               Foreground="{DynamicResource EnigmaErrorBrush}"
+               Margin="0,0,0,8" />
+
+    <DockPanel IsVisible="{Binding HasTopic}">
+      <TextBlock DockPanel.Dock="Top" Classes="caption" Text="{Binding Pane.CountsText}" />
+      <controls:MarkdownView DockPanel.Dock="Top"
+                             MaxHeight="120"
+                             Margin="0,8"
+                             IsVisible="{Binding Pane.HasDescription}"
+                             Markdown="{Binding Pane.Description}" />
+      <Grid x:Name="SplitGrid">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="*" MinHeight="120" />
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="*" MinHeight="120" />
+        </Grid.RowDefinitions>
+        <DockPanel x:Name="TasksSection" Grid.Row="0" DataContext="{Binding Pane.Tasks}" x:DataType="projects:TopicTasksViewModel" Margin="0">
+          <WrapPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,12" ItemSpacing="8" LineSpacing="8">
+            <TextBlock Classes="section-title" VerticalAlignment="Center" Text="Tasks" />
+            <Button Classes="accent" VerticalAlignment="Center" Command="{Binding NewTaskCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <ei:Icon Kind="Plus" Size="16" VerticalAlignment="Center" />
+                <TextBlock Text="New task" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+            <editors:TextEditor Width="260"
+                                VerticalAlignment="Center"
+                                Text="{Binding SearchText, Mode=TwoWay}"
+                                PlaceholderText="Search tasks"
+                                AutomationProperties.Name="Search tasks">
+              <editors:TextEditor.LeadingContent>
+                <ei:Icon Kind="MagnifyingGlass" Size="16" />
+              </editors:TextEditor.LeadingContent>
+            </editors:TextEditor>
+            <CheckBox VerticalAlignment="Center" Content="Show closed" IsChecked="{Binding ShowClosed, Mode=TwoWay}" />
+            <TextBlock Classes="caption" VerticalAlignment="Center" Text="{Binding CountText}" />
+          </WrapPanel>
+          <Panel>
+            <ScrollViewer x:Name="TasksScroll">
+              <ItemsControl ItemsSource="{Binding TasksView.View}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="tasks:TaskRowViewModel">
+                    <Border Classes="card" Margin="0,0,0,6" Padding="12,8" Background="{DynamicResource EnigmaSurfaceBrush}" DoubleTapped="OnTaskRowDoubleTapped">
+                      <Grid ColumnDefinitions="28,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="4">
+                        <Button Grid.Column="0"
+                                Grid.RowSpan="2"
+                                Classes="row-title"
+                                VerticalAlignment="Center"
+                                IsVisible="{Binding !IsClosed}"
+                                Command="{Binding SetStatusCommand}"
+                                CommandParameter="{x:Static domain:TaskItemStatus.Done}"
+                                AutomationProperties.Name="Mark done"
+                                ToolTip.Tip="Mark done">
+                          <ei:Icon Kind="CheckCircle" Size="18" />
+                        </Button>
+                        <Grid Grid.Column="1" Grid.Row="0" ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                          <ei:Icon Grid.Column="0"
+                                   Kind="{Binding KindIcon}"
+                                   Size="16"
+                                   VerticalAlignment="Top"
+                                   Margin="0,2,0,0"
+                                   Foreground="{DynamicResource EnigmaForegroundSecondaryBrush}"
+                                   ToolTip.Tip="{Binding KindLabel}"
+                                   AutomationProperties.Name="{Binding KindLabel}" />
+                          <Button Grid.Column="1"
+                                  Classes="row-title"
+                                  VerticalAlignment="Center"
+                                  Command="{Binding EditCommand}"
+                                  ToolTip.Tip="Edit the task">
+                            <TextBlock Text="{Binding Title}"
+                                       Classes.closed="{Binding IsClosed}"
+                                       TextWrapping="Wrap"
+                                       MaxLines="2"
+                                       TextTrimming="CharacterEllipsis"
+                                       FontWeight="SemiBold" />
+                          </Button>
+                        </Grid>
+                        <WrapPanel Grid.Column="1" Grid.Row="1" Orientation="Horizontal" ItemSpacing="12" LineSpacing="4">
+                          <Border Classes="chip" VerticalAlignment="Center">
+                            <TextBlock Classes="caption" Text="{Binding StatusLabel}" />
+                          </Border>
+                          <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center" ToolTip.Tip="Priority">
+                            <ei:Icon Kind="Flag"
+                                     Size="14"
+                                     VerticalAlignment="Center"
+                                     IsVisible="{Binding IsHighPriority}"
+                                     Foreground="{DynamicResource EnigmaWarningBrush}" />
+                            <TextBlock Classes="caption" VerticalAlignment="Center" Text="{Binding PriorityLabel}" />
+                          </StackPanel>
+                          <TextBlock Classes="caption"
+                                     Classes.overdue="{Binding IsOverdue}"
+                                     VerticalAlignment="Center"
+                                     IsVisible="{Binding HasDueDate}"
+                                     Text="{Binding DueLabel}"
+                                     ToolTip.Tip="Due date" />
+                          <TextBlock Classes="caption"
+                                     VerticalAlignment="Center"
+                                     IsVisible="{Binding HasRequester}"
+                                     Text="{Binding Requester}"
+                                     MaxWidth="160"
+                                     TextTrimming="CharacterEllipsis" />
+                          <ItemsControl VerticalAlignment="Center" IsVisible="{Binding HasTags}" ItemsSource="{Binding Tags}">
+                            <ItemsControl.ItemsPanel>
+                              <ItemsPanelTemplate>
+                                <WrapPanel ItemSpacing="4" LineSpacing="4" />
+                              </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                              <DataTemplate x:DataType="x:String">
+                                <Border Classes="chip">
+                                  <TextBlock Classes="caption" Text="{Binding}" />
+                                </Border>
+                              </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                          </ItemsControl>
+                        </WrapPanel>
+                        <Button Grid.Column="2"
+                                Grid.RowSpan="2"
+                                VerticalAlignment="Center"
+                                AutomationProperties.Name="Task actions"
+                                ToolTip.Tip="Status, edit, delete">
+                          <ei:Icon Kind="DotsThreeVertical" Size="16" />
+                          <Button.Flyout>
+                            <MenuFlyout Placement="BottomEdgeAlignedRight">
+                              <MenuItem Header="Idea" Command="{Binding SetStatusCommand}" CommandParameter="{x:Static domain:TaskItemStatus.Idea}" />
+                              <MenuItem Header="To do" Command="{Binding SetStatusCommand}" CommandParameter="{x:Static domain:TaskItemStatus.Todo}" />
+                              <MenuItem Header="In progress" Command="{Binding SetStatusCommand}" CommandParameter="{x:Static domain:TaskItemStatus.InProgress}" />
+                              <MenuItem Header="Waiting" Command="{Binding SetStatusCommand}" CommandParameter="{x:Static domain:TaskItemStatus.Waiting}" />
+                              <MenuItem Header="Blocked" Command="{Binding SetStatusCommand}" CommandParameter="{x:Static domain:TaskItemStatus.Blocked}" />
+                              <MenuItem Header="To test" Command="{Binding SetStatusCommand}" CommandParameter="{x:Static domain:TaskItemStatus.ToTest}" />
+                              <MenuItem Header="Done" Command="{Binding SetStatusCommand}" CommandParameter="{x:Static domain:TaskItemStatus.Done}" />
+                              <MenuItem Header="Cancelled" Command="{Binding SetStatusCommand}" CommandParameter="{x:Static domain:TaskItemStatus.Cancelled}" />
+                              <Separator />
+                              <MenuItem Header="Edit" Command="{Binding EditCommand}" />
+                              <MenuItem Header="Delete" Command="{Binding DeleteCommand}" />
+                            </MenuFlyout>
+                          </Button.Flyout>
+                        </Button>
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+            <StackPanel Spacing="12" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding HasNoTask}">
+              <TextBlock Classes="caption" FontSize="14" HorizontalAlignment="Center" Text="No task in this topic" />
+              <Button HorizontalAlignment="Center" Content="New task" Command="{Binding NewTaskCommand}" />
+            </StackPanel>
+            <TextBlock IsVisible="{Binding ShowsNoMatch}"
+                       Classes="caption"
+                       FontSize="14"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"
+                       Text="No task matches" />
+          </Panel>
+        </DockPanel>
+        <Border Grid.Row="1" Height="1" VerticalAlignment="Center" IsHitTestVisible="False"
+                Background="{DynamicResource EnigmaBorderSubtleBrush}" />
+        <ei:Icon Grid.Row="1" Kind="DotsSix" Size="14" HorizontalAlignment="Center" VerticalAlignment="Center"
+                 IsHitTestVisible="False" Foreground="{DynamicResource EnigmaForegroundSecondaryBrush}" />
+        <GridSplitter x:Name="SectionSplitter" Grid.Row="1" Height="13" ResizeDirection="Rows"
+                      HorizontalAlignment="Stretch" Background="Transparent"
+                      AutomationProperties.Name="Resize the tasks and the timeline"
+                      DragCompleted="OnSplitterDragCompleted" />
+        <DockPanel x:Name="TimelineSection" Grid.Row="2" DataContext="{Binding Pane.Timeline}" x:DataType="projects:TopicTimelineViewModel" Margin="0">
+          <WrapPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,12" ItemSpacing="8" LineSpacing="8">
+            <TextBlock Classes="section-title" VerticalAlignment="Center" Text="Timeline" />
+            <Button Classes="accent" VerticalAlignment="Center" Command="{Binding NewFollowUpCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <ei:Icon Kind="Plus" Size="16" VerticalAlignment="Center" />
+                <TextBlock Text="New follow-up" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+            <editors:TextEditor Width="260"
+                                VerticalAlignment="Center"
+                                Text="{Binding SearchText, Mode=TwoWay}"
+                                PlaceholderText="Search follow-ups"
+                                AutomationProperties.Name="Search follow-ups">
+              <editors:TextEditor.LeadingContent>
+                <ei:Icon Kind="MagnifyingGlass" Size="16" />
+              </editors:TextEditor.LeadingContent>
+            </editors:TextEditor>
+            <Button VerticalAlignment="Center" Command="{Binding ExpandAllCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <ei:Icon Kind="ArrowsOutLineVertical" Size="16" VerticalAlignment="Center" />
+                <TextBlock Text="Expand all" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+            <Button VerticalAlignment="Center" Command="{Binding CollapseAllCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <ei:Icon Kind="ArrowsInLineVertical" Size="16" VerticalAlignment="Center" />
+                <TextBlock Text="Collapse all" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+            <TextBlock Classes="caption" VerticalAlignment="Center" Text="{Binding CountText}" />
+          </WrapPanel>
+          <Panel>
+            <ScrollViewer x:Name="TimelineScroll">
+              <ItemsControl ItemsSource="{Binding CardsView.View}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="followUps:FollowUpCardViewModel">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="0,0,0,8">
+                      <enigma:SettingsCardExpander Grid.Column="0"
+                                                   Header="{Binding Title}"
+                                                   Description="{Binding Summary}"
+                                                   IconData="{Binding KindGeometry}"
+                                                   IsExpanded="{Binding IsExpanded, Mode=TwoWay}"
+                                                   AutomationProperties.Name="{Binding AutomationName}">
+                        <Panel>
+                          <controls:MarkdownView IsVisible="{Binding HasDescription}" Markdown="{Binding RenderedDescription}" />
+                          <TextBlock Classes="caption" IsVisible="{Binding !HasDescription}" Text="No description" />
+                        </Panel>
+                      </enigma:SettingsCardExpander>
+                      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Top" Margin="0,16,0,0">
+                        <Button VerticalAlignment="Center"
+                                Command="{Binding EditCommand}"
+                                AutomationProperties.Name="Edit"
+                                ToolTip.Tip="Edit">
+                          <ei:Icon Kind="PencilSimple" Size="16" />
+                        </Button>
+                        <Button VerticalAlignment="Center"
+                                Command="{Binding DeleteCommand}"
+                                AutomationProperties.Name="Delete"
+                                ToolTip.Tip="Delete">
+                          <ei:Icon Kind="Trash" Size="16" />
+                        </Button>
+                      </StackPanel>
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+            <StackPanel Spacing="12" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding HasNoFollowUp}">
+              <TextBlock Classes="caption" FontSize="14" HorizontalAlignment="Center" Text="No follow-up in this topic" />
+              <Button HorizontalAlignment="Center" Content="New follow-up" Command="{Binding NewFollowUpCommand}" />
+            </StackPanel>
+            <TextBlock IsVisible="{Binding ShowsNoMatch}"
+                       Classes="caption"
+                       FontSize="14"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"
+                       Text="No follow-up matches" />
+          </Panel>
+        </DockPanel>
+      </Grid>
+    </DockPanel>
+  </DockPanel>
+</UserControl>

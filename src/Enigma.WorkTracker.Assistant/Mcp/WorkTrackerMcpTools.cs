@@ -30,6 +30,8 @@ public sealed partial class WorkTrackerMcpTools
 
     private const string StatusHint = "Idea, Todo, InProgress, Waiting, Blocked, ToTest, Done or Cancelled.";
 
+    internal const string KindHint = "General, Meeting, PhoneCall, Email, Message, ClientVisit, Development, Bug, Repair, Test, Review, Documentation, Research, Decision, Deployment, Administrative, Training, Support or Planning.";
+
     private const string PriorityHint = "Low, Normal, High or Urgent.";
 
     private const string Unchanged = "Omitted fields stay unchanged.";
@@ -156,10 +158,11 @@ public sealed partial class WorkTrackerMcpTools
         => RunAsync("get_task", () => _tools.GetTaskAsync(taskId, cancellationToken));
 
     [McpServerTool(Name = "create_task")]
-    [Description("Create a task in a topic. Status defaults to Todo and priority to Normal. The due date is yyyy-MM-dd. Tags are short words, stored lower-case; reuse existing ones (list_tags).")]
+    [Description("Create a task in a topic. Always choose its kind. Status defaults to Todo and priority to Normal. The due date is yyyy-MM-dd. Tags are short words, stored lower-case; reuse existing ones (list_tags).")]
     public Task<CallToolResult> CreateTaskAsync(
         [Description("The id of the topic the task belongs to.")] string topicId,
         [Description("The title, at most 200 characters.")] string title,
+        [Description("What the task is about: " + KindHint)] string kind,
         [Description("Details, as markdown.")] string? description = null,
         [Description(StatusHint)] string? status = null,
         [Description(PriorityHint)] string? priority = null,
@@ -168,7 +171,7 @@ public sealed partial class WorkTrackerMcpTools
         [Description("The tags of the task.")] string[]? tags = null,
         CancellationToken cancellationToken = default)
         => RunAsync("create_task", () => _tools.CreateTaskAsync(
-            new CreateTaskArgs { TopicId = topicId, Title = title, Description = description, Status = status, Priority = priority, Requester = requester, DueDate = dueDate, Tags = tags },
+            new CreateTaskArgs { TopicId = topicId, Title = title, Kind = kind, Description = description, Status = status, Priority = priority, Requester = requester, DueDate = dueDate, Tags = tags },
             cancellationToken));
 
     [McpServerTool(Name = "update_task")]
@@ -183,9 +186,10 @@ public sealed partial class WorkTrackerMcpTools
         [Description(DateHint)] string? dueDate = null,
         [Description("All the tags of the task, replacing the current ones.")] string[]? tags = null,
         [Description("The id of another topic to move the task to.")] string? topicId = null,
+        [Description("The new kind: " + KindHint)] string? kind = null,
         CancellationToken cancellationToken = default)
         => RunAsync("update_task", () => _tools.UpdateTaskAsync(
-            new UpdateTaskArgs { TaskId = taskId, Title = title, Description = description, Status = status, Priority = priority, Requester = requester, DueDate = dueDate, Tags = tags, TopicId = topicId },
+            new UpdateTaskArgs { TaskId = taskId, Title = title, Description = description, Status = status, Priority = priority, Kind = kind, Requester = requester, DueDate = dueDate, Tags = tags, TopicId = topicId },
             cancellationToken));
 
     [McpServerTool(Name = "delete_tasks")]
@@ -219,16 +223,17 @@ public sealed partial class WorkTrackerMcpTools
         => RunAsync("get_follow_up", () => _tools.GetFollowUpAsync(followUpId, cancellationToken));
 
     [McpServerTool(Name = "create_follow_up")]
-    [Description("Record a follow-up in a topic: a call, a meeting, a decision, a note. occurredAt is yyyy-MM-dd, or yyyy-MM-ddTHH:mm when the time is known. Set approximate to true when the user is unsure of the day; the time is then dropped.")]
+    [Description("Record a follow-up in a topic: a call, a meeting, a decision, a note. Always choose its kind. occurredAt is yyyy-MM-dd, or yyyy-MM-ddTHH:mm when the time is known. Set approximate to true when the user is unsure of the day; the time is then dropped.")]
     public Task<CallToolResult> CreateFollowUpAsync(
         [Description("The id of the topic the follow-up belongs to.")] string topicId,
         [Description("The title, at most 200 characters.")] string title,
         [Description(OccurredAtHint)] string occurredAt,
+        [Description("What happened: " + KindHint)] string kind,
         [Description("True when the date is an estimate.")] bool approximate = false,
         [Description("What happened, who took part, what was said, as markdown.")] string? description = null,
         CancellationToken cancellationToken = default)
         => RunAsync("create_follow_up", () => _tools.CreateFollowUpAsync(
-            new CreateFollowUpArgs { TopicId = topicId, Title = title, OccurredAt = occurredAt, Approximate = approximate, Description = description },
+            new CreateFollowUpArgs { TopicId = topicId, Title = title, OccurredAt = occurredAt, Approximate = approximate, Kind = kind, Description = description },
             cancellationToken));
 
     [McpServerTool(Name = "update_follow_up")]
@@ -240,9 +245,10 @@ public sealed partial class WorkTrackerMcpTools
         [Description("True when the date is an estimate, false when it is known.")] bool? approximate = null,
         [Description("The whole new markdown description; an empty string clears it.")] string? description = null,
         [Description("The id of another topic to move the follow-up to.")] string? topicId = null,
+        [Description("The new kind: " + KindHint)] string? kind = null,
         CancellationToken cancellationToken = default)
         => RunAsync("update_follow_up", () => _tools.UpdateFollowUpAsync(
-            new UpdateFollowUpArgs { FollowUpId = followUpId, Title = title, OccurredAt = occurredAt, Approximate = approximate, Description = description, TopicId = topicId },
+            new UpdateFollowUpArgs { FollowUpId = followUpId, Title = title, OccurredAt = occurredAt, Approximate = approximate, Kind = kind, Description = description, TopicId = topicId },
             cancellationToken));
 
     [McpServerTool(Name = "append_to_follow_up")]

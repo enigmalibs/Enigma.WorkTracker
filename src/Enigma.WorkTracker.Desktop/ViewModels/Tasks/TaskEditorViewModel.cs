@@ -12,7 +12,7 @@ using Enigma.WorkTracker.Desktop.Presentation;
 
 namespace Enigma.WorkTracker.Desktop.ViewModels.Tasks;
 
-/// <summary>The form of the task dialog: one task's values, validated as they are typed.</summary>
+/// <summary>The form of the task editor page: one task's values, validated as they are typed.</summary>
 public sealed class TaskEditorViewModel : ObservableValidator
 {
     private const int MaxTagSuggestions = 12;
@@ -55,6 +55,22 @@ public sealed class TaskEditorViewModel : ObservableValidator
 
     public EditorOption<TaskPriority>? SelectedPriority { get; set => SetProperty(ref field, value); }
 
+    /// <summary>Every kind, in the enum's order.</summary>
+    public IReadOnlyList<KindOption> Kinds => KindOption.All;
+
+    public KindOption? SelectedKind
+    {
+        get;
+        set
+        {
+            // A list box may clear its selection; the form always has a kind.
+            if (value is not null)
+            {
+                SetProperty(ref field, value);
+            }
+        }
+    } = KindOption.All[0];
+
     /// <summary>"Project › Topic" for every active topic, plus the task's own topic when it is archived.</summary>
     public IReadOnlyList<EditorOption<Guid>> Topics { get; private set => SetProperty(ref field, value); } = [];
 
@@ -94,7 +110,7 @@ public sealed class TaskEditorViewModel : ObservableValidator
 
     public RelayCommand ClearDueDateCommand { get; }
 
-    /// <summary>Why the service refused the last save; shown above the fields when the dialog opens again.</summary>
+    /// <summary>Why the service refused the last save; shown above the fields.</summary>
     public string? Error
     {
         get;
@@ -137,6 +153,7 @@ public sealed class TaskEditorViewModel : ObservableValidator
         Description = existing.Description ?? string.Empty;
         SelectedStatus = Statuses.First(option => option.Value == existing.Status);
         SelectedPriority = Priorities.First(option => option.Value == existing.Priority);
+        SelectedKind = Kinds.First(option => option.Kind == existing.Kind);
         TagsText = string.Join(", ", existing.Tags);
         Requester = existing.Requester ?? string.Empty;
         DueDate = existing.DueDate?.ToDateTime(TimeOnly.MinValue);
@@ -150,6 +167,7 @@ public sealed class TaskEditorViewModel : ObservableValidator
         Description = string.IsNullOrWhiteSpace(Description) ? null : Description,
         Status = SelectedStatus?.Value ?? TaskItemStatus.Todo,
         Priority = SelectedPriority?.Value ?? TaskPriority.Normal,
+        Kind = SelectedKind?.Kind ?? ActivityKind.General,
         Requester = string.IsNullOrWhiteSpace(Requester) ? null : Requester,
         DueDate = DueDate is { } due ? DateOnly.FromDateTime(due) : null,
         Tags = TagsText.Split(','),

@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Threading.Tasks;
 using Enigma.WorkTracker.Core.Domain;
 using Enigma.WorkTracker.Core.Storage;
@@ -193,6 +194,38 @@ public sealed class JsonWorkTrackerStoreTests : WorkTrackerStoreContractTests, I
         Assert.Empty(await store.Tasks.GetAllAsync(Ct));
         Assert.Empty(await store.FollowUps.GetAllAsync(Ct));
         Assert.True(Directory.Exists(_directory));
+    }
+
+    [Fact]
+    public async Task FilesWithoutAKind_LoadAsGeneral()
+    {
+        JsonWorkTrackerStore writer = NewStore();
+        await writer.InitializeAsync(Ct);
+        TaskItem task = MinimalTask() with { Kind = ActivityKind.Bug };
+        FollowUp followUp = MinimalFollowUp() with { Kind = ActivityKind.Decision };
+        await writer.Tasks.InsertAsync(task, Ct);
+        await writer.FollowUps.InsertAsync(followUp, Ct);
+        await RemoveKindAsync("tasks.json");
+        await RemoveKindAsync("follow-ups.json");
+
+        JsonWorkTrackerStore reader = NewStore();
+        await reader.InitializeAsync(Ct);
+
+        Assert.Equal(ActivityKind.General, (await reader.Tasks.GetAsync(task.Id, Ct))!.Kind);
+        Assert.Equal(ActivityKind.General, (await reader.FollowUps.GetAsync(followUp.Id, Ct))!.Kind);
+    }
+
+    // A file written before the kind existed: the shape the store writes, without the property.
+    private async Task RemoveKindAsync(string fileName)
+    {
+        string file = Path.Combine(_directory, fileName);
+        JsonNode root = JsonNode.Parse(await File.ReadAllTextAsync(file, Ct))!;
+        foreach (JsonNode? item in root["items"]!.AsArray())
+        {
+            Assert.True(item!.AsObject().Remove("kind"));
+        }
+
+        await File.WriteAllTextAsync(file, root.ToJsonString(), Ct);
     }
 
     private JsonWorkTrackerStore NewStore() => new(_directory, NullLogger<JsonWorkTrackerStore>.Instance);

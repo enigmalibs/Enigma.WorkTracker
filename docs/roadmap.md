@@ -49,7 +49,7 @@
 | FEATURE-86D5 | Topic page split and cards           | IN PROGRESS | docs/plan/FEATURE-86D5.md |
 | - PHASE01    | Scrollbar room and a wider split bar | DONE        | (in FEATURE-86D5.md)      |
 | - PHASE02    | Side-by-side or stacked split        | DONE        | (in FEATURE-86D5.md)      |
-| - PHASE03    | Task cards with a context menu       | TODO        | (in FEATURE-86D5.md)      |
+| - PHASE03    | Task cards with a context menu       | DONE        | (in FEATURE-86D5.md)      |
 | - PHASE04    | Timeline dates and context menu      | TODO        | (in FEATURE-86D5.md)      |
 | FEATURE-6CE1 | Projects page cards and drag preview | TODO        | docs/plan/FEATURE-6CE1.md |
 | - PHASE01    | Topic cards and context menus        | TODO        | (in FEATURE-6CE1.md)      |

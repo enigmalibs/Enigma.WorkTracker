@@ -1,0 +1,90 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="using:Enigma.WorkTracker.Desktop.Controls"
+                    xmlns:ei="https://github.com/josueclement/Enigma.Icons">
+
+  <!-- The look of Enigma.Avalonia.Desktop's SettingsCard (1.2.0, Themes/Controls/SettingsCard.axaml):
+       the same surface, border, corner, padding, icon box, header, description and chevron, and the same
+       hover and pressed brushes. Added: an optional grip on the left, a details line under the
+       description, a header on two lines at most, a focus border, and a muted header. -->
+  <ControlTheme x:Key="{x:Type controls:WorkCard}" TargetType="controls:WorkCard">
+    <Setter Property="Background" Value="{DynamicResource EnigmaSurfaceBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource EnigmaBorderSubtleBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Padding" Value="16" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border x:Name="PART_Root"
+                Background="{TemplateBinding Background}"
+                BorderBrush="{TemplateBinding BorderBrush}"
+                BorderThickness="{TemplateBinding BorderThickness}"
+                CornerRadius="{TemplateBinding CornerRadius}"
+                Padding="{TemplateBinding Padding}">
+          <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+
+            <ei:Icon x:Name="PART_Grip"
+                     Grid.Column="0"
+                     Kind="DotsSixVertical"
+                     Size="16"
+                     Margin="0,0,8,0"
+                     VerticalAlignment="Center"
+                     Foreground="{DynamicResource EnigmaForegroundSecondaryBrush}"
+                     IsVisible="{TemplateBinding ShowsGrip}" />
+
+            <Border Grid.Column="1"
+                    Width="40" Height="40"
+                    VerticalAlignment="Center"
+                    IsVisible="{Binding IconData, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static ObjectConverters.IsNotNull}}">
+              <PathIcon Data="{TemplateBinding IconData}"
+                        Width="20" Height="20"
+                        Foreground="{DynamicResource EnigmaForegroundBrush}" />
+            </Border>
+
+            <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="12,0,12,0">
+              <TextBlock x:Name="PART_HeaderText"
+                         Text="{TemplateBinding Header}"
+                         FontSize="14"
+                         FontWeight="SemiBold"
+                         TextWrapping="Wrap"
+                         MaxLines="2"
+                         TextTrimming="CharacterEllipsis"
+                         Foreground="{DynamicResource EnigmaForegroundBrush}" />
+              <TextBlock Text="{TemplateBinding Description}"
+                         FontSize="12"
+                         TextWrapping="Wrap"
+                         Foreground="{DynamicResource EnigmaForegroundSecondaryBrush}"
+                         IsVisible="{Binding Description, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+              <ContentPresenter x:Name="PART_Details"
+                                Margin="0,6,0,0"
+                                Content="{TemplateBinding Details}"
+                                IsVisible="{Binding Details, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            </StackPanel>
+
+            <PathIcon x:Name="PART_Chevron"
+                      Grid.Column="3"
+                      Width="12" Height="12"
+                      VerticalAlignment="Center"
+                      Data="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"
+                      Foreground="{DynamicResource EnigmaForegroundBrush}" />
+          </Grid>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+
+    <Style Selector="^:pointerover /template/ Border#PART_Root">
+      <Setter Property="Background" Value="{DynamicResource EnigmaHoverBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource EnigmaBorderBrush}" />
+    </Style>
+    <Style Selector="^:pressed /template/ Border#PART_Root">
+      <Setter Property="Background" Value="{DynamicResource EnigmaPressedBrush}" />
+    </Style>
+    <Style Selector="^:focus-visible /template/ Border#PART_Root">
+      <Setter Property="BorderBrush" Value="{DynamicResource EnigmaAccentBrush}" />
+    </Style>
+    <!-- A closed task, an archived topic: the header in the secondary grey. -->
+    <Style Selector="^.muted /template/ TextBlock#PART_HeaderText">
+      <Setter Property="Foreground" Value="{DynamicResource EnigmaForegroundSecondaryBrush}" />
+    </Style>
+  </ControlTheme>
+</ResourceDictionary>

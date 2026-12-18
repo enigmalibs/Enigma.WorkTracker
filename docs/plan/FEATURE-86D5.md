@@ -156,7 +156,7 @@ Make the topic page easier to read and to use:
 
 ## PHASE03 — Task cards with a context menu
 
-**Status:** TODO
+**Status:** DONE
 **Branch:** `feature/feature-86d5-phase03-task-cards`
 
 ### Steps

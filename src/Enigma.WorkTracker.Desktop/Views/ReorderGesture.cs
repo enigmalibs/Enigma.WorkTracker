@@ -47,6 +47,38 @@ internal static class ReorderGesture
         return rows.Count;
     }
 
+    /// <summary>Lays rows out one after the other from a top, as they stand with no gap opened among them.</summary>
+    /// <param name="top">Where the first row starts.</param>
+    /// <param name="heights">Each row's height without an open gap: its tile and the space below it.</param>
+    /// <returns>Each row's top and height, in list order.</returns>
+    /// <remarks>
+    /// The slot is found in this geometry rather than in the rows as drawn: the dashed tile that marks the slot
+    /// pushes the rows below it down, and reading their new places would move the slot, which would move the
+    /// dashed tile, and so on.
+    /// </remarks>
+    public static IReadOnlyList<(double Top, double Height)> Stack(double top, IReadOnlyList<double> heights)
+    {
+        ArgumentNullException.ThrowIfNull(heights);
+
+        List<(double Top, double Height)> rows = new(heights.Count);
+        foreach (double height in heights)
+        {
+            rows.Add((top, height));
+            top += height;
+        }
+
+        return rows;
+    }
+
+    /// <summary>Places the copy of a carried row: where the pointer holds it, kept inside the layer it is drawn on.</summary>
+    /// <param name="pointer">Where the pointer is, in the layer's coordinates.</param>
+    /// <param name="grab">How far below the row's top it was grabbed.</param>
+    /// <param name="height">The copy's height.</param>
+    /// <param name="layer">The layer's height.</param>
+    /// <returns>The copy's top, in the layer's coordinates.</returns>
+    public static double GhostTop(double pointer, double grab, double height, double layer)
+        => Math.Clamp(pointer - grab, 0, Math.Max(0, layer - height));
+
     /// <summary>False for the two gaps around the row itself.</summary>
     public static bool Moves(int from, int slot) => slot != from && slot != from + 1;
 

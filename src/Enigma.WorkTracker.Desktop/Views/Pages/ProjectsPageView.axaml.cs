@@ -1,8 +1,11 @@
+using System;
 using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
+using Avalonia.Controls.Templates;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
@@ -20,8 +23,9 @@ namespace Enigma.WorkTracker.Desktop.Views.Pages;
 /// </para>
 /// <para>
 /// Most of this code is one gesture: dragging a project tile, or a topic card inside its tile, to another place
-/// of its list. The view model owns the order; this decides only where the pointer is. While it lasts, the row
-/// is faded in its place and a line marks the gap it would land in; rows do not move.
+/// of its list. The view model owns the order; this decides only where the pointer is. While it lasts, a copy of
+/// the row follows the pointer, the row itself is faded in its place, and a dashed tile opens the gap it would
+/// land in. A project carries its header only: an expanded tile can be taller than the list.
 /// </para>
 /// <para>
 /// It is a gesture run from pointer events, not a platform drag-and-drop session, as in Enigma.GitClient: the
@@ -39,7 +43,10 @@ public partial class ProjectsPageView : UserControl
     private PendingDrag? _dragging;
     private IPointer? _captured;
     private Cursor? _listCursor;
-    private WorkspaceNodeViewModel? _marked;
+    private ContentPresenter? _marked;
+    private ContentPresenter? _lifted;
+    private double _grab;
+    private double _ghostHeight;
     private Point _lastPointer;
     private TopLevel? _window;
     private ProjectsPageViewModel? _page;
@@ -55,8 +62,8 @@ public partial class ProjectsPageView : UserControl
         AddHandler(PointerReleasedEvent, OnPointerReleased, RoutingStrategies.Tunnel);
         AddHandler(PointerCaptureLostEvent, OnPointerCaptureLost, RoutingStrategies.Tunnel);
 
-        // After each step, the mark follows the pointer as the rows go by.
-        _edgeScroll = new EdgeAutoScroll(() => ProjectScroll, MarkTheGap);
+        // After each step, the dashed tile follows the pointer as the rows go by.
+        _edgeScroll = new EdgeAutoScroll(() => ProjectScroll, OpenTheGap);
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
@@ -167,7 +174,7 @@ public partial class ProjectsPageView : UserControl
         _captured = e.Pointer;
         _captured.Capture(ProjectList);
 
-        pending.Node.IsDragged = true;
+        Lift(pending);
         Steer(e.GetPosition(ProjectScroll));
         e.Handled = true;
     }
@@ -183,8 +190,8 @@ public partial class ProjectsPageView : UserControl
         }
 
         _lastPointer = e.GetPosition(ProjectScroll);
-        List<Control> rows = Rows(dragging.List);
-        int from = IndexOf(dragging.List, rows, dragging.Node);
+        List<ContentPresenter> rows = Rows(dragging.List);
+        int from = IndexOf(rows, dragging.Node);
         int slot = SlotAt(dragging.List, rows);
 
         StopDragging();
@@ -223,20 +230,20 @@ public partial class ProjectsPageView : UserControl
         e.Handled = true;
     }
 
-    // Takes the gesture down: the faded row, the mark, the scrolling, the cursor and the capture. Every way a
-    // drag ends goes through here.
+    // Takes the gesture down: the faded row and its copy, the dashed tile, the scrolling, the cursor and the
+    // capture. Every way a drag ends goes through here.
     private void StopDragging()
     {
-        PendingDrag? dragging = _dragging;
         _dragging = null;
 
-        Mark(null, before: true);
+        Mark(null, before: true, Level.Project);
         _edgeScroll.Stop();
 
-        if (dragging is not null)
-        {
-            dragging.Node.IsDragged = false;
-        }
+        DragGhost.IsVisible = false;
+        DragGhost.ItemsSource = null;
+        DragGhost.ItemTemplate = null;
+        _lifted?.Classes.Set("dragged", false);
+        _lifted = null;
 
         ProjectList.Cursor = _listCursor;
         _listCursor = null;
@@ -246,81 +253,131 @@ public partial class ProjectsPageView : UserControl
         pointer?.Capture(null);
     }
 
-    // Marks where the row would land and scrolls when the pointer is held near an edge.
+    // Fades the carried row in its place, and puts a copy of it under the pointer: as wide as the row, at the
+    // row's left, held where it was grabbed.
+    private void Lift(PendingDrag dragging)
+    {
+        if (Rows(dragging.List).FirstOrDefault(row => ReferenceEquals(row.DataContext, dragging.Node)) is not { } row)
+        {
+            return;
+        }
+
+        _lifted = row;
+        row.Classes.Set("dragged", true);
+
+        Point rowOrigin = Tile(row) is { } tile ? tile.TranslatePoint(default, DragLayer) ?? default : row.TranslatePoint(default, DragLayer) ?? default;
+        Point press = this.TranslatePoint(dragging.Origin, DragLayer) ?? rowOrigin;
+
+        string key = dragging.Node is TopicNodeViewModel ? "TopicRow" : "ProjectGhost";
+        DragGhost.ItemTemplate = this.FindResource(key) as IDataTemplate;
+        DragGhost.ItemsSource = new[] { dragging.Node };
+        DragGhost.Width = row.Bounds.Width;
+        Canvas.SetLeft(DragGhost, rowOrigin.X);
+        DragGhost.IsVisible = true;
+
+        // The copy's height, known once it is measured: a project's copy is its header only.
+        DragGhost.Measure(new Size(row.Bounds.Width, double.PositiveInfinity));
+        _ghostHeight = DragGhost.DesiredSize.Height;
+        _grab = Math.Clamp(press.Y - rowOrigin.Y, 0, _ghostHeight);
+    }
+
+    // Moves the copy of the carried row to the pointer, up and down the list.
+    // pointer: in the scroll viewer's coordinates.
+    private void MoveTheGhost(Point pointer)
+    {
+        if (!DragGhost.IsVisible)
+        {
+            return;
+        }
+
+        Point inLayer = ProjectScroll.TranslatePoint(pointer, DragLayer) ?? pointer;
+        Canvas.SetTop(DragGhost, ReorderGesture.GhostTop(inLayer.Y, _grab, _ghostHeight, DragLayer.Bounds.Height));
+    }
+
+    // Opens the gap the row would land in, moves the copy with the pointer, and scrolls when the pointer is held
+    // near an edge.
     // pointer: in the scroll viewer's coordinates.
     private void Steer(Point pointer)
     {
         _lastPointer = pointer;
-        MarkTheGap();
+        OpenTheGap();
+        MoveTheGhost(pointer);
         _edgeScroll.Follow(pointer.Y, ProjectScroll.Bounds.Height);
     }
 
-    // Marks the gap the pointer is over, or nothing when a drop there would move nothing.
-    private void MarkTheGap()
+    // Opens the dashed tile in the gap the pointer is over, or nowhere when a drop there would move nothing.
+    private void OpenTheGap()
     {
         if (_dragging is not { } dragging)
         {
             return;
         }
 
-        List<Control> rows = Rows(dragging.List);
-        int from = IndexOf(dragging.List, rows, dragging.Node);
+        Level level = dragging.Node is TopicNodeViewModel ? Level.Topic : Level.Project;
+        List<ContentPresenter> rows = Rows(dragging.List);
+        int from = IndexOf(rows, dragging.Node);
         int slot = SlotAt(dragging.List, rows);
 
         if (rows.Count == 0 || from < 0 || !ReorderGesture.Moves(from, slot))
         {
-            Mark(null, before: true);
+            Mark(null, before: true, level);
         }
         else if (slot < rows.Count)
         {
-            Mark(rows[slot].DataContext as WorkspaceNodeViewModel, before: true);
+            Mark(rows[slot], before: true, level);
         }
         else
         {
-            Mark(rows[^1].DataContext as WorkspaceNodeViewModel, before: false);
+            Mark(rows[^1], before: false, level);
         }
     }
 
-    // The gap under the last pointer position, among a list's rows as they stand: rows do not move while
-    // dragging, so the slot is read from them directly. Translated each time: the list scrolls under it.
-    private int SlotAt(ItemsControl list, List<Control> rows)
+    // The gap under the last pointer position, found among the rows as they stand with no dashed tile open
+    // (ReorderGesture.Stack): an open gap pushes the rows below it down, and reading their new places would move
+    // the slot. The first row's top is where the rows start whatever is open: a dashed tile is laid out inside a
+    // row, never above the first one. Translated each time: the list scrolls under the pointer.
+    private int SlotAt(ItemsControl list, List<ContentPresenter> rows)
     {
+        if (rows.Count == 0)
+        {
+            return 0;
+        }
+
         Point inList = ProjectScroll.TranslatePoint(_lastPointer, list) ?? _lastPointer;
-        List<(double Top, double Height)> geometry = [.. rows.Select(row => (row.TranslatePoint(default, list)?.Y ?? row.Bounds.Top, row.Bounds.Height))];
-        return ReorderGesture.SlotFor(inList.Y, geometry);
+        double top = rows[0].TranslatePoint(default, list)?.Y ?? rows[0].Bounds.Top;
+        return ReorderGesture.SlotFor(inList.Y, ReorderGesture.Stack(top, [.. rows.Select(UnopenedHeight)]));
     }
 
+    // A row's height with no dashed tile open in it: its tile and the space below the tile.
+    private static double UnopenedHeight(ContentPresenter row)
+        => Tile(row) is { } tile ? tile.Bounds.Height + tile.Margin.Top + tile.Margin.Bottom : row.Bounds.Height;
+
+    // A row's tile, between its two dashed tiles: a project's Border, a topic's card.
+    private static Control? Tile(ContentPresenter row)
+        => row.Child is StackPanel { Children.Count: 3 } panel ? panel.Children[1] : null;
+
     // A list's realized containers, in list order.
-    private static List<Control> Rows(ItemsControl list)
-        => [.. list.GetRealizedContainers().OrderBy(list.IndexFromContainer)];
+    private static List<ContentPresenter> Rows(ItemsControl list)
+        => [.. list.GetRealizedContainers().OfType<ContentPresenter>().OrderBy(list.IndexFromContainer)];
 
-    // The index of the row showing a node, or -1.
-    private static int IndexOf(ItemsControl list, List<Control> rows, WorkspaceNodeViewModel node)
-        => rows.FirstOrDefault(row => ReferenceEquals(row.DataContext, node)) is { } row ? list.IndexFromContainer(row) : -1;
+    // The position of the row showing a node, or -1.
+    private static int IndexOf(List<ContentPresenter> rows, WorkspaceNodeViewModel node)
+        => rows.FindIndex(row => ReferenceEquals(row.DataContext, node));
 
-    // Sets the drop flag on the node of the row next to the gap, and clears the flag set before.
-    private void Mark(WorkspaceNodeViewModel? node, bool before)
+    // Opens the dashed tile in a row's gap, and closes it in whichever row had it.
+    private void Mark(ContentPresenter? row, bool before, Level level)
     {
         if (_marked is not null)
         {
-            _marked.ShowsDropBefore = false;
-            _marked.ShowsDropAfter = false;
+            foreach (string name in (string[])["project-insertbefore", "project-insertafter", "topic-insertbefore", "topic-insertafter"])
+            {
+                _marked.Classes.Set(name, false);
+            }
         }
 
-        _marked = node;
-        if (node is null)
-        {
-            return;
-        }
-
-        if (before)
-        {
-            node.ShowsDropBefore = true;
-        }
-        else
-        {
-            node.ShowsDropAfter = true;
-        }
+        _marked = row;
+        string prefix = level == Level.Topic ? "topic" : "project";
+        _marked?.Classes.Set(before ? $"{prefix}-insertbefore" : $"{prefix}-insertafter", true);
     }
 
     // The row a press landed on and its list, unless it landed on one of the row's buttons.
@@ -383,4 +440,11 @@ public partial class ProjectsPageView : UserControl
     /// <param name="List">The list the row belongs to: the projects, or the topics of its project.</param>
     /// <param name="Origin">Where the press landed, in this view's coordinates: the threshold is measured from it.</param>
     private sealed record PendingDrag(WorkspaceNodeViewModel Node, ItemsControl List, Point Origin);
+
+    // Which list is being reordered: the projects, or the topics of one project.
+    private enum Level
+    {
+        Project,
+        Topic,
+    }
 }

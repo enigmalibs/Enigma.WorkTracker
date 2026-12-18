@@ -13,20 +13,211 @@
     <Style Selector="controls|WorkCard.topic-card.archived">
       <Setter Property="Opacity" Value="0.55" />
     </Style>
-    <!-- Dragging: the row fades in its place and a line marks the gap it would land in. -->
-    <Style Selector="Border.project-tile.dragged">
+
+    <!-- Dragging (the code behind sets these classes on the row containers): the row fades in its place,
+         a copy follows the pointer, and a dashed tile opens the gap it would land in. One class name per
+         level and child selectors, so a project's classes never reach its topics. -->
+    <Style Selector="ContentPresenter.dragged > StackPanel > Border.project-tile">
       <Setter Property="Opacity" Value="0.35" />
     </Style>
-    <Style Selector="controls|WorkCard.topic-card.dragged">
+    <Style Selector="ContentPresenter.dragged > StackPanel > controls|WorkCard.topic-card">
       <Setter Property="Opacity" Value="0.35" />
     </Style>
-    <Style Selector="Border.insertion">
-      <Setter Property="Height" Value="2" />
-      <Setter Property="CornerRadius" Value="1" />
+    <Style Selector="Panel.project-placeholder, Panel.topic-placeholder">
       <Setter Property="IsHitTestVisible" Value="False" />
-      <Setter Property="Background" Value="{DynamicResource EnigmaAccentBrush}" />
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <!-- As tall as what would land there: a project's header, a topic's card. -->
+    <Style Selector="Panel.project-placeholder">
+      <Setter Property="Height" Value="56" />
+      <Setter Property="Margin" Value="0,0,0,8" />
+    </Style>
+    <Style Selector="Panel.topic-placeholder">
+      <Setter Property="Height" Value="74" />
+      <Setter Property="Margin" Value="0,0,0,6" />
+    </Style>
+    <Style Selector="ContentPresenter.project-insertbefore > StackPanel > Panel.project-placeholder.before">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="ContentPresenter.project-insertafter > StackPanel > Panel.project-placeholder.after">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="ContentPresenter.topic-insertbefore > StackPanel > Panel.topic-placeholder.before">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="ContentPresenter.topic-insertafter > StackPanel > Panel.topic-placeholder.after">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="ItemsControl.ghost Border.project-tile">
+      <Setter Property="BoxShadow" Value="0 6 18 0 #50000000" />
+    </Style>
+    <Style Selector="ItemsControl.ghost controls|WorkCard.topic-card /template/ Border#PART_Root">
+      <Setter Property="BoxShadow" Value="0 6 18 0 #50000000" />
     </Style>
   </UserControl.Styles>
+
+  <!-- The list and the copy a drag carries draw rows from the same templates. -->
+  <UserControl.Resources>
+    <!-- A project tile's header row: drag grip, caret, name, counts, New topic. -->
+    <DataTemplate x:Key="ProjectHeader" x:DataType="projects:ProjectNodeViewModel">
+      <!-- A click expands or collapses the tile; a right click, or the menu key, opens its menu. -->
+      <Grid Classes="tile-header"
+            Background="Transparent"
+            Margin="12"
+            Tapped="OnProjectHeaderTapped"
+            ColumnDefinitions="Auto,Auto,*,Auto,Auto"
+            ColumnSpacing="12">
+        <Grid.ContextMenu>
+          <ContextMenu>
+            <MenuItem Header="New topic" Command="{Binding Commands.NewTopic}" CommandParameter="{Binding}">
+              <MenuItem.Icon>
+                <ei:Icon Kind="Plus" Size="16" />
+              </MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="Edit" Command="{Binding Commands.Edit}" CommandParameter="{Binding}">
+              <MenuItem.Icon>
+                <ei:Icon Kind="PencilSimple" Size="16" />
+              </MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="Move up" Command="{Binding Commands.MoveUp}" CommandParameter="{Binding}">
+              <MenuItem.Icon>
+                <ei:Icon Kind="ArrowUp" Size="16" />
+              </MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="Move down" Command="{Binding Commands.MoveDown}" CommandParameter="{Binding}">
+              <MenuItem.Icon>
+                <ei:Icon Kind="ArrowDown" Size="16" />
+              </MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="{Binding ArchiveText}" Command="{Binding Commands.ToggleArchived}" CommandParameter="{Binding}">
+              <MenuItem.Icon>
+                <ei:Icon Kind="Archive" Size="16" />
+              </MenuItem.Icon>
+            </MenuItem>
+            <Separator />
+            <MenuItem Header="Delete" Command="{Binding Commands.Delete}" CommandParameter="{Binding}">
+              <MenuItem.Icon>
+                <ei:Icon Kind="Trash" Size="16" />
+              </MenuItem.Icon>
+            </MenuItem>
+          </ContextMenu>
+        </Grid.ContextMenu>
+        <ei:Icon Grid.Column="0"
+                 Kind="DotsSixVertical"
+                 Size="16"
+                 VerticalAlignment="Center"
+                 IsVisible="True"
+                 Foreground="{DynamicResource EnigmaForegroundSecondaryBrush}" />
+        <Button Grid.Column="1"
+                Classes="row-title"
+                VerticalAlignment="Center"
+                Command="{Binding ToggleExpandedCommand}"
+                AutomationProperties.Name="Expand or collapse the project">
+          <Panel>
+            <ei:Icon Kind="CaretRight" Size="14" IsVisible="{Binding !IsExpanded}" />
+            <ei:Icon Kind="CaretDown" Size="14" IsVisible="{Binding IsExpanded}" />
+          </Panel>
+        </Button>
+        <TextBlock Grid.Column="2"
+                   Text="{Binding DisplayName}"
+                   FontSize="16"
+                   FontWeight="SemiBold"
+                   TextTrimming="CharacterEllipsis"
+                   VerticalAlignment="Center" />
+        <TextBlock Grid.Column="3" Classes="caption" Text="{Binding SummaryText}" VerticalAlignment="Center" />
+        <Button Grid.Column="4"
+                VerticalAlignment="Center"
+                Command="{Binding Commands.NewTopic}"
+                CommandParameter="{Binding}">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <ei:Icon Kind="Plus" Size="16" VerticalAlignment="Center" />
+            <TextBlock Text="New topic" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+      </Grid>
+    </DataTemplate>
+
+    <!-- A topic of a project: its card between the two dashed tiles a drag may open. -->
+    <DataTemplate x:Key="TopicRow" x:DataType="projects:TopicNodeViewModel">
+      <StackPanel>
+        <Panel Classes="topic-placeholder before">
+          <Border Background="{DynamicResource EnigmaAccentBrush}" Opacity="0.08" CornerRadius="8" />
+          <Rectangle Stroke="{DynamicResource EnigmaAccentBrush}"
+                     StrokeThickness="1.5"
+                     StrokeDashArray="4,3"
+                     RadiusX="8"
+                     RadiusY="8" />
+        </Panel>
+        <!-- A click opens the topic; a right click, or the menu key, opens its menu; a drag moves it. -->
+        <controls:WorkCard Classes="topic-card"
+                           Margin="0,0,0,6"
+                           Classes.archived="{Binding IsArchived}"
+                           Classes.muted="{Binding IsArchived}"
+                           ShowsGrip="True"
+                           IconData="{ei:IconGeometry Notebook}"
+                           Header="{Binding DisplayName}"
+                           Description="{Binding SummaryText}"
+                           Command="{Binding Commands.Open}"
+                           CommandParameter="{Binding}"
+                           AutomationProperties.Name="{Binding AutomationName}">
+          <controls:WorkCard.ContextMenu>
+            <ContextMenu>
+              <MenuItem Header="Open" Command="{Binding Commands.Open}" CommandParameter="{Binding}">
+                <MenuItem.Icon>
+                  <ei:Icon Kind="ArrowSquareIn" Size="16" />
+                </MenuItem.Icon>
+              </MenuItem>
+              <Separator />
+              <MenuItem Header="Edit" Command="{Binding Commands.Edit}" CommandParameter="{Binding}">
+                <MenuItem.Icon>
+                  <ei:Icon Kind="PencilSimple" Size="16" />
+                </MenuItem.Icon>
+              </MenuItem>
+              <MenuItem Header="Move up" Command="{Binding Commands.MoveUp}" CommandParameter="{Binding}">
+                <MenuItem.Icon>
+                  <ei:Icon Kind="ArrowUp" Size="16" />
+                </MenuItem.Icon>
+              </MenuItem>
+              <MenuItem Header="Move down" Command="{Binding Commands.MoveDown}" CommandParameter="{Binding}">
+                <MenuItem.Icon>
+                  <ei:Icon Kind="ArrowDown" Size="16" />
+                </MenuItem.Icon>
+              </MenuItem>
+              <MenuItem Header="{Binding ArchiveText}" Command="{Binding Commands.ToggleArchived}" CommandParameter="{Binding}">
+                <MenuItem.Icon>
+                  <ei:Icon Kind="Archive" Size="16" />
+                </MenuItem.Icon>
+              </MenuItem>
+              <Separator />
+              <MenuItem Header="Delete" Command="{Binding Commands.Delete}" CommandParameter="{Binding}">
+                <MenuItem.Icon>
+                  <ei:Icon Kind="Trash" Size="16" />
+                </MenuItem.Icon>
+              </MenuItem>
+            </ContextMenu>
+          </controls:WorkCard.ContextMenu>
+        </controls:WorkCard>
+        <Panel Classes="topic-placeholder after">
+          <Border Background="{DynamicResource EnigmaAccentBrush}" Opacity="0.08" CornerRadius="8" />
+          <Rectangle Stroke="{DynamicResource EnigmaAccentBrush}"
+                     StrokeThickness="1.5"
+                     StrokeDashArray="4,3"
+                     RadiusX="8"
+                     RadiusY="8" />
+        </Panel>
+      </StackPanel>
+    </DataTemplate>
+
+    <!-- What a dragged project carries: its tile with the header only, as an expanded tile can be taller
+         than the list. -->
+    <DataTemplate x:Key="ProjectGhost" x:DataType="projects:ProjectNodeViewModel">
+      <StackPanel>
+        <Border Classes="card project-tile" Classes.archived="{Binding IsArchived}" Padding="0">
+          <ContentControl Content="{Binding}" ContentTemplate="{StaticResource ProjectHeader}" />
+        </Border>
+      </StackPanel>
+    </DataTemplate>
+  </UserControl.Resources>
 
   <DockPanel Margin="24">
     <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="12" Margin="0,0,0,8">
@@ -68,156 +259,47 @@
         <ItemsControl x:Name="ProjectList" ItemsSource="{Binding Projects}" Margin="0,6">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="projects:ProjectNodeViewModel">
-              <Panel Margin="0,0,0,8">
-                <Border Classes="card project-tile" Classes.archived="{Binding IsArchived}" Classes.dragged="{Binding IsDragged}" Padding="0">
+              <StackPanel>
+                <Panel Classes="project-placeholder before">
+                  <Border Background="{DynamicResource EnigmaAccentBrush}" Opacity="0.08" CornerRadius="8" />
+                  <Rectangle Stroke="{DynamicResource EnigmaAccentBrush}"
+                             StrokeThickness="1.5"
+                             StrokeDashArray="4,3"
+                             RadiusX="8"
+                             RadiusY="8" />
+                </Panel>
+                <Border Classes="card project-tile" Classes.archived="{Binding IsArchived}" Padding="0" Margin="0,0,0,8">
                   <StackPanel>
-                    <!-- A click expands or collapses the tile; a right click, or the menu key, opens its menu. -->
-                    <Grid Classes="tile-header"
-                          Background="Transparent"
-                          Margin="12"
-                          Tapped="OnProjectHeaderTapped"
-                          ColumnDefinitions="Auto,Auto,*,Auto,Auto"
-                          ColumnSpacing="12">
-                      <Grid.ContextMenu>
-                        <ContextMenu>
-                          <MenuItem Header="New topic" Command="{Binding Commands.NewTopic}" CommandParameter="{Binding}">
-                            <MenuItem.Icon>
-                              <ei:Icon Kind="Plus" Size="16" />
-                            </MenuItem.Icon>
-                          </MenuItem>
-                          <MenuItem Header="Edit" Command="{Binding Commands.Edit}" CommandParameter="{Binding}">
-                            <MenuItem.Icon>
-                              <ei:Icon Kind="PencilSimple" Size="16" />
-                            </MenuItem.Icon>
-                          </MenuItem>
-                          <MenuItem Header="Move up" Command="{Binding Commands.MoveUp}" CommandParameter="{Binding}">
-                            <MenuItem.Icon>
-                              <ei:Icon Kind="ArrowUp" Size="16" />
-                            </MenuItem.Icon>
-                          </MenuItem>
-                          <MenuItem Header="Move down" Command="{Binding Commands.MoveDown}" CommandParameter="{Binding}">
-                            <MenuItem.Icon>
-                              <ei:Icon Kind="ArrowDown" Size="16" />
-                            </MenuItem.Icon>
-                          </MenuItem>
-                          <MenuItem Header="{Binding ArchiveText}" Command="{Binding Commands.ToggleArchived}" CommandParameter="{Binding}">
-                            <MenuItem.Icon>
-                              <ei:Icon Kind="Archive" Size="16" />
-                            </MenuItem.Icon>
-                          </MenuItem>
-                          <Separator />
-                          <MenuItem Header="Delete" Command="{Binding Commands.Delete}" CommandParameter="{Binding}">
-                            <MenuItem.Icon>
-                              <ei:Icon Kind="Trash" Size="16" />
-                            </MenuItem.Icon>
-                          </MenuItem>
-                        </ContextMenu>
-                      </Grid.ContextMenu>
-                      <ei:Icon Grid.Column="0"
-                               Kind="DotsSixVertical"
-                               Size="16"
-                               VerticalAlignment="Center"
-                               IsVisible="True"
-                               Foreground="{DynamicResource EnigmaForegroundSecondaryBrush}" />
-                      <Button Grid.Column="1"
-                              Classes="row-title"
-                              VerticalAlignment="Center"
-                              Command="{Binding ToggleExpandedCommand}"
-                              AutomationProperties.Name="Expand or collapse the project">
-                        <Panel>
-                          <ei:Icon Kind="CaretRight" Size="14" IsVisible="{Binding !IsExpanded}" />
-                          <ei:Icon Kind="CaretDown" Size="14" IsVisible="{Binding IsExpanded}" />
-                        </Panel>
-                      </Button>
-                      <TextBlock Grid.Column="2"
-                                 Text="{Binding DisplayName}"
-                                 FontSize="16"
-                                 FontWeight="SemiBold"
-                                 TextTrimming="CharacterEllipsis"
-                                 VerticalAlignment="Center" />
-                      <TextBlock Grid.Column="3" Classes="caption" Text="{Binding SummaryText}" VerticalAlignment="Center" />
-                      <Button Grid.Column="4"
-                              VerticalAlignment="Center"
-                              Command="{Binding Commands.NewTopic}"
-                              CommandParameter="{Binding}">
-                        <StackPanel Orientation="Horizontal" Spacing="6">
-                          <ei:Icon Kind="Plus" Size="16" VerticalAlignment="Center" />
-                          <TextBlock Text="New topic" VerticalAlignment="Center" />
-                        </StackPanel>
-                      </Button>
-                    </Grid>
+                    <ContentControl Content="{Binding}" ContentTemplate="{StaticResource ProjectHeader}" />
                     <StackPanel IsVisible="{Binding IsExpanded}" Margin="12,0,12,12" Spacing="8">
                       <controls:MarkdownView MaxHeight="160" IsVisible="{Binding HasDescription}" Markdown="{Binding Description}" />
-                      <ItemsControl Classes="topic-list" ItemsSource="{Binding Topics}" IsVisible="{Binding HasTopics}">
-                        <ItemsControl.ItemTemplate>
-                          <DataTemplate x:DataType="projects:TopicNodeViewModel">
-                            <Panel Margin="0,0,0,6">
-                              <!-- A click opens the topic; a right click, or the menu key, opens its menu; a drag moves it. -->
-                              <controls:WorkCard Classes="topic-card"
-                                                 Classes.archived="{Binding IsArchived}"
-                                                 Classes.muted="{Binding IsArchived}"
-                                                 Classes.dragged="{Binding IsDragged}"
-                                                 ShowsGrip="True"
-                                                 IconData="{ei:IconGeometry Notebook}"
-                                                 Header="{Binding DisplayName}"
-                                                 Description="{Binding SummaryText}"
-                                                 Command="{Binding Commands.Open}"
-                                                 CommandParameter="{Binding}"
-                                                 AutomationProperties.Name="{Binding AutomationName}">
-                                <controls:WorkCard.ContextMenu>
-                                  <ContextMenu>
-                                    <MenuItem Header="Open" Command="{Binding Commands.Open}" CommandParameter="{Binding}">
-                                      <MenuItem.Icon>
-                                        <ei:Icon Kind="ArrowSquareIn" Size="16" />
-                                      </MenuItem.Icon>
-                                    </MenuItem>
-                                    <Separator />
-                                    <MenuItem Header="Edit" Command="{Binding Commands.Edit}" CommandParameter="{Binding}">
-                                      <MenuItem.Icon>
-                                        <ei:Icon Kind="PencilSimple" Size="16" />
-                                      </MenuItem.Icon>
-                                    </MenuItem>
-                                    <MenuItem Header="Move up" Command="{Binding Commands.MoveUp}" CommandParameter="{Binding}">
-                                      <MenuItem.Icon>
-                                        <ei:Icon Kind="ArrowUp" Size="16" />
-                                      </MenuItem.Icon>
-                                    </MenuItem>
-                                    <MenuItem Header="Move down" Command="{Binding Commands.MoveDown}" CommandParameter="{Binding}">
-                                      <MenuItem.Icon>
-                                        <ei:Icon Kind="ArrowDown" Size="16" />
-                                      </MenuItem.Icon>
-                                    </MenuItem>
-                                    <MenuItem Header="{Binding ArchiveText}" Command="{Binding Commands.ToggleArchived}" CommandParameter="{Binding}">
-                                      <MenuItem.Icon>
-                                        <ei:Icon Kind="Archive" Size="16" />
-                                      </MenuItem.Icon>
-                                    </MenuItem>
-                                    <Separator />
-                                    <MenuItem Header="Delete" Command="{Binding Commands.Delete}" CommandParameter="{Binding}">
-                                      <MenuItem.Icon>
-                                        <ei:Icon Kind="Trash" Size="16" />
-                                      </MenuItem.Icon>
-                                    </MenuItem>
-                                  </ContextMenu>
-                                </controls:WorkCard.ContextMenu>
-                              </controls:WorkCard>
-                              <Border Classes="insertion" VerticalAlignment="Top" Margin="0,-4,0,0" IsVisible="{Binding ShowsDropBefore}" />
-                              <Border Classes="insertion" VerticalAlignment="Bottom" Margin="0,0,0,-4" IsVisible="{Binding ShowsDropAfter}" />
-                            </Panel>
-                          </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                      </ItemsControl>
+                      <ItemsControl Classes="topic-list"
+                                    ItemsSource="{Binding Topics}"
+                                    ItemTemplate="{StaticResource TopicRow}"
+                                    IsVisible="{Binding HasTopics}" />
                       <TextBlock Classes="caption" IsVisible="{Binding !HasTopics}" Text="No topic yet" />
                     </StackPanel>
                   </StackPanel>
                 </Border>
-                <Border Classes="insertion" VerticalAlignment="Top" Margin="0,-5,0,0" IsVisible="{Binding ShowsDropBefore}" />
-                <Border Classes="insertion" VerticalAlignment="Bottom" Margin="0,0,0,-5" IsVisible="{Binding ShowsDropAfter}" />
-              </Panel>
+                <Panel Classes="project-placeholder after">
+                  <Border Background="{DynamicResource EnigmaAccentBrush}" Opacity="0.08" CornerRadius="8" />
+                  <Rectangle Stroke="{DynamicResource EnigmaAccentBrush}"
+                             StrokeThickness="1.5"
+                             StrokeDashArray="4,3"
+                             RadiusX="8"
+                             RadiusY="8" />
+                </Panel>
+              </StackPanel>
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
       </ScrollViewer>
+
+      <!-- The row being carried: a copy that follows the pointer up and down, over the list and clipped to
+           it. Never hit (the pointer belongs to the list while it drags), and empty between drags. -->
+      <Canvas x:Name="DragLayer" IsHitTestVisible="False" ClipToBounds="True">
+        <ItemsControl x:Name="DragGhost" Classes="ghost" Opacity="0.92" IsVisible="False" />
+      </Canvas>
     </Panel>
   </DockPanel>
 </UserControl>

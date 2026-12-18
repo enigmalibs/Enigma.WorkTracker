@@ -35,15 +35,6 @@ public abstract class WorkspaceNodeViewModel : ObservableObject
 
     public bool IsExpanded { get; set => SetProperty(ref field, value); }
 
-    /// <summary>The row is being dragged: it is faded in its place.</summary>
-    public bool IsDragged { get; set => SetProperty(ref field, value); }
-
-    /// <summary>A dragged row would land in the gap before this one: a line marks it.</summary>
-    public bool ShowsDropBefore { get; set => SetProperty(ref field, value); }
-
-    /// <summary>A dragged row would land in the gap after this one, the last of its list: a line marks it.</summary>
-    public bool ShowsDropAfter { get; set => SetProperty(ref field, value); }
-
     public WorkspaceNodeCommands Commands { get; }
 
     /// <summary>The name, suffixed "(archived)" for an archived node.</summary>

@@ -1,6 +1,6 @@
 # FEATURE-6CE1 — Projects page cards and drag preview
 
-**Status:** IN PROGRESS
+**Status:** DONE
 **Type:** FEATURE
 **Branch:** one per phase — `feature/feature-6ce1-phase01-topic-cards`, `feature/feature-6ce1-phase02-drag-preview`
 **Run:** feature/2026-12-18-cards-packaging-release
@@ -92,7 +92,7 @@ On the Projects page:
 
 ## PHASE02 — Drag preview with a moving tile
 
-**Status:** TODO
+**Status:** DONE
 **Branch:** `feature/feature-6ce1-phase02-drag-preview`
 
 ### Steps

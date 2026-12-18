@@ -10,6 +10,7 @@ using Enigma.Avalonia.Desktop.Data;
 using Enigma.WorkTracker.Core.Domain;
 using Enigma.WorkTracker.Core.Services;
 using Enigma.WorkTracker.Core.Storage;
+using Enigma.WorkTracker.Desktop.Navigation;
 using Enigma.WorkTracker.Desktop.Services;
 using Enigma.WorkTracker.Desktop.ViewModels.Tasks;
 
@@ -19,17 +20,17 @@ namespace Enigma.WorkTracker.Desktop.ViewModels.Projects;
 public sealed class TopicTasksViewModel : ObservableObject
 {
     private readonly ITaskService _tasks;
-    private readonly ITaskEditorDialog _editor;
+    private readonly IPageNavigator _navigator;
     private readonly IUserFeedback _feedback;
     private readonly TimeProvider _time;
     private readonly TaskRowActions _actions;
     private string _searchTerm = string.Empty;
     private int _loadVersion;
 
-    public TopicTasksViewModel(ITaskService tasks, ITaskEditorDialog editor, IUserFeedback feedback, TimeProvider time)
+    public TopicTasksViewModel(ITaskService tasks, IPageNavigator navigator, IUserFeedback feedback, TimeProvider time)
     {
         _tasks = tasks;
-        _editor = editor;
+        _navigator = navigator;
         _feedback = feedback;
         _time = time;
         _actions = new TaskRowActions(OnEditAsync, OnSetStatusAsync, OnDeleteAsync);
@@ -157,12 +158,15 @@ public sealed class TopicTasksViewModel : ObservableObject
     {
         if (TopicId is { } topicId)
         {
-            // The services' change notification reloads the page, and this list with it.
-            await _editor.ShowCreateAsync(topicId);
+            // The topic page reloads when the editor returns to it.
+            await _navigator.OpenTaskEditorAsync(new TaskEditorRequest(topicId, null, EditorOrigin.Topic));
         }
     }
 
-    private Task OnEditAsync(Guid taskId) => _editor.ShowEditAsync(taskId);
+    private Task OnEditAsync(Guid taskId)
+        => TopicId is { } topicId
+            ? _navigator.OpenTaskEditorAsync(new TaskEditorRequest(topicId, taskId, EditorOrigin.Topic))
+            : Task.CompletedTask;
 
     private async Task OnSetStatusAsync(Guid taskId, TaskItemStatus status)
     {

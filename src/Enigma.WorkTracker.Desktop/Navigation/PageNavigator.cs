@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using Avalonia.Controls;
 using Enigma.Avalonia.Desktop.Controls.InfoBar;
 using Enigma.Avalonia.Desktop.Controls.Navigation;
@@ -64,6 +65,32 @@ public sealed class PageNavigator : IPageNavigator
         TopicPageView page = _services.GetRequiredService<TopicPageView>();
         page.DataContext = _services.GetRequiredService<TopicPageViewModel>();
         _ = _navigation.NavigateToAsync(page, topicId);
+    }
+
+    public async Task OpenTaskEditorAsync(TaskEditorRequest request)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        TaskEditorPageViewModel viewModel = _services.GetRequiredService<TaskEditorPageViewModel>();
+        if (!await viewModel.LoadAsync(request))
+        {
+            return;
+        }
+
+        TaskEditorPageView page = _services.GetRequiredService<TaskEditorPageView>();
+        page.DataContext = viewModel;
+        await _navigation.NavigateToAsync(page);
+    }
+
+    public void ReturnFromEditor(EditorOrigin origin, Guid topicId)
+    {
+        if (origin == EditorOrigin.Dashboard)
+        {
+            NavigateTo(AppPage.Dashboard);
+        }
+        else
+        {
+            OpenTopic(topicId);
+        }
     }
 
     public void OpenAssistant(string suggestedPrompt)

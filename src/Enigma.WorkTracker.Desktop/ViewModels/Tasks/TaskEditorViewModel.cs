@@ -12,7 +12,7 @@ using Enigma.WorkTracker.Desktop.Presentation;
 
 namespace Enigma.WorkTracker.Desktop.ViewModels.Tasks;
 
-/// <summary>The form of the task dialog: one task's values, validated as they are typed.</summary>
+/// <summary>The form of the task editor page: one task's values, validated as they are typed.</summary>
 public sealed class TaskEditorViewModel : ObservableValidator
 {
     private const int MaxTagSuggestions = 12;
@@ -94,7 +94,7 @@ public sealed class TaskEditorViewModel : ObservableValidator
 
     public RelayCommand ClearDueDateCommand { get; }
 
-    /// <summary>Why the service refused the last save; shown above the fields when the dialog opens again.</summary>
+    /// <summary>Why the service refused the last save; shown above the fields.</summary>
     public string? Error
     {
         get;

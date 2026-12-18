@@ -22,7 +22,6 @@ namespace Enigma.WorkTracker.Desktop.ViewModels.Pages;
 public sealed class DashboardPageViewModel : ObservableObject, INavigationViewModel, IRefreshablePage
 {
     private readonly ReminderFeed _feed;
-    private readonly ITaskEditorDialog _taskEditor;
     private readonly IPageNavigator _navigator;
     private readonly IUserFeedback _feedback;
     private IReadOnlyList<Reminder> _unfiltered = [];
@@ -30,10 +29,9 @@ public sealed class DashboardPageViewModel : ObservableObject, INavigationViewMo
     private bool _isVisible;
     private bool _updatingOptions;
 
-    public DashboardPageViewModel(ReminderFeed feed, ITaskEditorDialog taskEditor, IPageNavigator navigator, IUserFeedback feedback)
+    public DashboardPageViewModel(ReminderFeed feed, IPageNavigator navigator, IUserFeedback feedback)
     {
         _feed = feed;
-        _taskEditor = taskEditor;
         _navigator = navigator;
         _feedback = feedback;
         RefreshCommand = new AsyncRelayCommand(ReloadAsync);
@@ -305,7 +303,8 @@ public sealed class DashboardPageViewModel : ObservableObject, INavigationViewMo
         ApplyFilter();
     }
 
-    private Task OpenAsync(Reminder reminder) => _taskEditor.ShowEditAsync(reminder.TaskId);
+    private Task OpenAsync(Reminder reminder)
+        => _navigator.OpenTaskEditorAsync(new TaskEditorRequest(reminder.TopicId, reminder.TaskId, EditorOrigin.Dashboard));
 
     private async Task CompleteAsync(Reminder reminder)
     {

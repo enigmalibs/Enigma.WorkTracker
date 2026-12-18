@@ -1,6 +1,6 @@
 # FEATURE-615C — Task and follow-up editor pages
 
-**Status:** TODO
+**Status:** IN PROGRESS
 **Type:** FEATURE
 **Branch:** one per phase — `feature/feature-615c-phase01-task-editor-page`, `feature/feature-615c-phase02-follow-up-editor-page`
 **Run:** feature/2026-12-18-feature-e378-plus-3
@@ -59,7 +59,7 @@ height. Closing the page returns to where it was opened from.
 
 ## PHASE01 — Task editor page
 
-**Status:** TODO
+**Status:** DONE
 **Branch:** `feature/feature-615c-phase01-task-editor-page`
 
 ### Steps

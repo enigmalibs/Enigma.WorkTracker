@@ -1,4 +1,5 @@
 using System;
+using System.Threading.Tasks;
 
 namespace Enigma.WorkTracker.Desktop.Navigation;
 
@@ -13,6 +14,12 @@ public interface IPageNavigator
 
     /// <summary>Shows the page of the topic.</summary>
     void OpenTopic(Guid topicId);
+
+    /// <summary>Loads the task editor and shows its page; reports an error and stays when the task cannot be opened.</summary>
+    Task OpenTaskEditorAsync(TaskEditorRequest request);
+
+    /// <summary>Leaves an editor page: back to the Dashboard, or to the page of <paramref name="topicId"/>.</summary>
+    void ReturnFromEditor(EditorOrigin origin, Guid topicId);
 
     /// <summary>
     /// Opens the assistant panel beside the current page, with <paramref name="suggestedPrompt"/> as its input box's

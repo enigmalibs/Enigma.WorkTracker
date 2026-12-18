@@ -15,7 +15,7 @@ using Enigma.WorkTracker.Desktop.ViewModels.Tasks;
 
 namespace Enigma.WorkTracker.Desktop.ViewModels.Projects;
 
-/// <summary>The Tasks tab of a topic: its tasks in the service's order, searched and filtered here.</summary>
+/// <summary>The tasks of a topic: its tasks in the service's order, searched and filtered here.</summary>
 public sealed class TopicTasksViewModel : ObservableObject
 {
     private readonly ITaskService _tasks;

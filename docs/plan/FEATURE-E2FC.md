@@ -381,7 +381,7 @@ The two tabs become two sections of one screen, tasks above the timeline, separa
 
 ## PHASE04 — Timeline expander cards
 
-**Status:** TODO
+**Status:** DONE
 **Branch:** `feature/feature-e2fc-phase04-timeline-expanders`
 
 ### Steps

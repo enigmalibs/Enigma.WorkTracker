@@ -6,6 +6,7 @@
              xmlns:followUps="using:Enigma.WorkTracker.Desktop.ViewModels.FollowUps"
              xmlns:controls="using:Enigma.WorkTracker.Desktop.Controls"
              xmlns:editors="using:Enigma.Avalonia.Desktop.Controls.Editors"
+             xmlns:enigma="using:Enigma.Avalonia.Desktop.Controls"
              xmlns:domain="using:Enigma.WorkTracker.Core.Domain"
              xmlns:ei="https://github.com/josueclement/Enigma.Icons"
              x:Class="Enigma.WorkTracker.Desktop.Views.Pages.TopicPageView"
@@ -220,6 +221,18 @@
                 <ei:Icon Kind="MagnifyingGlass" Size="16" />
               </editors:TextEditor.LeadingContent>
             </editors:TextEditor>
+            <Button VerticalAlignment="Center" Command="{Binding ExpandAllCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <ei:Icon Kind="ArrowsOutLineVertical" Size="16" VerticalAlignment="Center" />
+                <TextBlock Text="Expand all" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+            <Button VerticalAlignment="Center" Command="{Binding CollapseAllCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <ei:Icon Kind="ArrowsInLineVertical" Size="16" VerticalAlignment="Center" />
+                <TextBlock Text="Collapse all" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
             <TextBlock Classes="caption" VerticalAlignment="Center" Text="{Binding CountText}" />
           </WrapPanel>
           <Panel>
@@ -227,55 +240,32 @@
               <ItemsControl ItemsSource="{Binding CardsView.View}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="followUps:FollowUpCardViewModel">
-                    <Grid ColumnDefinitions="150,*" Margin="0,0,0,8">
-                      <TextBlock Grid.Column="0"
-                                 Classes="caption"
-                                 Margin="0,12,12,0"
-                                 VerticalAlignment="Top"
-                                 TextWrapping="Wrap"
-                                 Text="{Binding DateText}" />
-                      <Border Grid.Column="1" Classes="card">
-                        <StackPanel Spacing="6">
-                          <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8">
-                            <Button Grid.Column="0"
-                                    Classes="row-title"
-                                    VerticalAlignment="Center"
-                                    IsVisible="{Binding HasDescription}"
-                                    Command="{Binding ToggleCommand}"
-                                    AutomationProperties.Name="{Binding ToggleText}"
-                                    ToolTip.Tip="{Binding ToggleText}">
-                              <Panel>
-                                <ei:Icon Kind="CaretRight" Size="14" IsVisible="{Binding !IsExpanded}" />
-                                <ei:Icon Kind="CaretDown" Size="14" IsVisible="{Binding IsExpanded}" />
-                              </Panel>
-                            </Button>
-                            <TextBlock Grid.Column="1"
-                                       FontWeight="SemiBold"
-                                       VerticalAlignment="Center"
-                                       Text="{Binding Title}"
-                                       TextTrimming="CharacterEllipsis" />
-                            <Button Grid.Column="2"
-                                    VerticalAlignment="Center"
-                                    Command="{Binding EditCommand}"
-                                    AutomationProperties.Name="Edit"
-                                    ToolTip.Tip="Edit">
-                              <ei:Icon Kind="PencilSimple" Size="16" />
-                            </Button>
-                            <Button Grid.Column="3"
-                                    VerticalAlignment="Center"
-                                    Command="{Binding DeleteCommand}"
-                                    AutomationProperties.Name="Delete"
-                                    ToolTip.Tip="Delete">
-                              <ei:Icon Kind="Trash" Size="16" />
-                            </Button>
-                          </Grid>
-                          <TextBlock Classes="caption"
-                                     IsVisible="{Binding !IsExpanded}"
-                                     Text="{Binding Preview}"
-                                     TextTrimming="CharacterEllipsis" />
-                          <controls:MarkdownView IsVisible="{Binding IsExpanded}" Markdown="{Binding RenderedDescription}" />
-                        </StackPanel>
-                      </Border>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="0,0,0,8">
+                      <enigma:SettingsCardExpander Grid.Column="0"
+                                                   Header="{Binding Title}"
+                                                   Description="{Binding Summary}"
+                                                   IconData="{ei:IconGeometry Note}"
+                                                   IsExpanded="{Binding IsExpanded, Mode=TwoWay}"
+                                                   AutomationProperties.Name="{Binding Title}">
+                        <Panel>
+                          <controls:MarkdownView IsVisible="{Binding HasDescription}" Markdown="{Binding RenderedDescription}" />
+                          <TextBlock Classes="caption" IsVisible="{Binding !HasDescription}" Text="No description" />
+                        </Panel>
+                      </enigma:SettingsCardExpander>
+                      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Top" Margin="0,16,0,0">
+                        <Button VerticalAlignment="Center"
+                                Command="{Binding EditCommand}"
+                                AutomationProperties.Name="Edit"
+                                ToolTip.Tip="Edit">
+                          <ei:Icon Kind="PencilSimple" Size="16" />
+                        </Button>
+                        <Button VerticalAlignment="Center"
+                                Command="{Binding DeleteCommand}"
+                                AutomationProperties.Name="Delete"
+                                ToolTip.Tip="Delete">
+                          <ei:Icon Kind="Trash" Size="16" />
+                        </Button>
+                      </StackPanel>
                     </Grid>
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>

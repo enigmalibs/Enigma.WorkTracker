@@ -16,7 +16,7 @@ using Enigma.WorkTracker.Desktop.ViewModels.FollowUps;
 
 namespace Enigma.WorkTracker.Desktop.ViewModels.Projects;
 
-/// <summary>The Timeline tab of a topic: its follow-ups, newest first, searched here.</summary>
+/// <summary>The timeline of a topic: its follow-ups, newest first, searched here.</summary>
 public sealed class TopicTimelineViewModel : ObservableObject
 {
     private readonly IFollowUpService _followUps;
@@ -42,6 +42,8 @@ public sealed class TopicTimelineViewModel : ObservableObject
         }
 
         NewFollowUpCommand = new AsyncRelayCommand(OnNewFollowUpAsync, () => TopicId is not null);
+        ExpandAllCommand = new RelayCommand(() => SetAllExpanded(true), () => Cards.Count > 0);
+        CollapseAllCommand = new RelayCommand(() => SetAllExpanded(false), () => Cards.Count > 0);
     }
 
     /// <summary>In the service's order: newest first.</summary>
@@ -100,6 +102,12 @@ public sealed class TopicTimelineViewModel : ObservableObject
 
     public AsyncRelayCommand NewFollowUpCommand { get; }
 
+    /// <summary>Expands every card of the topic.</summary>
+    public RelayCommand ExpandAllCommand { get; }
+
+    /// <summary>Collapses every card of the topic.</summary>
+    public RelayCommand CollapseAllCommand { get; }
+
     /// <summary>
     /// Lists the follow-ups of <paramref name="topicId"/>; a newer load started meanwhile wins. Reloading the
     /// same topic keeps the expanded cards expanded.
@@ -136,13 +144,23 @@ public sealed class TopicTimelineViewModel : ObservableObject
             foreach (FollowUp followUp in followUps)
             {
                 FollowUpCardViewModel card = new(followUp, _actions);
-                card.IsExpanded = card.HasDescription && expanded.Contains(card.Id);
+                card.IsExpanded = expanded.Contains(card.Id);
                 Cards.Add(card);
             }
         }
 
         HasNoFollowUp = Cards.Count == 0;
         UpdateCounts();
+        ExpandAllCommand.NotifyCanExecuteChanged();
+        CollapseAllCommand.NotifyCanExecuteChanged();
+    }
+
+    private void SetAllExpanded(bool expanded)
+    {
+        foreach (FollowUpCardViewModel card in Cards)
+        {
+            card.IsExpanded = expanded;
+        }
     }
 
     private async Task OnNewFollowUpAsync()

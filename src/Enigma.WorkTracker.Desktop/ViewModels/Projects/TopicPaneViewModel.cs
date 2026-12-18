@@ -35,13 +35,13 @@ public sealed class TopicPaneViewModel : ObservableObject
     /// <summary>"4 open tasks · 2 closed · 7 follow-ups".</summary>
     public string CountsText { get; private set => SetProperty(ref field, value); } = string.Empty;
 
-    /// <summary>The Tasks tab.</summary>
+    /// <summary>The tasks section.</summary>
     public TopicTasksViewModel Tasks { get; }
 
-    /// <summary>The Timeline tab.</summary>
+    /// <summary>The timeline section.</summary>
     public TopicTimelineViewModel Timeline { get; }
 
-    /// <summary>Shows <paramref name="topic"/> of <paramref name="project"/> and loads its tabs.</summary>
+    /// <summary>Shows <paramref name="topic"/> of <paramref name="project"/> and loads its tasks and timeline.</summary>
     public Task ShowAsync(ProjectOverview project, TopicOverview topic)
     {
         ArgumentNullException.ThrowIfNull(project);

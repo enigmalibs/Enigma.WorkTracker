@@ -36,4 +36,10 @@ public sealed class TopicNodeViewModel : WorkspaceNodeViewModel
 
     /// <summary>"5 follow-ups".</summary>
     public string FollowUpsText => string.Create(CultureInfo.CurrentCulture, $"{FollowUps} {(FollowUps == 1 ? "follow-up" : "follow-ups")}");
+
+    /// <summary>"3 open tasks · 5 follow-ups", the topic card's description.</summary>
+    public string SummaryText => $"{OpenTasksText} · {FollowUpsText}";
+
+    /// <summary>"Topic Design, 3 open tasks, 5 follow-ups", for screen readers.</summary>
+    public string AutomationName => $"Topic {DisplayName}, {OpenTasksText}, {FollowUpsText}";
 }

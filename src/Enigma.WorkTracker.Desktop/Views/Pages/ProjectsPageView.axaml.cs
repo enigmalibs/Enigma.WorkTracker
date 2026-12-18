@@ -6,6 +6,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
+using Enigma.WorkTracker.Desktop.Controls;
 using Enigma.WorkTracker.Desktop.ViewModels.Pages;
 using Enigma.WorkTracker.Desktop.ViewModels.Projects;
 
@@ -14,7 +15,11 @@ namespace Enigma.WorkTracker.Desktop.Views.Pages;
 /// <summary>The Projects page: project tiles, each listing its topics.</summary>
 /// <remarks>
 /// <para>
-/// Most of this code is one gesture: dragging a project tile, or a topic row inside its tile, to another place
+/// A topic is a card that opens on a click; a project's header expands or collapses its tile on a click.
+/// Both carry their other actions in a context menu.
+/// </para>
+/// <para>
+/// Most of this code is one gesture: dragging a project tile, or a topic card inside its tile, to another place
 /// of its list. The view model owns the order; this decides only where the pointer is. While it lasts, the row
 /// is faded in its place and a line marks the gap it would land in; rows do not move.
 /// </para>
@@ -98,17 +103,6 @@ public partial class ProjectsPageView : UserControl
         if (!IsInButton(e.Source, sender) && sender is Control { DataContext: ProjectNodeViewModel project })
         {
             project.IsExpanded = !project.IsExpanded;
-        }
-    }
-
-    // Compiled bindings have no event-to-command: a double click on a topic row, outside its buttons, opens it.
-    private void OnTopicRowDoubleTapped(object? sender, TappedEventArgs e)
-    {
-        if (!IsInButton(e.Source, sender)
-            && sender is Control { DataContext: TopicNodeViewModel topic }
-            && topic.Commands.Open.CanExecute(topic))
-        {
-            topic.Commands.Open.Execute(topic);
         }
     }
 
@@ -344,8 +338,8 @@ public partial class ProjectsPageView : UserControl
                 return null;
             }
 
-            if (ancestor is Border { DataContext: TopicNodeViewModel topic } row
-                && row.Classes.Contains("topic-row")
+            if (ancestor is WorkCard { DataContext: TopicNodeViewModel topic } row
+                && row.Classes.Contains("topic-card")
                 && row.GetVisualAncestors().OfType<ItemsControl>().FirstOrDefault(list => list.Classes.Contains("topic-list")) is { } topics)
             {
                 return new PendingDrag(topic, topics, default);

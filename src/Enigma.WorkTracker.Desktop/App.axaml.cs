@@ -58,8 +58,12 @@ public partial class App : Application
         // Before the host starts: hosted services and the storage read the settings when it starts.
         IAppSettingsStore settings = services.GetRequiredService<IAppSettingsStore>();
         settings.Load();
+
+        // Before the start too, so that it is in the log of a start that fails.
+        ILogger<App> logger = services.GetRequiredService<ILogger<App>>();
+        logger.LogStarting(settings.Current, paths);
         host.Start();
-        services.GetRequiredService<ILogger<App>>().LogInformation("Enigma.WorkTracker started.");
+        logger.LogInformation("Enigma.WorkTracker started.");
 
         services.GetRequiredService<IThemeService>().Apply(settings.Current.Theme);
 

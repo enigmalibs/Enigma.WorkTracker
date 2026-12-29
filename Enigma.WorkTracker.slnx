@@ -7,5 +7,6 @@
   <Folder Name="/tests/">
     <Project Path="tests/Enigma.WorkTracker.Assistant.UnitTests/Enigma.WorkTracker.Assistant.UnitTests.csproj" />
     <Project Path="tests/Enigma.WorkTracker.Core.UnitTests/Enigma.WorkTracker.Core.UnitTests.csproj" />
+    <Project Path="tests/Enigma.WorkTracker.Desktop.UnitTests/Enigma.WorkTracker.Desktop.UnitTests.csproj" />
   </Folder>
 </Solution>

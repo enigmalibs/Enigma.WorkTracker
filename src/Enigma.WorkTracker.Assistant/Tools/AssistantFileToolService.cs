@@ -68,7 +68,12 @@ public sealed class AssistantFileToolService : IAssistantFileToolService
             throw new AssistantToolException($"The HTML file {html} does not exist. Write it first.");
         }
 
-        Directory.CreateDirectory(Path.GetDirectoryName(pdf)!);
+        if (Path.GetDirectoryName(pdf) is not { } folder)
+        {
+            throw new AssistantToolException("pdfPath must name a file inside a folder.");
+        }
+
+        Directory.CreateDirectory(folder);
         await _converter.ConvertAsync(html, pdf, cancellationToken).ConfigureAwait(false);
         return new SavedFileDto(pdf, new FileInfo(pdf).Length);
     }

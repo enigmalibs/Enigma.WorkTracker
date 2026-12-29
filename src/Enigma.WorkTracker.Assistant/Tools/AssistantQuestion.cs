@@ -50,10 +50,10 @@ public static class AssistantQuestion
 
         List<QuestionOptionArgs> valid = [];
         HashSet<string> labels = new(StringComparer.OrdinalIgnoreCase);
-        foreach (QuestionOptionArgs option in options)
+        foreach (QuestionOptionArgs? option in options)
         {
-            string label = option?.Label?.Trim() ?? string.Empty;
-            if (label.Length == 0 || label.Length > MaxLabelLength)
+            // The options come from the model's JSON: an entry may be null.
+            if (option?.Label?.Trim() is not { Length: > 0 and <= MaxLabelLength } label)
             {
                 throw new AssistantToolException($"Each option label must have 1 to {MaxLabelLength} characters.");
             }
@@ -63,7 +63,7 @@ public static class AssistantQuestion
                 throw new AssistantToolException($"The option \"{label}\" is given twice; option labels must differ.");
             }
 
-            string? description = string.IsNullOrWhiteSpace(option!.Description) ? null : option.Description.Trim();
+            string? description = string.IsNullOrWhiteSpace(option.Description) ? null : option.Description.Trim();
             if (description is { Length: > MaxDescriptionLength })
             {
                 throw new AssistantToolException($"An option description must have at most {MaxDescriptionLength} characters.");

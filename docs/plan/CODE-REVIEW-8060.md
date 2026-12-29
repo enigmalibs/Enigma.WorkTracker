@@ -1,6 +1,6 @@
 # CODE-REVIEW-8060 — [Medium] Unexplained ! operators
 
-**Status:** TODO
+**Status:** DONE
 **Type:** CODE-REVIEW
 **Branch:** `review/code-review-8060-null-forgiving`
 **Run:** review/2026-12-29-solution-review-fixes

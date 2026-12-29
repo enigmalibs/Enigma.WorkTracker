@@ -1,6 +1,7 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using Enigma.WorkTracker.Core.Exchange;
 using Enigma.WorkTracker.Core.Storage;
 using Enigma.WorkTracker.Core.UnitTests.Fakes;
 using Xunit;
@@ -20,6 +21,7 @@ public sealed class UnavailableWorkTrackerStoreTests
         StorageException initialize = await Assert.ThrowsAsync<StorageException>(() => store.InitializeAsync(Ct));
         Assert.Equal(original.Message, initialize.Message);
         Assert.Same(original, initialize.InnerException);
+        await Assert.ThrowsAsync<StorageException>(() => store.InsertAllAsync(WorkspaceData.Empty, Ct));
         await Assert.ThrowsAsync<StorageException>(() => store.Projects.GetAllAsync(Ct));
         await Assert.ThrowsAsync<StorageException>(() => store.Projects.InsertAsync(Entities.Project("P"), Ct));
         await Assert.ThrowsAsync<StorageException>(() => store.Topics.UpdateAsync(Entities.Topic(Guid.NewGuid(), "T"), Ct));

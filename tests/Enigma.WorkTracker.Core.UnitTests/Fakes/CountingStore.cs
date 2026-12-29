@@ -2,6 +2,7 @@ using System;
 using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
+using Enigma.WorkTracker.Core.Exchange;
 using Enigma.WorkTracker.Core.Storage;
 
 namespace Enigma.WorkTracker.Core.UnitTests.Fakes;
@@ -32,6 +33,15 @@ public sealed class CountingStore : IWorkTrackerStore
     public int[] Writes => [WriteCounter.Of(Projects), WriteCounter.Of(Topics), WriteCounter.Of(Tasks), WriteCounter.Of(FollowUps)];
 
     public Task InitializeAsync(CancellationToken cancellationToken = default) => _inner.InitializeAsync(cancellationToken);
+
+    /// <summary>How many times <see cref="InsertAllAsync"/> was called.</summary>
+    public int InsertedTogether { get; private set; }
+
+    public Task InsertAllAsync(WorkspaceData data, CancellationToken cancellationToken = default)
+    {
+        InsertedTogether++;
+        return _inner.InsertAllAsync(data, cancellationToken);
+    }
 
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;
 }

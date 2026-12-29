@@ -336,6 +336,8 @@ public sealed class WorkspaceImportTests : IDisposable
 
         public Task InitializeAsync(CancellationToken cancellationToken = default) => inner.InitializeAsync(cancellationToken);
 
+        public Task InsertAllAsync(WorkspaceData data, CancellationToken cancellationToken = default) => inner.InsertAllAsync(data, cancellationToken);
+
         public ValueTask DisposeAsync() => ValueTask.CompletedTask;
     }
 

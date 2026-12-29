@@ -1,8 +1,7 @@
 using System;
-using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using Enigma.WorkTracker.Core.Domain;
+using Enigma.WorkTracker.Core.Exchange;
 
 namespace Enigma.WorkTracker.Core.Storage;
 
@@ -22,10 +21,12 @@ public sealed class StorageTransferService
             throw new StorageException("The new storage already holds data. Choose an empty location, or do not copy the current data.");
         }
 
-        // Parents first: projects, topics, then the items of each topic.
-        await target.Projects.InsertManyAsync(await source.Projects.GetAllAsync(cancellationToken).ConfigureAwait(false), cancellationToken).ConfigureAwait(false);
-        await target.Topics.InsertManyAsync(await source.Topics.GetAllAsync(cancellationToken).ConfigureAwait(false), cancellationToken).ConfigureAwait(false);
-        await target.Tasks.InsertManyAsync(await source.Tasks.GetAllAsync(cancellationToken).ConfigureAwait(false), cancellationToken).ConfigureAwait(false);
-        await target.FollowUps.InsertManyAsync(await source.FollowUps.GetAllAsync(cancellationToken).ConfigureAwait(false), cancellationToken).ConfigureAwait(false);
+        // All or nothing: a copy that stopped half-way would make the next attempt find a target that holds data.
+        WorkspaceData data = new(
+            await source.Projects.GetAllAsync(cancellationToken).ConfigureAwait(false),
+            await source.Topics.GetAllAsync(cancellationToken).ConfigureAwait(false),
+            await source.Tasks.GetAllAsync(cancellationToken).ConfigureAwait(false),
+            await source.FollowUps.GetAllAsync(cancellationToken).ConfigureAwait(false));
+        await target.InsertAllAsync(data, cancellationToken).ConfigureAwait(false);
     }
 }

@@ -39,8 +39,11 @@ public sealed class StorageSwitchService
     {
         ArgumentNullException.ThrowIfNull(candidate);
 
-        await using IWorkTrackerStore store = _factory.Create(Clean(candidate));
-        await store.InitializeAsync(cancellationToken).ConfigureAwait(false);
+        IWorkTrackerStore store = _factory.Create(Clean(candidate));
+        await using (store.ConfigureAwait(false))
+        {
+            await store.InitializeAsync(cancellationToken).ConfigureAwait(false);
+        }
     }
 
     /// <summary>
@@ -54,7 +57,8 @@ public sealed class StorageSwitchService
         // Before the copy: it would be left behind in a storage the settings never name.
         _settings.EnsureWritable();
         StorageSettings clean = Clean(candidate);
-        await using (IWorkTrackerStore store = _factory.Create(clean))
+        IWorkTrackerStore store = _factory.Create(clean);
+        await using (store.ConfigureAwait(false))
         {
             await store.InitializeAsync(cancellationToken).ConfigureAwait(false);
             if (copyData)

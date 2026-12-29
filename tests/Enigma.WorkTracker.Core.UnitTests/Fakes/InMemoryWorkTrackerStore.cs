@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Enigma.WorkTracker.Core.Domain;
+using Enigma.WorkTracker.Core.Exchange;
 using Enigma.WorkTracker.Core.Storage;
 
 namespace Enigma.WorkTracker.Core.UnitTests.Fakes;
@@ -20,6 +21,14 @@ public sealed class InMemoryWorkTrackerStore : IWorkTrackerStore
     public IFollowUpRepository FollowUps { get; } = new FollowUpRepository();
 
     public Task InitializeAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
+
+    public async Task InsertAllAsync(WorkspaceData data, CancellationToken cancellationToken = default)
+    {
+        await Projects.InsertManyAsync(data.Projects, cancellationToken);
+        await Topics.InsertManyAsync(data.Topics, cancellationToken);
+        await Tasks.InsertManyAsync(data.Tasks, cancellationToken);
+        await FollowUps.InsertManyAsync(data.FollowUps, cancellationToken);
+    }
 
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;
 

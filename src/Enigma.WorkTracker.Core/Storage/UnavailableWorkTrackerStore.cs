@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using Enigma.WorkTracker.Core.Domain;
+using Enigma.WorkTracker.Core.Exchange;
 
 namespace Enigma.WorkTracker.Core.Storage;
 
@@ -32,6 +33,8 @@ internal sealed class UnavailableWorkTrackerStore : IWorkTrackerStore
     public IFollowUpRepository FollowUps { get; }
 
     public Task InitializeAsync(CancellationToken cancellationToken = default) => Task.FromException(Fail());
+
+    public Task InsertAllAsync(WorkspaceData data, CancellationToken cancellationToken = default) => Task.FromException(Fail());
 
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;
 

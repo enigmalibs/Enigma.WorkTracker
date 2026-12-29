@@ -1,10 +1,12 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading;
 using System.Threading.Tasks;
 using Enigma.WorkTracker.Core.Domain;
+using Enigma.WorkTracker.Core.Exchange;
 using Microsoft.Extensions.Logging;
 
 namespace Enigma.WorkTracker.Core.Storage.Json;
@@ -55,6 +57,37 @@ public sealed class JsonWorkTrackerStore : IWorkTrackerStore
         await _topics.InitializeAsync(cancellationToken).ConfigureAwait(false);
         await _tasks.InitializeAsync(cancellationToken).ConfigureAwait(false);
         await _followUps.InitializeAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    public async Task InsertAllAsync(WorkspaceData data, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+
+        List<IPendingChange> changes = [];
+        try
+        {
+            changes.Add(await _projects.PrepareInsertAsync(data.Projects, cancellationToken).ConfigureAwait(false));
+            changes.Add(await _topics.PrepareInsertAsync(data.Topics, cancellationToken).ConfigureAwait(false));
+            changes.Add(await _tasks.PrepareInsertAsync(data.Tasks, cancellationToken).ConfigureAwait(false));
+            changes.Add(await _followUps.PrepareInsertAsync(data.FollowUps, cancellationToken).ConfigureAwait(false));
+
+            // From here on the four files are only renamed, one after the other.
+            cancellationToken.ThrowIfCancellationRequested();
+            changes.ForEach(change => change.Commit());
+        }
+        catch
+        {
+            foreach (IPendingChange change in changes)
+            {
+                await change.UndoAsync().ConfigureAwait(false);
+            }
+
+            throw;
+        }
+        finally
+        {
+            changes.ForEach(change => change.Dispose());
+        }
     }
 
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;

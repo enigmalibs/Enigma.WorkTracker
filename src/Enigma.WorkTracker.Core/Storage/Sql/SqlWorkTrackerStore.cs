@@ -3,6 +3,7 @@ using System.Data.Common;
 using System.Threading;
 using System.Threading.Tasks;
 using Enigma.WorkTracker.Core.Domain;
+using Enigma.WorkTracker.Core.Exchange;
 using Microsoft.Extensions.Logging;
 
 namespace Enigma.WorkTracker.Core.Storage.Sql;
@@ -17,6 +18,10 @@ public sealed class SqlWorkTrackerStore : IWorkTrackerStore
     private readonly SqlDialect _dialect;
     private readonly string _connectionString;
     private readonly ILogger<SqlWorkTrackerStore> _logger;
+    private readonly SqlProjectRepository _projects;
+    private readonly SqlTopicRepository _topics;
+    private readonly SqlTaskRepository _tasks;
+    private readonly SqlFollowUpRepository _followUps;
     private readonly SemaphoreSlim _initializeLock = new(1, 1);
     private bool _initialized;
 
@@ -28,22 +33,22 @@ public sealed class SqlWorkTrackerStore : IWorkTrackerStore
         _dialect = dialect;
         _connectionString = connectionString;
         _logger = logger;
-        Projects = new SqlProjectRepository(this);
-        Topics = new SqlTopicRepository(this);
-        Tasks = new SqlTaskRepository(this);
-        FollowUps = new SqlFollowUpRepository(this);
+        _projects = new SqlProjectRepository(this);
+        _topics = new SqlTopicRepository(this);
+        _tasks = new SqlTaskRepository(this);
+        _followUps = new SqlFollowUpRepository(this);
     }
 
     /// <summary>The engine this store talks to.</summary>
     public SqlDialect Dialect => _dialect;
 
-    public IProjectRepository Projects { get; }
+    public IProjectRepository Projects => _projects;
 
-    public ITopicRepository Topics { get; }
+    public ITopicRepository Topics => _topics;
 
-    public ITaskRepository Tasks { get; }
+    public ITaskRepository Tasks => _tasks;
 
-    public IFollowUpRepository FollowUps { get; }
+    public IFollowUpRepository FollowUps => _followUps;
 
     public async Task InitializeAsync(CancellationToken cancellationToken = default)
     {
@@ -65,6 +70,20 @@ public sealed class SqlWorkTrackerStore : IWorkTrackerStore
         {
             _initializeLock.Release();
         }
+    }
+
+    public async Task InsertAllAsync(WorkspaceData data, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+
+        await RunInTransactionAsync(async (connection, transaction) =>
+        {
+            await _projects.InsertManyAsync(connection, transaction, data.Projects, cancellationToken).ConfigureAwait(false);
+            await _topics.InsertManyAsync(connection, transaction, data.Topics, cancellationToken).ConfigureAwait(false);
+            await _tasks.InsertManyAsync(connection, transaction, data.Tasks, cancellationToken).ConfigureAwait(false);
+            await _followUps.InsertManyAsync(connection, transaction, data.FollowUps, cancellationToken).ConfigureAwait(false);
+            return data.Count;
+        }, cancellationToken).ConfigureAwait(false);
     }
 
     public ValueTask DisposeAsync()

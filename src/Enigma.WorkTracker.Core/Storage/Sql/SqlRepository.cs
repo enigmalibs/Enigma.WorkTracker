@@ -70,13 +70,18 @@ internal abstract class SqlRepository<TRow, T> : IRepository<T>
 
         await _store.RunInTransactionAsync(async (connection, transaction) =>
         {
-            foreach (T item in items)
-            {
-                await ExecuteAsync(connection, transaction, _insert, ToRow(item), cancellationToken).ConfigureAwait(false);
-            }
-
+            await InsertManyAsync(connection, transaction, items, cancellationToken).ConfigureAwait(false);
             return items.Count;
         }, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Adds every item within a transaction of the caller.</summary>
+    public async Task InsertManyAsync(DbConnection connection, DbTransaction transaction, IReadOnlyCollection<T> items, CancellationToken cancellationToken)
+    {
+        foreach (T item in items)
+        {
+            await ExecuteAsync(connection, transaction, _insert, ToRow(item), cancellationToken).ConfigureAwait(false);
+        }
     }
 
     public async Task<IReadOnlySet<Guid>> SaveManyAsync(IReadOnlyCollection<T> items, CancellationToken cancellationToken = default)

@@ -1,9 +1,11 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Enigma.WorkTracker.Core.Domain;
+using Enigma.WorkTracker.Core.Exchange;
 using Enigma.WorkTracker.Core.Storage;
 using Xunit;
 
@@ -333,6 +335,66 @@ public abstract class WorkTrackerStoreContractTests
             () => store.Projects.InsertManyAsync([MinimalProject() with { Name = "New" }, stored with { Name = "Again" }], Ct));
 
         Assert.Equal([stored], await store.Projects.GetAllAsync(Ct));
+    }
+
+    [Fact]
+    public async Task InsertAll_AddsEveryCollection()
+    {
+        await using (IWorkTrackerStore store = await OpenAsync())
+        {
+            await store.InsertAllAsync(new WorkspaceData([FullProject()], [FullTopic(), MinimalTopic()], [FullTask()], [FullFollowUp()]), Ct);
+            Assert.Equal((1, 2, 1, 1), await CountAsync(store));
+        }
+
+        await using IWorkTrackerStore reopened = await ReopenStoreAsync();
+        await reopened.InitializeAsync(Ct);
+        Assert.Equal((1, 2, 1, 1), await CountAsync(reopened));
+    }
+
+    [Fact]
+    public async Task InsertAll_ThatFailsInTheLastCollection_AddsNothing_AndCanBeTriedAgain()
+    {
+        await using IWorkTrackerStore store = await OpenAsync();
+        FollowUp followUp = MinimalFollowUp();
+        WorkspaceData data = new([MinimalProject()], [MinimalTopic()], [MinimalTask()], [followUp]);
+
+        await Assert.ThrowsAsync<StorageException>(() => store.InsertAllAsync(data with { FollowUps = [followUp, followUp] }, Ct));
+        Assert.Equal((0, 0, 0, 0), await CountAsync(store));
+
+        await store.InsertAllAsync(data, Ct);
+        Assert.Equal((1, 1, 1, 1), await CountAsync(store));
+    }
+
+    [Fact]
+    public async Task InsertAll_CancelledInTheLastCollection_AddsNothing()
+    {
+        await using IWorkTrackerStore store = await OpenAsync();
+        using CancellationTokenSource cancelled = CancellationTokenSource.CreateLinkedTokenSource(Ct);
+        ListThatCancels<FollowUp> followUps = new([MinimalFollowUp(), MinimalFollowUp()], cancelled);
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(
+            () => store.InsertAllAsync(new WorkspaceData([MinimalProject()], [MinimalTopic()], [MinimalTask()], followUps), cancelled.Token));
+
+        Assert.Equal((0, 0, 0, 0), await CountAsync(store));
+    }
+
+    private static async Task<(int Projects, int Topics, int Tasks, int FollowUps)> CountAsync(IWorkTrackerStore store)
+        => ((await store.Projects.GetAllAsync(Ct)).Count, (await store.Topics.GetAllAsync(Ct)).Count, (await store.Tasks.GetAllAsync(Ct)).Count, (await store.FollowUps.GetAllAsync(Ct)).Count);
+
+    /// <summary>Cancels when its items are read: the moment the store works on them.</summary>
+    private sealed class ListThatCancels<T>(IReadOnlyList<T> items, CancellationTokenSource source) : IReadOnlyList<T>
+    {
+        public int Count => items.Count;
+
+        public T this[int index] => items[index];
+
+        public IEnumerator<T> GetEnumerator()
+        {
+            source.Cancel();
+            return items.GetEnumerator();
+        }
+
+        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
     }
 
     [Fact]

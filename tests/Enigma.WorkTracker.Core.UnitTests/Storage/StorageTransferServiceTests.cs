@@ -52,7 +52,7 @@ public sealed class StorageTransferServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task ACopy_WritesEachCollectionOnce()
+    public async Task ACopy_IsOneWrite()
     {
         InMemoryWorkTrackerStore source = new();
         await Sample().InsertIntoAsync(source);
@@ -60,7 +60,31 @@ public sealed class StorageTransferServiceTests : IDisposable
 
         await new StorageTransferService().CopyAllAsync(source, target, Ct);
 
-        Assert.Equal([1, 1, 1, 1], target.Writes);
+        Assert.Equal(1, target.InsertedTogether);
+        Assert.Equal([0, 0, 0, 0], target.Writes);
+    }
+
+    [Fact]
+    public async Task ACopyThatFails_LeavesTheTargetEmpty_AndCanBeTriedAgain()
+    {
+        Data data = Sample();
+        InMemoryWorkTrackerStore source = new();
+        await data.InsertIntoAsync(source);
+        await using JsonWorkTrackerStore target = NewJson("target");
+        await target.InitializeAsync(Ct);
+
+        // A directory squatting on the last file makes its replacement fail, after the three others.
+        string squatter = Path.Combine(_directory, "target", "follow-ups.json");
+        Directory.CreateDirectory(squatter);
+        await Assert.ThrowsAsync<StorageException>(() => new StorageTransferService().CopyAllAsync(source, target, Ct));
+
+        Assert.Empty(await target.Projects.GetAllAsync(Ct));
+        Directory.Delete(squatter);
+        await using JsonWorkTrackerStore reopened = NewJson("target");
+        await reopened.InitializeAsync(Ct);
+        await new StorageTransferService().CopyAllAsync(source, reopened, Ct);
+        await data.AssertStoredInAsync(reopened);
+        Assert.Empty(Directory.GetFiles(Path.Combine(_directory, "target"), "*.tmp"));
     }
 
     [Theory]

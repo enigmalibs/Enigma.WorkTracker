@@ -43,6 +43,8 @@ internal class JsonFileCollection<T> : IRepository<T>
 
     public string FilePath => _filePath;
 
+    private string TemporaryPath => _filePath + ".tmp";
+
     public async Task InitializeAsync(CancellationToken cancellationToken = default)
     {
         await _lock.WaitAsync(cancellationToken).ConfigureAwait(false);
@@ -132,15 +134,7 @@ internal class JsonFileCollection<T> : IRepository<T>
         return ChangeAsync(
             stored =>
             {
-                foreach (T item in items)
-                {
-                    Guid id = _idOf(item);
-                    if (!stored.TryAdd(id, item))
-                    {
-                        throw new StorageException($"An item with the id {id:D} already exists in {_filePath}.");
-                    }
-                }
-
+                Add(stored, items);
                 return items.Count;
             },
             cancellationToken);
@@ -212,6 +206,42 @@ internal class JsonFileCollection<T> : IRepository<T>
                 return matching.Count;
             },
             cancellationToken);
+    }
+
+    /// <summary>
+    /// The first half of an insert that spans collections: everything that can take time or run out of space. The
+    /// other half is <see cref="IPendingChange.Commit"/>.
+    /// </summary>
+    public async Task<IPendingChange> PrepareInsertAsync(IReadOnlyCollection<T> items, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(items);
+
+        await _lock.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            OrderedDictionary<Guid, T> previous = RequireItems();
+            OrderedDictionary<Guid, T> changed = new(previous);
+            Add(changed, items);
+            await WriteTemporaryAsync(changed).ConfigureAwait(false);
+            return new PendingChange(this, previous, changed);
+        }
+        catch
+        {
+            _lock.Release();
+            throw;
+        }
+    }
+
+    private void Add(OrderedDictionary<Guid, T> stored, IReadOnlyCollection<T> items)
+    {
+        foreach (T item in items)
+        {
+            Guid id = _idOf(item);
+            if (!stored.TryAdd(id, item))
+            {
+                throw new StorageException($"An item with the id {id:D} already exists in {_filePath}.");
+            }
+        }
     }
 
     /// <summary>
@@ -304,23 +334,43 @@ internal class JsonFileCollection<T> : IRepository<T>
     // Not cancellable once started: a half-applied write would leave memory and disk out of step.
     private async Task WriteAsync(OrderedDictionary<Guid, T> items)
     {
-        string tmp = _filePath + ".tmp";
+        await WriteTemporaryAsync(items).ConfigureAwait(false);
+        ReplaceFile();
+    }
+
+    private async Task WriteTemporaryAsync(OrderedDictionary<Guid, T> items)
+    {
         try
         {
             JsonEnvelope<T> envelope = new() { SchemaVersion = CurrentSchemaVersion, Items = [.. items.Values] };
-            FileStream stream = new(tmp, FileMode.Create, FileAccess.Write, FileShare.None, 4096, useAsync: true);
+            FileStream stream = new(TemporaryPath, FileMode.Create, FileAccess.Write, FileShare.None, 4096, useAsync: true);
             await using (stream.ConfigureAwait(false))
             {
                 await JsonSerializer.SerializeAsync(stream, envelope, JsonWorkTrackerStore.SerializerOptions, CancellationToken.None).ConfigureAwait(false);
             }
-
-            File.Move(tmp, _filePath, overwrite: true);
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or NotSupportedException)
         {
-            TryDelete(tmp);
-            throw new StorageException($"The file {_filePath} could not be written: {exception.Message}", exception);
+            throw NotWritten(exception);
         }
+    }
+
+    private void ReplaceFile()
+    {
+        try
+        {
+            File.Move(TemporaryPath, _filePath, overwrite: true);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or NotSupportedException)
+        {
+            throw NotWritten(exception);
+        }
+    }
+
+    private StorageException NotWritten(Exception exception)
+    {
+        TryDelete(TemporaryPath);
+        return new StorageException($"The file {_filePath} could not be written: {exception.Message}", exception);
     }
 
     private void TryDelete(string path)
@@ -335,6 +385,44 @@ internal class JsonFileCollection<T> : IRepository<T>
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
             _logger.LogDebug(exception, "The temporary file {File} could not be removed.", path);
+        }
+    }
+
+    private sealed class PendingChange(JsonFileCollection<T> collection, OrderedDictionary<Guid, T> previous, OrderedDictionary<Guid, T> changed) : IPendingChange
+    {
+        private bool _isCommitted;
+
+        public void Commit()
+        {
+            collection.ReplaceFile();
+            collection._items = changed;
+            _isCommitted = true;
+        }
+
+        public async Task UndoAsync()
+        {
+            if (!_isCommitted)
+            {
+                return;
+            }
+
+            _isCommitted = false;
+            collection._items = previous;
+            try
+            {
+                await collection.WriteAsync(previous).ConfigureAwait(false);
+            }
+            catch (StorageException exception)
+            {
+                // The failure being undone is the one to report.
+                collection._logger.LogError(exception, "{File} could not be put back as it was.", collection._filePath);
+            }
+        }
+
+        public void Dispose()
+        {
+            collection.TryDelete(collection.TemporaryPath);
+            collection._lock.Release();
         }
     }
 }

@@ -124,7 +124,7 @@
 | CODE-REVIEW-0297 | [Medium] Bulk writes one at a time       | DONE   | docs/plan/CODE-REVIEW-0297.md |
 | - PHASE01        | Batch members on the repositories        | DONE   | (in CODE-REVIEW-0297.md)      |
 | - PHASE02        | Use them in import, copy and delete      | DONE   | (in CODE-REVIEW-0297.md)      |
-| CODE-REVIEW-2587 | [Medium] Failed storage copy left half   | TODO   | docs/plan/CODE-REVIEW-2587.md |
+| CODE-REVIEW-2587 | [Medium] Failed storage copy left half   | DONE   | docs/plan/CODE-REVIEW-2587.md |
 | CODE-REVIEW-12F9 | [Medium] Queries load whole tables       | TODO   | docs/plan/CODE-REVIEW-12F9.md |
 | - PHASE01        | Scoped queries on the repositories       | TODO   | (in CODE-REVIEW-12F9.md)      |
 | - PHASE02        | Services and topic page use them         | TODO   | (in CODE-REVIEW-12F9.md)      |

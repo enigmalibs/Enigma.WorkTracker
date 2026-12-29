@@ -1,6 +1,6 @@
 # CODE-REVIEW-2587 — [Medium] Failed storage copy left half
 
-**Status:** TODO
+**Status:** DONE
 **Type:** CODE-REVIEW
 **Branch:** `review/code-review-2587-atomic-copy`
 **Run:** review/2026-12-29-solution-review-fixes

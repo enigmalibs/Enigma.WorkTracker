@@ -3,6 +3,7 @@
              xmlns:vm="using:Enigma.WorkTracker.Desktop.ViewModels.Pages"
              xmlns:projects="using:Enigma.WorkTracker.Desktop.ViewModels.Projects"
              xmlns:controls="using:Enigma.WorkTracker.Desktop.Controls"
+             xmlns:views="using:Enigma.WorkTracker.Desktop.Views"
              xmlns:ei="https://github.com/josueclement/Enigma.Icons"
              x:Class="Enigma.WorkTracker.Desktop.Views.Pages.ProjectsPageView"
              x:DataType="vm:ProjectsPageViewModel">
@@ -61,7 +62,7 @@
     <!-- A project tile's header row: drag grip, caret, name, counts, New topic. -->
     <DataTemplate x:Key="ProjectHeader" x:DataType="projects:ProjectNodeViewModel">
       <!-- A click expands or collapses the tile; a right click, or the menu key, opens its menu. -->
-      <Grid Classes="tile-header"
+      <Grid views:ReorderPart.IsHandle="True"
             Background="Transparent"
             Margin="12"
             Tapped="OnProjectHeaderTapped"
@@ -150,6 +151,8 @@
         </Panel>
         <!-- A click opens the topic; a right click, or the menu key, opens its menu; a drag moves it. -->
         <controls:WorkCard Classes="topic-card"
+                           views:ReorderPart.IsHandle="True"
+                           views:ReorderPart.IsTile="True"
                            Margin="0,0,0,6"
                            Classes.archived="{Binding IsArchived}"
                            Classes.muted="{Binding IsArchived}"
@@ -276,7 +279,7 @@
         </Button>
       </StackPanel>
       <ScrollViewer x:Name="ProjectScroll" Classes="page-list" IsVisible="{Binding !IsEmpty}">
-        <ItemsControl x:Name="ProjectList" ItemsSource="{Binding Projects}" Margin="0,6">
+        <ItemsControl x:Name="ProjectList" views:ReorderPart.IsList="True" ItemsSource="{Binding Projects}" Margin="0,6">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="projects:ProjectNodeViewModel">
               <StackPanel>
@@ -288,12 +291,16 @@
                              RadiusX="8"
                              RadiusY="8" />
                 </Panel>
-                <Border Classes="card project-tile" Classes.archived="{Binding IsArchived}" Padding="0" Margin="0,0,0,8">
+                <Border Classes="card project-tile"
+                        views:ReorderPart.IsTile="True"
+                        Classes.archived="{Binding IsArchived}"
+                        Padding="0"
+                        Margin="0,0,0,8">
                   <StackPanel>
                     <ContentControl Content="{Binding}" ContentTemplate="{StaticResource ProjectHeader}" />
                     <StackPanel IsVisible="{Binding IsExpanded}" Margin="12,0,12,12" Spacing="8">
                       <controls:MarkdownView MaxHeight="160" IsVisible="{Binding HasDescription}" Markdown="{Binding Description}" />
-                      <ItemsControl Classes="topic-list"
+                      <ItemsControl views:ReorderPart.IsList="True"
                                     ItemsSource="{Binding Topics}"
                                     ItemTemplate="{StaticResource TopicRow}"
                                     IsVisible="{Binding HasTopics}" />

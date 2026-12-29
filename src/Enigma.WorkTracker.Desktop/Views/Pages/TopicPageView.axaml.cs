@@ -206,7 +206,7 @@ public partial class TopicPageView : UserControl
             return;
         }
 
-        SettingsCardExpander? card = source as SettingsCardExpander ?? source.FindAncestorOfType<SettingsCardExpander>();
+        SettingsCardExpander? card = source.FindAncestorOfType<SettingsCardExpander>(includeSelf: true);
         if (card is null || (card.Content is Visual content && (ReferenceEquals(content, source) || content.IsVisualAncestorOf(source))))
         {
             return;

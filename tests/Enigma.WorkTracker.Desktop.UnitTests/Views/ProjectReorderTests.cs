@@ -12,6 +12,7 @@ using Enigma.WorkTracker.Desktop.Navigation;
 using Enigma.WorkTracker.Desktop.UnitTests.Headless;
 using Enigma.WorkTracker.Desktop.ViewModels.Pages;
 using Enigma.WorkTracker.Desktop.ViewModels.Projects;
+using Enigma.WorkTracker.Desktop.Views;
 using Enigma.WorkTracker.Desktop.Views.Pages;
 using Xunit;
 
@@ -44,6 +45,23 @@ public sealed class ProjectReorderTests(HeadlessSession session)
         },
         TestContext.Current.CancellationToken);
 
+    [Fact]
+    public Task AClick_OnAProjectsHeader_OrOnItsCaret_TogglesTheTileOnce() => session.RunAsync(
+        async shell =>
+        {
+            ProjectNodeViewModel project = (await OpenAsync(shell)).Projects.First(p => p.Name == "ERP");
+            Control header = Assert.IsAssignableFrom<Control>(Handle(shell, "ERP"));
+            Button caret = header.GetVisualDescendants().OfType<Button>().First();
+            Assert.True(project.IsExpanded);
+
+            Click(shell, header);
+            Assert.False(project.IsExpanded);
+
+            Click(shell, caret);
+            Assert.True(project.IsExpanded);
+        },
+        TestContext.Current.CancellationToken);
+
     /// <summary>ERP with the topics Invoices and Payroll, then Website.</summary>
     private static async Task<ProjectsPageViewModel> OpenAsync(HeadlessShell shell)
     {
@@ -73,6 +91,13 @@ public sealed class ProjectReorderTests(HeadlessSession session)
         Assert.False(Ghost(shell).IsVisible);
     }
 
+    private static void Click(HeadlessShell shell, Control control)
+    {
+        Point point = PointOf(shell, control, 0.5);
+        shell.Window.MouseDown(point, MouseButton.Left);
+        shell.Window.MouseUp(point, MouseButton.Left);
+    }
+
     private static ItemsControl Ghost(HeadlessShell shell)
         => shell.Window.GetVisualDescendants().OfType<ItemsControl>().Single(list => list.Name == "DragGhost");
 
@@ -85,12 +110,12 @@ public sealed class ProjectReorderTests(HeadlessSession session)
     }
 
     /// <summary>What the drag starts on: a project's header, a topic's card.</summary>
-    private static Control? Handle(HeadlessShell shell, string name) => Part(shell, name, "tile-header", "topic-card");
+    private static Control? Handle(HeadlessShell shell, string name) => Part(shell, name, ReorderPart.GetIsHandle);
 
     /// <summary>The whole row: an expanded project is taller than its header.</summary>
-    private static Control? Tile(HeadlessShell shell, string name) => Part(shell, name, "project-tile", "topic-card");
+    private static Control? Tile(HeadlessShell shell, string name) => Part(shell, name, ReorderPart.GetIsTile);
 
-    private static Control? Part(HeadlessShell shell, string name, params string[] classes)
+    private static Control? Part(HeadlessShell shell, string name, Func<Control, bool> isPart)
         => shell.Window.GetVisualDescendants().OfType<Control>()
-            .FirstOrDefault(control => control.DataContext is WorkspaceNodeViewModel node && node.Name == name && classes.Any(control.Classes.Contains));
+            .FirstOrDefault(control => control.DataContext is WorkspaceNodeViewModel node && node.Name == name && isPart(control));
 }

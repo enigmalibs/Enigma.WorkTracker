@@ -1,6 +1,6 @@
 # CODE-REVIEW-69FE — [Medium] Code-behind reads templates
 
-**Status:** TODO
+**Status:** DONE
 **Type:** CODE-REVIEW
 **Branch:** `review/code-review-69fe-drag-parts`
 **Run:** review/2026-12-29-solution-review-fixes

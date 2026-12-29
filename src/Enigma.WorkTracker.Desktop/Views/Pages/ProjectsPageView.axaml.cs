@@ -9,7 +9,6 @@ using Avalonia.Controls.Templates;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
-using Enigma.WorkTracker.Desktop.Controls;
 using Enigma.WorkTracker.Desktop.ViewModels.Pages;
 using Enigma.WorkTracker.Desktop.ViewModels.Projects;
 
@@ -104,12 +103,13 @@ public partial class ProjectsPageView : UserControl
         base.OnDetachedFromVisualTree(e);
     }
 
-    // A click anywhere on a tile's header, outside its buttons, expands or collapses the tile.
+    // A click anywhere on a tile's header does what its caret does. The caret and the other buttons act by themselves.
     private void OnProjectHeaderTapped(object? sender, TappedEventArgs e)
     {
-        if (!IsInButton(e.Source, sender) && sender is Control { DataContext: ProjectNodeViewModel project })
+        if (sender is Control { DataContext: ProjectNodeViewModel project } header
+            && !((e.Source as Visual)?.FindAncestorOfType<Button>(includeSelf: true) is { } button && header.IsVisualAncestorOf(button)))
         {
-            project.IsExpanded = !project.IsExpanded;
+            project.ToggleExpandedCommand.Execute(null);
         }
     }
 
@@ -265,7 +265,7 @@ public partial class ProjectsPageView : UserControl
         _lifted = row;
         row.Classes.Set("dragged", true);
 
-        Point rowOrigin = Tile(row) is { } tile ? tile.TranslatePoint(default, DragLayer) ?? default : row.TranslatePoint(default, DragLayer) ?? default;
+        Point rowOrigin = (Tile(row) ?? row).TranslatePoint(default, DragLayer) ?? default;
         Point press = this.TranslatePoint(dragging.Origin, DragLayer) ?? rowOrigin;
 
         DragGhost.ItemTemplate = this.FindResource(dragging.Node.GhostTemplateKey) as IDataTemplate;
@@ -351,9 +351,9 @@ public partial class ProjectsPageView : UserControl
     private static double UnopenedHeight(ContentPresenter row)
         => Tile(row) is { } tile ? tile.Bounds.Height + tile.Margin.Top + tile.Margin.Bottom : row.Bounds.Height;
 
-    // A row's tile, between its two dashed tiles: a project's Border, a topic's card.
+    // A row's own tile: it comes before those of the rows inside it.
     private static Control? Tile(ContentPresenter row)
-        => row.Child is StackPanel { Children.Count: 3 } panel ? panel.Children[1] : null;
+        => row.GetVisualDescendants().OfType<Control>().FirstOrDefault(ReorderPart.GetIsTile);
 
     // A list's realized containers, in list order.
     private static List<ContentPresenter> Rows(ItemsControl list)
@@ -380,58 +380,24 @@ public partial class ProjectsPageView : UserControl
     }
 
     // The row a press landed on and its list, unless it landed on one of the row's buttons.
-    private PendingDrag? RowAt(object? source)
+    private static PendingDrag? RowAt(object? source)
     {
-        if (source is not Visual visual)
+        foreach (Control ancestor in (source as Visual)?.GetSelfAndVisualAncestors().OfType<Control>() ?? [])
         {
-            return null;
-        }
-
-        foreach (Visual ancestor in visual.GetSelfAndVisualAncestors())
-        {
-            if (ancestor is Button || ReferenceEquals(ancestor, ProjectList))
+            if (ancestor is Button || ReorderPart.GetIsList(ancestor))
             {
                 return null;
             }
 
-            if (ancestor is WorkCard { DataContext: TopicNodeViewModel topic } row
-                && row.Classes.Contains("topic-card")
-                && row.GetVisualAncestors().OfType<ItemsControl>().FirstOrDefault(list => list.Classes.Contains("topic-list")) is { } topics)
+            if (ReorderPart.GetIsHandle(ancestor)
+                && ancestor.DataContext is WorkspaceNodeViewModel node
+                && ancestor.GetVisualAncestors().OfType<ItemsControl>().FirstOrDefault(ReorderPart.GetIsList) is { } list)
             {
-                return new PendingDrag(topic, topics, default);
-            }
-
-            if (ancestor is Grid { DataContext: ProjectNodeViewModel project } header && header.Classes.Contains("tile-header"))
-            {
-                return new PendingDrag(project, ProjectList, default);
+                return new PendingDrag(node, list, default);
             }
         }
 
         return null;
-    }
-
-    // Whether the event came from a button of the row: the walk stops at the row itself.
-    private static bool IsInButton(object? source, object? row)
-    {
-        if (source is not Visual visual)
-        {
-            return false;
-        }
-
-        foreach (Visual ancestor in visual.GetSelfAndVisualAncestors())
-        {
-            if (ReferenceEquals(ancestor, row))
-            {
-                return false;
-            }
-
-            if (ancestor is Button)
-            {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     /// <summary>A press on a row, and, once it has moved far enough, the row being carried.</summary>

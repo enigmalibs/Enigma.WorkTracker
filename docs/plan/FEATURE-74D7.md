@@ -137,7 +137,7 @@ set to the API key; the user switches to the subscription if they want it.
 
 ## PHASE02 — Claude Code started with the sign-in
 
-**Status:** TODO
+**Status:** DONE
 **Branch:** `feature/feature-74d7-phase02-launch-with-sign-in`
 
 ### Steps

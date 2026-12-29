@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Enigma.WorkTracker.Assistant.Cli;
 using Enigma.WorkTracker.Assistant.UnitTests.Fakes;
 using Enigma.WorkTracker.Core;
+using Enigma.WorkTracker.Core.Settings;
 using Xunit;
 
 namespace Enigma.WorkTracker.Assistant.UnitTests.Cli;
@@ -12,6 +13,7 @@ namespace Enigma.WorkTracker.Assistant.UnitTests.Cli;
 public sealed class ClaudeCliStatusServiceTests : IDisposable
 {
     private const string Exe = @"C:\Users\me\.local\bin\claude.exe";
+    private const string Key = "sk-ant-api03-test-key";
 
     // The shape of `claude auth status` on the build machine, with placeholder identity fields that must be ignored.
     private const string SignedIn = """
@@ -39,15 +41,17 @@ public sealed class ClaudeCliStatusServiceTests : IDisposable
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
-    private ClaudeCliStatusService Create(string? executable = Exe, TimeSpan? timeout = null)
-        => new(new StubLocator(executable), _runner, _paths, timeout ?? TimeSpan.FromSeconds(15));
+    // Checked for the subscription unless the test says otherwise: the only check there was before the API key.
+    private ClaudeCliStatusService Create(string? executable = Exe, TimeSpan? timeout = null, AssistantSignIn? signIn = null)
+        => new(new ClaudeCliLauncher(new StubClaudeCliLocator(executable), _runner, _paths, new StubSignInService(signIn)), timeout ?? TimeSpan.FromSeconds(15));
 
     [Fact]
     public async Task NotInstalled_RunsNothing()
     {
         ClaudeCliStatus status = await Create(executable: null).GetStatusAsync(Ct);
 
-        Assert.Equal(new ClaudeCliStatus(false, null, null, false, null, null, null), status);
+        Assert.Equal(new ClaudeCliStatus(false, null, null, AssistantAuthentication.Subscription, false, null, null, null, null), status);
+        Assert.False(status.IsReady);
         Assert.Empty(_runner.Started);
     }
 
@@ -59,12 +63,14 @@ public sealed class ClaudeCliStatusServiceTests : IDisposable
 
         ClaudeCliStatus status = await Create().GetStatusAsync(Ct);
 
-        Assert.Equal(new ClaudeCliStatus(true, Exe, "2.1.346", true, "claude.ai", "team", null), status);
+        Assert.Equal(new ClaudeCliStatus(true, Exe, "2.1.346", AssistantAuthentication.Subscription, true, "claude.ai", "team", null, null), status);
+        Assert.True(status.IsReady);
         Assert.DoesNotContain("example", status.ToString(), StringComparison.OrdinalIgnoreCase);
         Assert.Equal(["--version"], _runner.Started[0].Arguments);
         Assert.Equal(["auth", "status"], _runner.Started[1].Arguments);
         Assert.All(_runner.Started, spec => Assert.Equal(_paths.AssistantDirectory, spec.WorkingDirectory));
         Assert.All(_runner.Started, spec => Assert.Contains("ANTHROPIC_API_KEY", spec.RemovedEnvironmentVariables));
+        Assert.All(_runner.Started, spec => Assert.Empty(spec.EnvironmentVariables));
         Assert.All(_runner.Processes, process => Assert.True(process.IsDisposed));
     }
 
@@ -76,7 +82,74 @@ public sealed class ClaudeCliStatusServiceTests : IDisposable
 
         ClaudeCliStatus status = await Create().GetStatusAsync(Ct);
 
-        Assert.Equal(new ClaudeCliStatus(true, Exe, "2.1.346", false, "none", null, null), status);
+        Assert.Equal(new ClaudeCliStatus(true, Exe, "2.1.346", AssistantAuthentication.Subscription, false, "none", null, null, null), status);
+        Assert.False(status.IsReady);
+    }
+
+    [Fact]
+    public async Task AnApiKey_IsReady_AndOnlyTheVersionIsAsked_WithoutTheKey()
+    {
+        _runner.Enqueue(["2.1.358 (Claude Code)"]);
+
+        ClaudeCliStatus status = await Create(signIn: StubSignInService.WithKey(Key)).GetStatusAsync(Ct);
+
+        Assert.Equal(new ClaudeCliStatus(true, Exe, "2.1.358", AssistantAuthentication.ApiKey, true, "api_key", null, null, null), status);
+        Assert.True(status.IsReady);
+        ProcessSpec spec = Assert.Single(_runner.Started);
+        Assert.Equal(["--version"], spec.Arguments);
+        Assert.Empty(spec.EnvironmentVariables);
+        Assert.Contains("ANTHROPIC_API_KEY", spec.RemovedEnvironmentVariables);
+        Assert.DoesNotContain(Key, status.ToString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task AnApiKeySignIn_WithoutAKey_IsNotSignedIn_AndSaysWhy()
+    {
+        _runner.Enqueue(["2.1.358 (Claude Code)"]);
+
+        ClaudeCliStatus status = await Create(signIn: StubSignInService.WithoutKey).GetStatusAsync(Ct);
+
+        Assert.Equal(
+            new ClaudeCliStatus(true, Exe, "2.1.358", AssistantAuthentication.ApiKey, false, null, null, AssistantSignInService.NoApiKeyMessage, null),
+            status);
+        Assert.False(status.IsReady);
+        Assert.Single(_runner.Started);
+    }
+
+    [Fact]
+    public async Task NotInstalled_StillSaysWhatTheSignInLacks()
+    {
+        ClaudeCliStatus status = await Create(executable: null, signIn: StubSignInService.WithoutKey).GetStatusAsync(Ct);
+
+        Assert.Equal(new ClaudeCliStatus(false, null, null, AssistantAuthentication.ApiKey, false, null, null, AssistantSignInService.NoApiKeyMessage, null), status);
+        Assert.Empty(_runner.Started);
+    }
+
+    [Fact]
+    public async Task AnApiKey_WithAVersionThatCannotBeRead_KeepsTheProblem()
+    {
+        _runner.Enqueue([]);
+
+        ClaudeCliStatus status = await Create(signIn: StubSignInService.WithKey(Key)).GetStatusAsync(Ct);
+
+        Assert.Equal("Claude Code did not report its version.", status.Problem);
+        Assert.True(status.IsLoggedIn);
+    }
+
+    [Theory]
+    [InlineData(AssistantAuthentication.Subscription, true, true, "claude.ai", true)]
+    [InlineData(AssistantAuthentication.ApiKey, true, true, "api_key", true)]
+    [InlineData(AssistantAuthentication.Subscription, true, true, "api_key", false)]   // Claude Code is signed in with something else
+    [InlineData(AssistantAuthentication.Subscription, true, true, "oauth_token", false)]
+    [InlineData(AssistantAuthentication.ApiKey, true, true, "claude.ai", false)]
+    [InlineData(AssistantAuthentication.Subscription, true, false, "claude.ai", false)]
+    [InlineData(AssistantAuthentication.ApiKey, true, false, null, false)]
+    [InlineData(AssistantAuthentication.Subscription, false, true, "claude.ai", false)]
+    public void IsReady_NeedsTheSignInThatWasChosen(AssistantAuthentication authentication, bool installed, bool loggedIn, string? authMethod, bool ready)
+    {
+        ClaudeCliStatus status = new(installed, Exe, "2.1.358", authentication, loggedIn, authMethod, null, null, null);
+
+        Assert.Equal(ready, status.IsReady);
     }
 
     [Theory]
@@ -127,7 +200,9 @@ public sealed class ClaudeCliStatusServiceTests : IDisposable
     [Fact]
     public async Task AnExecutableThatCannotStart_IsAProblem()
     {
-        ClaudeCliStatus status = await new ClaudeCliStatusService(new StubLocator(Exe), new ThrowingRunner(), _paths).GetStatusAsync(Ct);
+        ClaudeCliLauncher launcher = new(new StubClaudeCliLocator(Exe), new ThrowingRunner(), _paths, new StubSignInService());
+
+        ClaudeCliStatus status = await new ClaudeCliStatusService(launcher).GetStatusAsync(Ct);
 
         Assert.True(status.IsInstalled);
         Assert.False(status.IsLoggedIn);
@@ -142,11 +217,6 @@ public sealed class ClaudeCliStatusServiceTests : IDisposable
         cancellation.CancelAfter(100);
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => Create().GetStatusAsync(cancellation.Token));
-    }
-
-    private sealed class StubLocator(string? executable) : IClaudeCliLocator
-    {
-        public string? Locate() => executable;
     }
 
     private sealed class ThrowingRunner : IProcessRunner

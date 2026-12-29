@@ -19,6 +19,7 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<IAssistantSignInService, AssistantSignInService>();
             services.AddSingleton<IClaudeCliLocator, ClaudeCliLocator>();
             services.AddSingleton<IProcessRunner, SystemProcessRunner>();
+            services.AddSingleton<IClaudeCliLauncher, ClaudeCliLauncher>();
             services.AddSingleton<IAssistantClient, ClaudeCliAssistantClient>();
             services.AddSingleton<IClaudeCliStatusService, ClaudeCliStatusService>();
             services.AddSingleton<IAssistantWorkspaceToolService, AssistantWorkspaceToolService>();

@@ -5,6 +5,9 @@ internal static class Fixtures
 {
     public const string Init = """{"type":"system","subtype":"init","session_id":"a2ea0000-0000-0000-0000-000000000001","tools":["mcp__worktracker__create_task"],"mcp_servers":[{"name":"worktracker","status":"connected","source":"dynamic"}],"model":"claude-haiku-5-5","apiKeySource":"none","claude_code_version":"2.1.346"}""";
 
+    /// <summary>The <c>init</c> line of a turn whose process held an <c>ANTHROPIC_API_KEY</c>.</summary>
+    public const string InitWithApiKey = """{"type":"system","subtype":"init","session_id":"a2ea0000-0000-0000-0000-000000000001","tools":["mcp__worktracker__create_task"],"mcp_servers":[{"name":"worktracker","status":"connected","source":"dynamic"}],"model":"claude-haiku-5-5","apiKeySource":"ANTHROPIC_API_KEY","claude_code_version":"2.1.346"}""";
+
     public const string Status = """{"type":"system","subtype":"status","status":"requesting","session_id":"a2ea0000-0000-0000-0000-000000000001"}""";
 
     public const string MessageStart = """{"type":"stream_event","event":{"type":"message_start"},"session_id":"a2ea0000-0000-0000-0000-000000000001","parent_tool_use_id":null}""";

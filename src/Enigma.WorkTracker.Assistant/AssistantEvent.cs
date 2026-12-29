@@ -9,7 +9,7 @@ public abstract record AssistantEvent;
 public sealed record McpServerState(string Name, string Status);
 
 /// <summary>The turn started: its session, model, how it is billed and which MCP servers it reached.</summary>
-/// <param name="ApiKeySource"><c>none</c> when the Claude subscription login is used.</param>
+/// <param name="ApiKeySource"><c>none</c> when the Claude subscription login is used; <c>ANTHROPIC_API_KEY</c> when the saved API key is.</param>
 public sealed record SessionInitialized(string SessionId, string? Model, string? ApiKeySource, IReadOnlyList<McpServerState> McpServers) : AssistantEvent;
 
 /// <summary>A piece of the answer's text.</summary>

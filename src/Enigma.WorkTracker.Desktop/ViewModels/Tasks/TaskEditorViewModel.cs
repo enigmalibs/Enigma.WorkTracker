@@ -13,7 +13,7 @@ using Enigma.WorkTracker.Desktop.Presentation;
 namespace Enigma.WorkTracker.Desktop.ViewModels.Tasks;
 
 /// <summary>The form of the task editor page: one task's values, validated as they are typed.</summary>
-public sealed class TaskEditorViewModel : ObservableValidator
+public sealed class TaskEditorViewModel : ObservableValidator, IEditorForm
 {
     private const int MaxTagSuggestions = 12;
 

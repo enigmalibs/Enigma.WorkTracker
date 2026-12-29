@@ -16,7 +16,7 @@ namespace Enigma.WorkTracker.Desktop.ViewModels.FollowUps;
 /// The form of the follow-up editor page. The date is entered as a day, an optional time and an "approximate"
 /// flag; <see cref="FollowUpDate.Compose"/> turns them into the stored date and precision.
 /// </summary>
-public sealed class FollowUpEditorViewModel : ObservableValidator
+public sealed class FollowUpEditorViewModel : ObservableValidator, IEditorForm
 {
     private readonly IWorkspaceService _workspace;
     private readonly TimeProvider _time;

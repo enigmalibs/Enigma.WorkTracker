@@ -20,11 +20,14 @@ public sealed class ProjectsPageViewModelTests : IDisposable
     private readonly FakeWorkspaceEditor _editor = new();
     private readonly RecordingFeedback _feedback = new();
     private readonly RecordingLogger<PageReloader> _log = new();
+    private readonly FakePageNavigator _navigator = new();
+    private readonly ManualTimeProvider _time = new();
+    private readonly QueuedDispatcher _dispatcher = new();
 
     public void Dispose() => _data.Dispose();
 
     private ProjectsPageViewModel Create(IWorkspaceService? workspace = null)
-        => new(workspace ?? _data.Workspace, new ProjectsPageActions(_editor, _editor), new PageReloaderFactory(_data.Notifier, new UiTimerFactory(new ManualTimeProvider(), new QueuedDispatcher()), _feedback, _log), new FakePageNavigator());
+        => new(workspace ?? _data.Workspace, new ProjectsPageActions(_editor, _editor), new PageReloaderFactory(_data.Notifier, new UiTimerFactory(_time, _dispatcher), _feedback, _log), _navigator);
 
     [Fact]
     public void AReloadNobodyAwaits_ShowsAnUnexpectedFailure()
@@ -114,6 +117,46 @@ public sealed class ProjectsPageViewModelTests : IDisposable
         Assert.Empty(_editor.Calls);
     }
 
+    [Fact]
+    public async Task ThePage_SaysWhenThereIsNoProject_AndFollowsTheData()
+    {
+        ProjectsPageViewModel page = Create();
+        await page.OnAppearingAsync();
+        Assert.True(page.IsEmpty);
+        Assert.False(page.ExportCommand.CanExecute(null));
+
+        await _data.Projects.CreateAsync(new ProjectDraft { Name = "ERP" }, TestContext.Current.CancellationToken);
+        _time.Advance(PageReloaderFactory.Delay);
+        _dispatcher.Run();
+
+        Assert.Equal(["ERP"], page.Projects.Select(project => project.Name));
+        Assert.False(page.IsEmpty);
+        Assert.True(page.ExportCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public async Task ArchivedTopics_AreListedOnDemand_AndACollapsedProjectStaysSo()
+    {
+        ProjectsPageViewModel page = await CreateWithTopicsAsync();
+        page.Projects.First().IsExpanded = false;
+
+        page.ShowArchived = true;
+
+        ProjectNodeViewModel project = Assert.Single(page.Projects);
+        Assert.Equal(["One", "Two", "Three"], project.Topics.Select(topic => topic.Name));
+        Assert.False(project.IsExpanded);
+    }
+
+    [Fact]
+    public async Task OpeningATopic_GoesToItsPage()
+    {
+        ProjectsPageViewModel page = await CreateWithTopicsAsync();
+
+        page.OpenTopicCommand.Execute(page.Projects.First().Topics.First());
+
+        Assert.Equal(["Topic"], _navigator.Visited);
+    }
+
     /// <summary>One project with the topics One, Two (archived) and Three.</summary>
     private async Task<ProjectsPageViewModel> CreateWithTopicsAsync()
     {
@@ -127,11 +170,5 @@ public sealed class ProjectsPageViewModelTests : IDisposable
         ProjectsPageViewModel page = Create();
         await page.OnAppearingAsync();
         return page;
-    }
-
-    private sealed class FailingWorkspace(Exception failure) : IWorkspaceService
-    {
-        public Task<WorkspaceOverview> GetOverviewAsync(bool includeArchived = false, CancellationToken cancellationToken = default)
-            => Task.FromException<WorkspaceOverview>(failure);
     }
 }

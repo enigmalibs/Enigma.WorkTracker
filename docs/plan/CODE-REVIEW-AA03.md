@@ -1,6 +1,6 @@
 # CODE-REVIEW-AA03 — [Medium] ViewModels tied to Avalonia
 
-**Status:** IN PROGRESS
+**Status:** DONE
 **Type:** CODE-REVIEW
 **Branch:** one per phase — `review/code-review-aa03-phase01-ui-dispatcher`, `review/code-review-aa03-phase02-view-types`, `review/code-review-aa03-phase03-page-viewmodel-tests`
 **Run:** review/2026-12-29-solution-review-fixes
@@ -88,7 +88,7 @@ Line numbers are those of the review (`develop @ 58fb80e`); earlier items of thi
 
 ## PHASE03 — Tests of the page ViewModels
 
-**Status:** TODO
+**Status:** DONE
 
 ### Steps
 

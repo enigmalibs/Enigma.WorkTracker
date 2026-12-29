@@ -1,22 +1,25 @@
 using System;
 using System.Threading.Tasks;
-using Avalonia.Threading;
 using Enigma.WorkTracker.Core.Services;
 using Enigma.WorkTracker.Desktop.Services;
 using Microsoft.Extensions.Logging;
 
 namespace Enigma.WorkTracker.Desktop.ViewModels.Pages;
 
-/// <summary>Makes the <see cref="PageReloader"/> of a page, which follows the data changes.</summary>
+/// <summary>Makes the <see cref="PageReloader"/> of a page, and has it follow the data changes: a burst of them is one load.</summary>
 public sealed class PageReloaderFactory
 {
+    internal static readonly TimeSpan Delay = TimeSpan.FromMilliseconds(150);
+
     private readonly IDataChangeNotifier _notifier;
+    private readonly UiTimerFactory _timers;
     private readonly IUserFeedback _feedback;
     private readonly ILogger<PageReloader> _logger;
 
-    public PageReloaderFactory(IDataChangeNotifier notifier, IUserFeedback feedback, ILogger<PageReloader> logger)
+    public PageReloaderFactory(IDataChangeNotifier notifier, UiTimerFactory timers, IUserFeedback feedback, ILogger<PageReloader> logger)
     {
         _notifier = notifier;
+        _timers = timers;
         _feedback = feedback;
         _logger = logger;
     }
@@ -27,10 +30,17 @@ public sealed class PageReloaderFactory
     /// <param name="followsChanges">Whether a data change reloads the page now; always when left out.</param>
     public PageReloader Create(Func<Task<string?>> load, string headline, Func<bool>? followsChanges = null)
     {
-        PageReloader reloader = new(load, headline, followsChanges ?? (() => true), _feedback, _logger);
+        PageReloader reloader = new(load, headline, _feedback, _logger);
+        UiTimer settled = _timers.Create(() =>
+        {
+            if (followsChanges?.Invoke() ?? true)
+            {
+                reloader.Start();
+            }
+        });
 
         // Any thread: the assistant changes data from its own threads.
-        _notifier.Changed += (_, _) => Dispatcher.UIThread.Post(reloader.OnDataChanged);
+        _notifier.Changed += (_, _) => settled.StartOnce(Delay);
         return reloader;
     }
 }

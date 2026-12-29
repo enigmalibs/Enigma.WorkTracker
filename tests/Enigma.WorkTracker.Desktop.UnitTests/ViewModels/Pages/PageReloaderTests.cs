@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using Enigma.WorkTracker.Core.Storage;
 using Enigma.WorkTracker.Desktop.UnitTests.Fakes;
-using Enigma.WorkTracker.Desktop.UnitTests.Headless;
 using Enigma.WorkTracker.Desktop.ViewModels.Pages;
 using Microsoft.Extensions.Logging;
 using Xunit;
@@ -14,12 +13,8 @@ public sealed class PageReloaderTests
 {
     private readonly RecordingFeedback _feedback = new();
     private readonly RecordingLogger<PageReloader> _log = new();
-    private readonly HeadlessSession _session;
-    private bool _followsChanges = true;
 
-    public PageReloaderTests(HeadlessSession session) => _session = session;
-
-    private PageReloader Create(Func<Task<string?>> load) => new(load, "The page could not be loaded", () => _followsChanges, _feedback, _log);
+    private PageReloader Create(Func<Task<string?>> load) => new(load, "The page could not be loaded", _feedback, _log);
 
     [Fact]
     public async Task ALoad_ShowsThatItRuns_ThenWhyThereIsNothing()
@@ -106,30 +101,6 @@ public sealed class PageReloaderTests
         await reloader.ReloadAfterAsync(Task.FromResult(true));
         Assert.Equal(1, loads);
     }
-
-    [Fact]
-    public Task ABurstOfDataChanges_IsOneLoad_AndNoneOnAHiddenPage() => _session.RunAsync(
-        async shell =>
-        {
-            int loads = 0;
-            PageReloader reloader = Create(() => Count(ref loads));
-
-            for (int change = 0; change < 5; change++)
-            {
-                reloader.OnDataChanged();
-            }
-
-            Assert.Equal(0, loads);
-            await shell.WaitAsync(() => loads > 0, "the load after the changes");
-            await Task.Delay(PageReloader.Delay * 2, TestContext.Current.CancellationToken);
-            Assert.Equal(1, loads);
-
-            _followsChanges = false;
-            reloader.OnDataChanged();
-            await Task.Delay(PageReloader.Delay * 3, TestContext.Current.CancellationToken);
-            Assert.Equal(1, loads);
-        },
-        TestContext.Current.CancellationToken);
 
     private static Task<string?> Count(ref int loads)
     {

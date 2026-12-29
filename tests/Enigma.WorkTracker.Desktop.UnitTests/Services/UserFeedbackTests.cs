@@ -19,7 +19,7 @@ public sealed class UserFeedbackTests(HeadlessSession session)
         async shell =>
         {
             RecordingLogger<UserFeedback> log = new();
-            UserFeedback feedback = new(shell.Get<IInfoBarService>(), shell.Get<IContentDialogService>(), shell.Get<IOverlayService>(), log);
+            UserFeedback feedback = new(shell.Get<MessageBar>(), shell.Get<IContentDialogService>(), shell.Get<IOverlayService>(), log);
             InvalidOperationException failure = new("bad state");
 
             Task.FromException(failure).Observe(feedback, "The projects could not be loaded");

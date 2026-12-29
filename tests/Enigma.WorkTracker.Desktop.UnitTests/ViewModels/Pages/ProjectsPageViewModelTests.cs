@@ -24,7 +24,7 @@ public sealed class ProjectsPageViewModelTests : IDisposable
     public void Dispose() => _data.Dispose();
 
     private ProjectsPageViewModel Create(IWorkspaceService? workspace = null)
-        => new(workspace ?? _data.Workspace, new ProjectsPageActions(_editor, _editor), new PageReloaderFactory(_data.Notifier, _feedback, _log), new FakePageNavigator());
+        => new(workspace ?? _data.Workspace, new ProjectsPageActions(_editor, _editor), new PageReloaderFactory(_data.Notifier, new UiTimerFactory(new ManualTimeProvider(), new QueuedDispatcher()), _feedback, _log), new FakePageNavigator());
 
     [Fact]
     public void AReloadNobodyAwaits_ShowsAnUnexpectedFailure()

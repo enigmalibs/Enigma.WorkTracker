@@ -6,7 +6,6 @@ using System.Globalization;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Enigma.WorkTracker.Assistant;
@@ -37,7 +36,7 @@ public sealed class AssistantPanelViewModel : ObservableObject
 
     private readonly IAssistantConversation _conversation;
     private readonly IUserFeedback _feedback;
-    private readonly IAppSettingsStore _settings;
+    private readonly UiSettings _settings;
     private readonly IAssistantAppContext _appContext;
     private CancellationTokenSource? _turnCancellation;
     private Task? _turn;
@@ -47,7 +46,7 @@ public sealed class AssistantPanelViewModel : ObservableObject
     // Which account the last turn was billed to, as Claude Code reported it; null before the first turn.
     private bool? _usedApiKey;
 
-    public AssistantPanelViewModel(IAssistantConversation conversation, IUserFeedback feedback, IAppSettingsStore settings, IAssistantAppContext appContext)
+    public AssistantPanelViewModel(IAssistantConversation conversation, IUserFeedback feedback, UiSettings settings, IAssistantAppContext appContext)
     {
         _conversation = conversation;
         _feedback = feedback;
@@ -446,10 +445,7 @@ public sealed class AssistantPanelViewModel : ObservableObject
     private IEnumerable<QuestionViewModel> OpenQuestions()
         => Messages.Select(message => message.Question).OfType<QuestionViewModel>().Where(question => question.IsOpen);
 
-    // The store raises Changed on the thread that saved.
-    private void OnSettingsChanged(object? sender, EventArgs e) => Dispatcher.UIThread.Post(OnSettingsSaved);
-
-    private void OnSettingsSaved()
+    private void OnSettingsChanged(object? sender, EventArgs e)
     {
         AssistantSettings assistant = _settings.Current.Assistant;
         FileAccess = assistant.FileAccess;

@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Avalonia.Platform.Storage;
-using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Enigma.Avalonia.Desktop.Services;
@@ -27,14 +26,14 @@ public sealed class AssistantSettingsViewModel : ObservableObject
     internal const string ApiKeyReadyText = "Ready: the assistant uses your Anthropic API key.";
 
     private readonly IClaudeCliStatusService _status;
-    private readonly IAppSettingsStore _settings;
+    private readonly UiSettings _settings;
     private readonly IFileDialogService _files;
     private readonly IUserFeedback _feedback;
     private bool _loading;
     private bool _refreshAgain;
     private (AssistantAuthentication Authentication, string? ApiKey) _signIn;
 
-    public AssistantSettingsViewModel(IClaudeCliStatusService status, IAppSettingsStore settings, IFileDialogService files, IUserFeedback feedback)
+    public AssistantSettingsViewModel(IClaudeCliStatusService status, UiSettings settings, IFileDialogService files, IUserFeedback feedback)
     {
         _status = status;
         _settings = settings;
@@ -126,11 +125,9 @@ public sealed class AssistantSettingsViewModel : ObservableObject
 
     public AsyncRelayCommand AutoDetectCommand { get; }
 
-    // The store raises Changed on the thread that saved. A status shown for one sign-in says nothing of
-    // the other, so it is checked again when the sign-in or its key changes.
-    private void OnSettingsChanged(object? sender, EventArgs e) => Dispatcher.UIThread.Post(OnSignInMayHaveChanged);
-
-    private void OnSignInMayHaveChanged()
+    // A status shown for one sign-in says nothing of the other, so it is checked again when the sign-in or its
+    // key changes.
+    private void OnSettingsChanged(object? sender, EventArgs e)
     {
         AssistantSettings current = _settings.Current.Assistant;
         (AssistantAuthentication Authentication, string? ApiKey) signIn = (current.Authentication, current.ApiKey);

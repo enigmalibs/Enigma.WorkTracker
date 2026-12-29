@@ -39,11 +39,15 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<IThemeService, ThemeService>();
             services.AddSingleton<IAppRestarter, AppRestarter>();
             services.AddSingleton<IPathPicker, PathPicker>();
+            services.AddSingleton<IUiDispatcher, UiDispatcher>();
+            services.AddSingleton<UiTimerFactory>();
+            services.AddSingleton<UiSettings>();
+            services.AddSingleton<MessageBar>();
             services.AddSingleton<IUserFeedback, UserFeedback>();
             services.AddSingleton<UnhandledExceptionHandler>();
             services.AddSingleton<IPageNavigator, PageNavigator>();
             services.AddSingleton<StartupService>();
-            services.AddSingleton<ReminderFeedTriggers>();
+            services.AddSingleton<ReminderInvalidation>();
             services.AddSingleton<ReminderFeed>();
             services.AddSingleton<IFormDialogService, FormDialogService>();
             services.AddSingleton<IWorkspaceEditor, WorkspaceEditor>();

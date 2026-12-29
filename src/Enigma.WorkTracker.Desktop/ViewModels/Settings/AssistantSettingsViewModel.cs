@@ -79,7 +79,7 @@ public sealed class AssistantSettingsViewModel : ObservableObject
         {
             if (SetProperty(ref field, value) && !_loading && value is not null)
             {
-                _ = SaveAsync(_settings.Current.Assistant with { Model = value.Value });
+                Save(_settings.Current.Assistant with { Model = value.Value });
             }
         }
     }
@@ -93,7 +93,7 @@ public sealed class AssistantSettingsViewModel : ObservableObject
             if (SetProperty(ref field, value) && !_loading)
             {
                 string trimmed = value.Trim();
-                _ = SaveAsync(_settings.Current.Assistant with { ClaudeExecutablePath = trimmed.Length == 0 ? null : trimmed });
+                Save(_settings.Current.Assistant with { ClaudeExecutablePath = trimmed.Length == 0 ? null : trimmed });
             }
         }
     } = string.Empty;
@@ -212,20 +212,11 @@ public sealed class AssistantSettingsViewModel : ObservableObject
         await OnRefreshStatusAsync();
     }
 
-    private async Task SaveAsync(AssistantSettings updated)
+    private void Save(AssistantSettings updated)
     {
-        if (updated == _settings.Current.Assistant)
+        if (updated != _settings.Current.Assistant)
         {
-            return;
-        }
-
-        try
-        {
-            await _settings.SaveAsync(_settings.Current with { Assistant = updated });
-        }
-        catch (Exception exception)
-        {
-            _feedback.Error($"The assistant settings could not be saved: {exception.Message}", exception);
+            _settings.SaveAsync(_settings.Current with { Assistant = updated }).Observe(_feedback, "The assistant settings could not be saved");
         }
     }
 }

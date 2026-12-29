@@ -23,7 +23,7 @@ public sealed class ProjectsPageViewModel : ObservableObject, INavigationViewMod
     private readonly IWorkspaceService _workspace;
     private readonly IWorkspaceEditor _editor;
     private readonly IWorkspaceExchanger _exchanger;
-    private readonly IPageNavigator _navigator;
+    private readonly PageShell _shell;
     private readonly WorkspaceNodeCommands _nodeCommands;
     private DispatcherTimer? _reloadTimer;
     private bool _showArchived;
@@ -32,14 +32,15 @@ public sealed class ProjectsPageViewModel : ObservableObject, INavigationViewMod
     private Guid? _pendingReveal;
     private List<Guid> _allProjectIds = [];
 
-    public ProjectsPageViewModel(IWorkspaceService workspace, ProjectsPageActions actions, IDataChangeNotifier notifier, IPageNavigator navigator)
+    public ProjectsPageViewModel(IWorkspaceService workspace, ProjectsPageActions actions, IDataChangeNotifier notifier, PageShell shell)
     {
         ArgumentNullException.ThrowIfNull(actions);
         ArgumentNullException.ThrowIfNull(notifier);
+        ArgumentNullException.ThrowIfNull(shell);
         _workspace = workspace;
         _editor = actions.Editor;
         _exchanger = actions.Exchanger;
-        _navigator = navigator;
+        _shell = shell;
 
         RefreshCommand = new AsyncRelayCommand(ReloadAsync);
         NewProjectCommand = new AsyncRelayCommand(OnNewProjectAsync);
@@ -68,7 +69,7 @@ public sealed class ProjectsPageViewModel : ObservableObject, INavigationViewMod
         {
             if (SetProperty(ref _showArchived, value))
             {
-                _ = ReloadAsync();
+                StartReload();
             }
         }
     }
@@ -139,7 +140,9 @@ public sealed class ProjectsPageViewModel : ObservableObject, INavigationViewMod
     /// Moves a dragged project among the projects, or a dragged topic among its project's topics, into the gap
     /// <paramref name="slot"/> of the rows shown: 0 is before the first, the row count after the last.
     /// </summary>
-    public async Task MoveToSlotAsync(WorkspaceNodeViewModel node, int slot)
+    public void MoveToSlot(WorkspaceNodeViewModel node, int slot) => MoveToSlotAsync(node, slot).Observe(_shell.Feedback, "The move could not be completed");
+
+    private async Task MoveToSlotAsync(WorkspaceNodeViewModel node, int slot)
     {
         bool moved = false;
         switch (node)
@@ -193,8 +196,10 @@ public sealed class ProjectsPageViewModel : ObservableObject, INavigationViewMod
     private void OnReloadTimerTick(object? sender, EventArgs e)
     {
         _reloadTimer?.Stop();
-        _ = ReloadAsync();
+        StartReload();
     }
+
+    private void StartReload() => ReloadAsync().Observe(_shell.Feedback, "The projects could not be loaded");
 
     private async Task ReloadAsync()
     {
@@ -357,7 +362,7 @@ public sealed class ProjectsPageViewModel : ObservableObject, INavigationViewMod
     {
         if (node is TopicNodeViewModel topic)
         {
-            _navigator.OpenTopic(topic.Id);
+            _shell.Navigator.OpenTopic(topic.Id);
         }
     }
 }

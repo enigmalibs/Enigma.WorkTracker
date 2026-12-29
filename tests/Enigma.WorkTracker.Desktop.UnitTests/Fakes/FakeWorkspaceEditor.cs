@@ -1,0 +1,47 @@
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Enigma.WorkTracker.Core.Services;
+using Enigma.WorkTracker.Desktop.Services;
+
+namespace Enigma.WorkTracker.Desktop.UnitTests.Fakes;
+
+/// <summary>An <see cref="IWorkspaceEditor"/> and <see cref="IWorkspaceExchanger"/> that notes its calls and changes nothing.</summary>
+public sealed class FakeWorkspaceEditor : IWorkspaceEditor, IWorkspaceExchanger
+{
+    /// <summary>The calls, in order.</summary>
+    public List<string> Calls { get; } = [];
+
+    /// <summary>Thrown by every call.</summary>
+    public Exception? Failure { get; set; }
+
+    public Task<Guid?> CreateProjectAsync() => Answer<Guid?>(nameof(CreateProjectAsync), null);
+
+    public Task<bool> EditProjectAsync(Guid projectId) => Answer(nameof(EditProjectAsync), true);
+
+    public Task<bool> SetProjectArchivedAsync(Guid projectId, bool isArchived) => Answer(nameof(SetProjectArchivedAsync), true);
+
+    public Task<bool> MoveProjectAsync(Guid projectId, int offset) => Answer($"{nameof(MoveProjectAsync)} {offset}", true);
+
+    public Task<bool> DeleteProjectAsync(ProjectOverview project) => Answer(nameof(DeleteProjectAsync), true);
+
+    public Task<Guid?> CreateTopicAsync(Guid projectId) => Answer<Guid?>(nameof(CreateTopicAsync), null);
+
+    public Task<bool> EditTopicAsync(Guid topicId) => Answer(nameof(EditTopicAsync), true);
+
+    public Task<bool> SetTopicArchivedAsync(Guid topicId, bool isArchived) => Answer(nameof(SetTopicArchivedAsync), true);
+
+    public Task<bool> MoveTopicAsync(Guid topicId, int offset) => Answer($"{nameof(MoveTopicAsync)} {offset}", true);
+
+    public Task<bool> DeleteTopicAsync(TopicOverview topic) => Answer(nameof(DeleteTopicAsync), true);
+
+    public Task ExportAsync() => Answer(nameof(ExportAsync), true);
+
+    public Task<bool> ImportAsync() => Answer(nameof(ImportAsync), true);
+
+    private Task<T> Answer<T>(string call, T answer)
+    {
+        Calls.Add(call);
+        return Failure is { } failure ? Task.FromException<T>(failure) : Task.FromResult(answer);
+    }
+}

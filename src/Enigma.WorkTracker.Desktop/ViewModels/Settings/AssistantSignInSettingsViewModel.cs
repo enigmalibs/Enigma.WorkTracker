@@ -68,7 +68,7 @@ public sealed class AssistantSignInSettingsViewModel : ObservableObject
             OnPropertyChanged(nameof(ShowsUnusedKeyNote));
             if (!_loading && value is not null)
             {
-                _ = UseAsync(value.Value);
+                UseAsync(value.Value).Observe(_feedback, "The assistant's sign-in could not be saved");
             }
         }
     }
@@ -128,15 +128,8 @@ public sealed class AssistantSignInSettingsViewModel : ObservableObject
 
     private async Task UseAsync(AssistantAuthentication authentication)
     {
-        try
-        {
-            await _signIn.UseAsync(authentication);
-            RefreshKeyState();
-        }
-        catch (Exception exception)
-        {
-            _feedback.Error($"The assistant's sign-in could not be saved: {exception.Message}", exception);
-        }
+        await _signIn.UseAsync(authentication);
+        RefreshKeyState();
     }
 
     private async Task OnSaveKeyAsync()

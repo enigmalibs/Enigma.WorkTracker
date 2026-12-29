@@ -1,6 +1,6 @@
 # CODE-REVIEW-268D — [High] Fire-and-forget loads hide errors
 
-**Status:** TODO
+**Status:** DONE
 **Type:** CODE-REVIEW
 **Branch:** `review/code-review-268d-observed-tasks`
 **Run:** review/2026-12-29-solution-review-fixes

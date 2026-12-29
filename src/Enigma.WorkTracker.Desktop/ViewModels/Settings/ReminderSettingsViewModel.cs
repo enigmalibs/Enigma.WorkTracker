@@ -38,7 +38,7 @@ public sealed class ReminderSettingsViewModel : ObservableValidator
     {
         if (!_loading)
         {
-            _ = SaveAsync();
+            SaveAsync().Observe(_feedback, "The reminder settings could not be saved");
         }
     }
 
@@ -57,14 +57,7 @@ public sealed class ReminderSettingsViewModel : ObservableValidator
             return;
         }
 
-        try
-        {
-            await _settings.SaveAsync(_settings.Current with { Reminders = updated });
-        }
-        catch (Exception exception)
-        {
-            _feedback.Error($"The reminder settings could not be saved: {exception.Message}", exception);
-        }
+        await _settings.SaveAsync(_settings.Current with { Reminders = updated });
     }
 
     private int ValidOr(int? value, string propertyName, int fallback)

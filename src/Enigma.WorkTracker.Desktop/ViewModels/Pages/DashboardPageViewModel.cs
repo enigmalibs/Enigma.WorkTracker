@@ -314,7 +314,7 @@ public sealed class DashboardPageViewModel : ObservableObject, INavigationViewMo
     {
         if (_isVisible)
         {
-            _ = ReloadAsync();
+            ReloadAsync().Observe(_feedback, "The reminders could not be shown");
         }
     }
 }

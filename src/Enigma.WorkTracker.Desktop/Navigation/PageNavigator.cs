@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Avalonia.Controls;
-using Enigma.Avalonia.Desktop.Controls.InfoBar;
 using Enigma.Avalonia.Desktop.Controls.Navigation;
 using Enigma.Avalonia.Desktop.Services;
+using Enigma.WorkTracker.Desktop.Services;
 using Enigma.WorkTracker.Desktop.ViewModels.Assistant;
 using Enigma.WorkTracker.Desktop.ViewModels.Pages;
 using Enigma.WorkTracker.Desktop.Views.Pages;
@@ -20,19 +20,19 @@ public sealed class PageNavigator : IPageNavigator
 {
     private readonly INavigationService _navigation;
     private readonly IServiceProvider _services;
-    private readonly IInfoBarService _infoBar;
+    private readonly IUserFeedback _feedback;
     private readonly ILogger<PageNavigator> _logger;
     private readonly Dictionary<AppPage, NavigationItem> _items = [];
 
     public PageNavigator(
         INavigationService navigation,
         IServiceProvider services,
-        IInfoBarService infoBar,
+        IUserFeedback feedback,
         ILogger<PageNavigator> logger)
     {
         _navigation = navigation;
         _services = services;
-        _infoBar = infoBar;
+        _feedback = feedback;
         _logger = logger;
     }
 
@@ -64,7 +64,7 @@ public sealed class PageNavigator : IPageNavigator
     {
         TopicPageView page = _services.GetRequiredService<TopicPageView>();
         page.DataContext = _services.GetRequiredService<TopicPageViewModel>();
-        _ = _navigation.NavigateToAsync(page, topicId);
+        _navigation.NavigateToAsync(page, topicId).Observe(_feedback, "The topic could not be opened");
     }
 
     public async Task OpenTaskEditorAsync(TaskEditorRequest request)
@@ -142,11 +142,8 @@ public sealed class PageNavigator : IPageNavigator
     private void OnNavigationFailed(object? sender, NavigationFailedEventArgs e)
     {
         _logger.LogError(e.Exception, "Navigation failed in phase {Phase}.", e.Phase);
-        _ = _infoBar.ShowAsync(bar =>
-        {
-            bar.Title = "Navigation failed";
-            bar.Message = e.Exception.Message;
-            bar.Severity = InfoBarSeverity.Error;
-        });
+
+        // Without the exception: it is logged above, with the phase.
+        _feedback.Error($"Navigation failed: {e.Exception.Message}");
     }
 }

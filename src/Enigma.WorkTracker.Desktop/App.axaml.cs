@@ -109,7 +109,7 @@ public partial class App : Application
             }
 
             unhandled.OnShellOpened();
-            _ = OpenStorageAsync(services);
+            OpenStorageAsync(services).Observe(services.GetRequiredService<IUserFeedback>(), "The start could not be completed");
         }
     }
 

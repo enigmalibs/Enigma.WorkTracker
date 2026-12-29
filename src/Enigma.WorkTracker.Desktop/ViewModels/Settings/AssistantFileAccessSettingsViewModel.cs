@@ -66,9 +66,10 @@ public sealed class AssistantFileAccessSettingsViewModel : ObservableObject
                 return;
             }
 
-            _ = value.Value == AssistantFileAccess.Unlimited
+            Task change = value.Value == AssistantFileAccess.Unlimited
                 ? ConfirmUnlimitedAsync(previous)
                 : SaveAsync(value.Value);
+            change.Observe(_feedback, "The assistant settings could not be saved");
         }
     }
 
@@ -112,14 +113,7 @@ public sealed class AssistantFileAccessSettingsViewModel : ObservableObject
             return;
         }
 
-        try
-        {
-            await _settings.SaveAsync(_settings.Current with { Assistant = current with { FileAccess = access } });
-        }
-        catch (Exception exception)
-        {
-            _feedback.Error($"The assistant settings could not be saved: {exception.Message}", exception);
-        }
+        await _settings.SaveAsync(_settings.Current with { Assistant = current with { FileAccess = access } });
     }
 
     private void OnOpenFilesFolder()

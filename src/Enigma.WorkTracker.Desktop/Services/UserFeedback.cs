@@ -94,6 +94,7 @@ public sealed class UserFeedback : IUserFeedback
         }
 
         // Started, never awaited: the task completes only when the bar closes.
-        _ = duration is { } period ? _infoBar.ShowAsync(period, Configure) : _infoBar.ShowAsync(Configure);
+        Task shown = duration is { } period ? _infoBar.ShowAsync(period, Configure) : _infoBar.ShowAsync(Configure);
+        shown.Observe(exception => _logger.LogError(exception, "A message could not be shown to the user."));
     }
 }

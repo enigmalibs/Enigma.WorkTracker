@@ -8,6 +8,7 @@ using Enigma.Avalonia.Desktop.Services;
 using Enigma.WorkTracker.Core.Services;
 using Enigma.WorkTracker.Core.Storage;
 using Enigma.WorkTracker.Desktop.Navigation;
+using Enigma.WorkTracker.Desktop.Services;
 using Enigma.WorkTracker.Desktop.ViewModels.Projects;
 
 namespace Enigma.WorkTracker.Desktop.ViewModels.Pages;
@@ -21,20 +22,22 @@ public sealed class TopicPageViewModel : ObservableObject, INavigationViewModel,
     private static readonly TimeSpan ReloadDelay = TimeSpan.FromMilliseconds(150);
 
     private readonly IWorkspaceService _workspace;
+    private readonly IUserFeedback _feedback;
     private DispatcherTimer? _reloadTimer;
     private bool _reloading;
     private bool _reloadQueued;
 
-    public TopicPageViewModel(IWorkspaceService workspace, IDataChangeNotifier notifier, IPageNavigator navigator, TopicPaneViewModel pane)
+    public TopicPageViewModel(IWorkspaceService workspace, IDataChangeNotifier notifier, PageShell shell, TopicPaneViewModel pane)
     {
         ArgumentNullException.ThrowIfNull(notifier);
-        ArgumentNullException.ThrowIfNull(navigator);
+        ArgumentNullException.ThrowIfNull(shell);
         ArgumentNullException.ThrowIfNull(pane);
         _workspace = workspace;
+        _feedback = shell.Feedback;
         Pane = pane;
 
         RefreshCommand = new AsyncRelayCommand(ReloadAsync);
-        BackCommand = new RelayCommand(() => navigator.NavigateTo(AppPage.Projects));
+        BackCommand = new RelayCommand(() => shell.Navigator.NavigateTo(AppPage.Projects));
 
         // A share of the height means nothing as a share of the width: another layout starts from its default.
         pane.Layout.PropertyChanged += (_, e) =>
@@ -135,7 +138,7 @@ public sealed class TopicPageViewModel : ObservableObject, INavigationViewModel,
         // A hidden page reloads when it appears again.
         if (IsActive)
         {
-            _ = ReloadAsync();
+            ReloadAsync().Observe(_feedback, "The topic could not be loaded");
         }
     }
 

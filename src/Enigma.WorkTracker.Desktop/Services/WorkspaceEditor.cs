@@ -46,7 +46,7 @@ public sealed class WorkspaceEditor : IWorkspaceEditor
         }
         catch (Exception exception) when (IsReported(exception))
         {
-            _feedback.Error($"The project could not be created: {exception.Message}", exception);
+            _feedback.Error("The project could not be created", exception);
             return null;
         }
     }
@@ -75,7 +75,7 @@ public sealed class WorkspaceEditor : IWorkspaceEditor
         }
         catch (Exception exception) when (IsReported(exception))
         {
-            _feedback.Error($"The project could not be saved: {exception.Message}", exception);
+            _feedback.Error("The project could not be saved", exception);
             return false;
         }
     }
@@ -95,7 +95,7 @@ public sealed class WorkspaceEditor : IWorkspaceEditor
         }
         catch (Exception exception) when (IsReported(exception))
         {
-            _feedback.Error($"The project could not be {(isArchived ? "archived" : "unarchived")}: {exception.Message}", exception);
+            _feedback.Error($"The project could not be {(isArchived ? "archived" : "unarchived")}", exception);
             return false;
         }
     }
@@ -109,7 +109,7 @@ public sealed class WorkspaceEditor : IWorkspaceEditor
         }
         catch (Exception exception) when (IsReported(exception))
         {
-            _feedback.Error($"The project could not be moved: {exception.Message}", exception);
+            _feedback.Error("The project could not be moved", exception);
             return false;
         }
     }
@@ -133,7 +133,7 @@ public sealed class WorkspaceEditor : IWorkspaceEditor
         }
         catch (Exception exception) when (IsReported(exception))
         {
-            _feedback.Error($"The project could not be deleted: {exception.Message}", exception);
+            _feedback.Error("The project could not be deleted", exception);
             return false;
         }
     }
@@ -158,7 +158,7 @@ public sealed class WorkspaceEditor : IWorkspaceEditor
         }
         catch (Exception exception) when (IsReported(exception))
         {
-            _feedback.Error($"The topic could not be created: {exception.Message}", exception);
+            _feedback.Error("The topic could not be created", exception);
             return null;
         }
     }
@@ -187,7 +187,7 @@ public sealed class WorkspaceEditor : IWorkspaceEditor
         }
         catch (Exception exception) when (IsReported(exception))
         {
-            _feedback.Error($"The topic could not be saved: {exception.Message}", exception);
+            _feedback.Error("The topic could not be saved", exception);
             return false;
         }
     }
@@ -209,7 +209,7 @@ public sealed class WorkspaceEditor : IWorkspaceEditor
         }
         catch (Exception exception) when (IsReported(exception))
         {
-            _feedback.Error($"The topic could not be {(isArchived ? "archived" : "unarchived")}: {exception.Message}", exception);
+            _feedback.Error($"The topic could not be {(isArchived ? "archived" : "unarchived")}", exception);
             return false;
         }
     }
@@ -223,7 +223,7 @@ public sealed class WorkspaceEditor : IWorkspaceEditor
         }
         catch (Exception exception) when (IsReported(exception))
         {
-            _feedback.Error($"The topic could not be moved: {exception.Message}", exception);
+            _feedback.Error("The topic could not be moved", exception);
             return false;
         }
     }
@@ -244,7 +244,7 @@ public sealed class WorkspaceEditor : IWorkspaceEditor
         }
         catch (Exception exception) when (IsReported(exception))
         {
-            _feedback.Error($"The topic could not be deleted: {exception.Message}", exception);
+            _feedback.Error("The topic could not be deleted", exception);
             return false;
         }
     }

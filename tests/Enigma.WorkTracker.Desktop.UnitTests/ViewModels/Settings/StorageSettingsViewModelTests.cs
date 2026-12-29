@@ -125,7 +125,7 @@ public sealed class StorageSettingsViewModelTests : IDisposable
 
         await section.ApplyCommand.ExecuteAsync(null);
 
-        Assert.EndsWith("could not restart itself: no executable", Assert.Single(_feedback.Shown).Message, StringComparison.Ordinal);
+        Assert.EndsWith("could not restart itself. The application's log has the details. Start it again by hand.", Assert.Single(_feedback.Shown).Message, StringComparison.Ordinal);
         Assert.Equal(section.JsonDirectory, _settings.Current.Storage.JsonDirectory);
     }
 

@@ -83,7 +83,7 @@ public sealed class PageReloaderTests
         PageReloader reloader = Create(() => ++loads == 1 ? throw new InvalidOperationException("bad state") : Task.FromResult<string?>(null));
 
         reloader.Start();
-        Assert.Equal([("Error", "The page could not be loaded: bad state")], _feedback.Shown);
+        Assert.Equal([("Error", "The page could not be loaded. The application's log has the details.")], _feedback.Shown);
 
         await reloader.ReloadAsync();
         Assert.Equal((2, false), (loads, reloader.IsLoading));

@@ -7,6 +7,7 @@ using Enigma.Avalonia.Desktop.Services;
 using Enigma.WorkTracker.Desktop.Services;
 using Enigma.Icons.Avalonia;
 using Enigma.Icons.Phosphor;
+using Enigma.WorkTracker.Desktop.Presentation;
 using Microsoft.Extensions.Logging;
 
 namespace Enigma.WorkTracker.Desktop.Navigation;
@@ -112,6 +113,6 @@ public sealed class PageNavigator : IPageNavigator
         _logger.LogError(e.Exception, "Navigation failed in phase {Phase}.", e.Phase);
 
         // Without the exception: it is logged above, with the phase.
-        _feedback.Error($"Navigation failed: {e.Exception.Message}");
+        _feedback.Error(FailureText.Describe("The page could not be opened", e.Exception));
     }
 }

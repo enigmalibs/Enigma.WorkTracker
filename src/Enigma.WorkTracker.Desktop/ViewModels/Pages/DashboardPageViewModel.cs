@@ -168,7 +168,7 @@ public sealed class DashboardPageViewModel : ObservableObject, INavigationViewMo
         }
         catch (Exception exception)
         {
-            _feedback.Error($"The reminders could not be loaded: {exception.Message}", exception);
+            _feedback.Error("The reminders could not be loaded", exception);
             return;
         }
 
@@ -303,7 +303,7 @@ public sealed class DashboardPageViewModel : ObservableObject, INavigationViewMo
         }
         catch (Exception exception)
         {
-            _feedback.Error($"The task could not be completed: {exception.Message}", exception);
+            _feedback.Error("The task could not be completed", exception);
         }
     }
 

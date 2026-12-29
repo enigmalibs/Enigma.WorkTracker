@@ -43,7 +43,7 @@ public sealed class ProjectsPageViewModelTests : IDisposable
 
         page.ShowArchived = true;
 
-        Assert.Equal([("Error", "The projects could not be loaded: bad state")], _feedback.Shown);
+        Assert.Equal([("Error", "The projects could not be loaded. The application's log has the details.")], _feedback.Shown);
         Assert.Equal([failure], _feedback.Exceptions);
         Assert.False(page.Reload.IsLoading);
     }
@@ -62,7 +62,7 @@ public sealed class ProjectsPageViewModelTests : IDisposable
 
         _editor.Failure = new InvalidOperationException("bad state");
         page.Commands.MoveToSlot(page.Projects.First(), 2);
-        Assert.Equal([("Error", "The move could not be completed: bad state")], _feedback.Shown);
+        Assert.Equal([("Error", "The move could not be completed. The application's log has the details.")], _feedback.Shown);
     }
 
     [Fact]

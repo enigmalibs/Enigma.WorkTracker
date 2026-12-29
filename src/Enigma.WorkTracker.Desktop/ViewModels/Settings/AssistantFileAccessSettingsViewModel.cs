@@ -124,7 +124,7 @@ public sealed class AssistantFileAccessSettingsViewModel : ObservableObject, ISe
         }
         catch (Exception exception)
         {
-            _feedback.Error($"The folder could not be opened: {exception.Message}", exception);
+            _feedback.Error("The folder could not be opened", exception);
         }
     }
 }

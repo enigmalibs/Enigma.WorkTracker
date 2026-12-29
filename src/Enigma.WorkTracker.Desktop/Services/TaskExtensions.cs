@@ -9,13 +9,13 @@ public static class TaskExtensions
     extension(Task task)
     {
         /// <summary>
-        /// Lets the task run on its own; a failure is logged and shown as <paramref name="headline"/> followed by
-        /// its message. A cancelled task is not a failure.
+        /// Lets the task run on its own; a failure is logged and shown under <paramref name="headline"/>. A cancelled
+        /// task is not a failure.
         /// </summary>
         public void Observe(IUserFeedback feedback, string headline)
         {
             ArgumentNullException.ThrowIfNull(feedback);
-            task.Observe(exception => feedback.Error($"{headline}: {exception.Message}", exception));
+            task.Observe(exception => feedback.Error(headline, exception));
         }
 
         /// <summary>Lets the task run on its own; a failure goes to <paramref name="onFailure"/>, on the calling context.</summary>

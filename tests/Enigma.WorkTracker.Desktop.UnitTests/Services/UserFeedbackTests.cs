@@ -27,7 +27,7 @@ public sealed class UserFeedbackTests(HeadlessSession session)
             Task.FromException(failure).Observe(feedback, "The projects could not be loaded");
 
             await shell.WaitAsync(
-                () => shell.Window.GetVisualDescendants().OfType<TextBlock>().Any(block => block.Text == "The projects could not be loaded: bad state"),
+                () => shell.Window.GetVisualDescendants().OfType<TextBlock>().Any(block => block.Text == "The projects could not be loaded. The application's log has the details."),
                 "the message");
             (LogLevel level, string _, Exception? logged) = Assert.Single(log.Entries);
             Assert.Equal((LogLevel.Error, failure), (level, logged));

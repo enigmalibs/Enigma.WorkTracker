@@ -356,6 +356,20 @@ public sealed class JsonAppSettingsStoreTests : IDisposable
     }
 
     [Fact]
+    public async Task Save_ToAFileThatCannotBeWritten_SaysSo_AndKeepsTheSettings()
+    {
+        JsonAppSettingsStore store = CreateStore();
+        Directory.CreateDirectory(_paths.SettingsFilePath + ".tmp");
+
+        StorageException error = await Assert.ThrowsAsync<StorageException>(
+            () => store.SaveAsync(new AppSettings { Theme = AppTheme.Dark }, TestContext.Current.CancellationToken));
+
+        Assert.StartsWith("The settings file could not be written: ", error.Message, StringComparison.Ordinal);
+        Assert.NotNull(error.InnerException);
+        Assert.Equal(new AppSettings(), store.Current);
+    }
+
+    [Fact]
     public async Task Save_LeavesNoTemporaryFile()
     {
         JsonAppSettingsStore store = CreateStore();

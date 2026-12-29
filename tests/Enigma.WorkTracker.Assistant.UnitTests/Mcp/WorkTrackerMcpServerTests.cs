@@ -406,7 +406,7 @@ public sealed class WorkTrackerMcpServerTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task UnexpectedFailures_AreAnErrorResult()
+    public async Task UnexpectedFailures_AreAnErrorResult_ThatNamesNoFile()
     {
         await using McpClient client = await ConnectAsync();
         Topic topic = await AddTopicAsync();
@@ -417,7 +417,7 @@ public sealed class WorkTrackerMcpServerTests : IAsyncLifetime
         CallToolResult result = await client.CallToolAsync("create_task", new Dictionary<string, object?> { ["topicId"] = topic.Id.ToString("D"), ["title"] = "x", ["kind"] = "General" }, cancellationToken: Ct);
 
         Assert.True(result.IsError);
-        Assert.StartsWith("The operation failed: ", TextOf(result), StringComparison.Ordinal);
+        Assert.Equal("The operation failed. The application's log has the details.", TextOf(result));
     }
 
     private async Task<Topic> AddTopicAsync()

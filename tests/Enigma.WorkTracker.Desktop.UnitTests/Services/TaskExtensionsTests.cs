@@ -18,7 +18,7 @@ public sealed class TaskExtensionsTests
 
         Task.FromException(failure).Observe(_feedback, "The page could not be loaded");
 
-        Assert.Equal([("Error", "The page could not be loaded: bad state")], _feedback.Shown);
+        Assert.Equal([("Error", "The page could not be loaded. The application's log has the details.")], _feedback.Shown);
         Assert.Equal([failure], _feedback.Exceptions);
     }
 

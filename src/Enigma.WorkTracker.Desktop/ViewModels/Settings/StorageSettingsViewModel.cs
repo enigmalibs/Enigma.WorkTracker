@@ -180,7 +180,7 @@ public sealed class StorageSettingsViewModel : ObservableObject, ISettingsSectio
         }
         catch (Exception exception)
         {
-            _feedback.Error($"The storage test failed: {exception.Message}", exception);
+            _feedback.Error("The storage test failed", exception);
         }
         finally
         {
@@ -203,7 +203,7 @@ public sealed class StorageSettingsViewModel : ObservableObject, ISettingsSectio
         }
         catch (Exception exception)
         {
-            _feedback.Error($"The storage could not be changed: {exception.Message}", exception);
+            _feedback.Error("The storage could not be changed", exception);
             return;
         }
         finally
@@ -221,7 +221,7 @@ public sealed class StorageSettingsViewModel : ObservableObject, ISettingsSectio
             }
             catch (Exception exception)
             {
-                _feedback.Error($"{ProductInformation.DisplayName} could not restart itself: {exception.Message}", exception);
+                _feedback.Error($"{ProductInformation.DisplayName} could not restart itself", exception, "Start it again by hand.");
             }
         }
     }

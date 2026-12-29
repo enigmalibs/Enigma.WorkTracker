@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Enigma.WorkTracker.Desktop.Presentation;
 using Enigma.WorkTracker.Desktop.Services;
 
 namespace Enigma.WorkTracker.Desktop.UnitTests.Fakes;
@@ -26,13 +27,12 @@ public sealed class RecordingFeedback : IUserFeedback
 
     public void Warning(string message) => Shown.Add(("Warning", message));
 
-    public void Error(string message, Exception? exception = null)
+    public void Error(string message) => Shown.Add(("Error", message));
+
+    public void Error(string headline, Exception exception, string? advice = null)
     {
-        Shown.Add(("Error", message));
-        if (exception is not null)
-        {
-            Exceptions.Add(exception);
-        }
+        Error(FailureText.Describe(headline, exception, advice));
+        Exceptions.Add(exception);
     }
 
     public Task<bool> ConfirmAsync(string title, string message, string confirmText)

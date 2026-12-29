@@ -131,7 +131,7 @@ public sealed class AssistantTurnRunnerTests
 
         await RunAsync();
 
-        Assert.Equal(("The assistant failed: Broken pipe", true, false), (Answer.Text, Answer.IsError, Answer.IsStreaming));
+        Assert.Equal(("The assistant failed. The application's log has the details.", true, false), (Answer.Text, Answer.IsError, Answer.IsStreaming));
         Assert.Same(_conversation.Failure, Assert.Single(_feedback.Exceptions));
     }
 

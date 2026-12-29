@@ -131,7 +131,7 @@ public sealed class TopicTasksViewModel : ObservableObject
         }
         catch (StorageException exception)
         {
-            _feedback.Error($"The tasks could not be loaded: {exception.Message}", exception);
+            _feedback.Error("The tasks could not be loaded", exception);
             return;
         }
 
@@ -176,7 +176,7 @@ public sealed class TopicTasksViewModel : ObservableObject
         }
         catch (Exception exception) when (exception is DomainValidationException or KeyNotFoundException or StorageException)
         {
-            _feedback.Error($"The status could not be changed: {exception.Message}", exception);
+            _feedback.Error("The status could not be changed", exception);
         }
     }
 
@@ -193,7 +193,7 @@ public sealed class TopicTasksViewModel : ObservableObject
         }
         catch (Exception exception) when (exception is KeyNotFoundException or StorageException)
         {
-            _feedback.Error($"The task could not be deleted: {exception.Message}", exception);
+            _feedback.Error("The task could not be deleted", exception);
         }
     }
 

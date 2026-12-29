@@ -16,6 +16,8 @@ namespace Enigma.WorkTracker.Desktop.ViewModels.Assistant;
 /// </summary>
 public sealed class AssistantTurnRunner
 {
+    private const string Failed = "The assistant failed";
+
     private readonly IAssistantConversation _conversation;
     private readonly IAssistantAppContext _appContext;
     private readonly UiSettings _settings;
@@ -52,8 +54,8 @@ public sealed class AssistantTurnRunner
         }
         catch (Exception exception)
         {
-            turn.Fail("The assistant failed: " + exception.Message);
-            _feedback.Error("The assistant failed.", exception);
+            turn.Fail(FailureText.Describe(Failed, exception));
+            _feedback.Error(Failed, exception);
         }
         finally
         {

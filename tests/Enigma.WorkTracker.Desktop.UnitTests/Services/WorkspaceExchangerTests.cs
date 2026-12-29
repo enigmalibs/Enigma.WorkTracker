@@ -100,7 +100,7 @@ public sealed class WorkspaceExchangerTests
 
         Assert.True(await _exchanger.ImportAsync());
 
-        Assert.Equal([("Error", "The import stopped: disk full Import the file again to finish it.")], _feedback.Shown);
+        Assert.Equal([("Error", "The import stopped: disk full. Import the file again to finish it.")], _feedback.Shown);
     }
 
     [Fact]

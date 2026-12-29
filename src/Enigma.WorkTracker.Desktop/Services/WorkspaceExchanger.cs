@@ -71,13 +71,13 @@ public sealed class WorkspaceExchanger : IWorkspaceExchanger
         }
         catch (ExchangeFileException exception)
         {
-            _feedback.Error($"The file could not be imported: {exception.Message}", exception);
+            _feedback.Error("The file could not be imported", exception);
             return false;
         }
         catch (StorageException exception)
         {
             // Items written before the failure are stored: importing the file again replaces them and adds the rest.
-            _feedback.Error($"The import stopped: {exception.Message} Import the file again to finish it.", exception);
+            _feedback.Error("The import stopped", exception, "Import the file again to finish it.");
             return true;
         }
     }
@@ -105,7 +105,7 @@ public sealed class WorkspaceExchanger : IWorkspaceExchanger
         return true;
     }
 
-    private void ShowExportFailure(Exception exception) => _feedback.Error($"The export failed: {exception.Message}", exception);
+    private void ShowExportFailure(Exception exception) => _feedback.Error("The export failed", exception);
 
     /// <summary>
     /// False when the confirmation was declined: the dialog shows again, the selection kept. A refusal (a name

@@ -145,7 +145,7 @@ public sealed class AssistantSignInSettingsViewModel : ObservableObject, ISettin
         }
         catch (Exception exception)
         {
-            _feedback.Error($"The API key could not be saved: {exception.Message}", exception);
+            _feedback.Error("The API key could not be saved", exception);
             return;
         }
 
@@ -167,7 +167,7 @@ public sealed class AssistantSignInSettingsViewModel : ObservableObject, ISettin
         }
         catch (Exception exception)
         {
-            _feedback.Error($"The API key could not be removed: {exception.Message}", exception);
+            _feedback.Error("The API key could not be removed", exception);
             return;
         }
 

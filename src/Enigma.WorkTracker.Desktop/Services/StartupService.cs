@@ -49,7 +49,7 @@ public sealed class StartupService
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
-            _feedback.Error($"Storage unavailable: {exception.Message.TrimEnd('.')}. Check the Storage section of the settings.", exception);
+            _feedback.Error("Storage unavailable", exception, "Check the Storage section of the settings.");
             return false;
         }
         finally

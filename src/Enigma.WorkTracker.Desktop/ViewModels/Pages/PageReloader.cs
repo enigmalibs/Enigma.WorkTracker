@@ -2,6 +2,7 @@ using System;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Enigma.WorkTracker.Core.Storage;
+using Enigma.WorkTracker.Desktop.Presentation;
 using Enigma.WorkTracker.Desktop.Services;
 using Microsoft.Extensions.Logging;
 
@@ -71,7 +72,7 @@ public sealed class PageReloader : ObservableObject
         catch (StorageException exception)
         {
             _logger.LogError(exception, "A page load failed: {Headline}.", _headline);
-            LoadError = $"{_headline}: {exception.Message}";
+            LoadError = FailureText.Describe(_headline, exception);
         }
         finally
         {

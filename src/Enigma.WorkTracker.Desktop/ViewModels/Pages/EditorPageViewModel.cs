@@ -113,7 +113,7 @@ public abstract class EditorPageViewModel<TForm, TItem> : ObservableObject, INav
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
-            _feedback.Error($"The {_noun} could not be opened: {exception.Message}", exception);
+            _feedback.Error($"The {_noun} could not be opened", exception);
             return false;
         }
     }
@@ -168,7 +168,7 @@ public abstract class EditorPageViewModel<TForm, TItem> : ObservableObject, INav
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
-            _feedback.Error($"The {_noun} could not be saved: {exception.Message}", exception);
+            _feedback.Error($"The {_noun} could not be saved", exception);
             return;
         }
 
@@ -190,7 +190,7 @@ public abstract class EditorPageViewModel<TForm, TItem> : ObservableObject, INav
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
-            _feedback.Error($"The {_noun} could not be deleted: {exception.Message}", exception);
+            _feedback.Error($"The {_noun} could not be deleted", exception);
             return;
         }
 

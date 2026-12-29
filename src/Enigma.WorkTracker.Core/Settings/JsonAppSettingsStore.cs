@@ -166,6 +166,10 @@ public sealed class JsonAppSettingsStore : IAppSettingsStore
             File.Move(tmp, file, overwrite: true);
             Current = settings;
         }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            throw new StorageException($"The settings file could not be written: {exception.Message}", exception);
+        }
         finally
         {
             _saveLock.Release();

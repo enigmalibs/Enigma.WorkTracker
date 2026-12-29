@@ -5,6 +5,7 @@ using Avalonia.Media;
 using Enigma.Avalonia.Desktop.Controls.ContentDialog;
 using Enigma.Avalonia.Desktop.Controls.InfoBar;
 using Enigma.Avalonia.Desktop.Services;
+using Enigma.WorkTracker.Desktop.Presentation;
 using Enigma.WorkTracker.Desktop.Views;
 using Microsoft.Extensions.Logging;
 
@@ -35,19 +36,20 @@ public sealed class UserFeedback : IUserFeedback
 
     public void Warning(string message) => _messages.Show("Warning", message, InfoBarSeverity.Warning, WarningDuration);
 
-    public void Error(string message, Exception? exception = null)
+    public void Error(string message)
     {
-        if (exception is null)
-        {
-            _logger.LogWarning("Error shown to the user: {Message}", message);
-        }
-        else
-        {
-            _logger.LogError(exception, "Error shown to the user: {Message}", message);
-        }
-
-        _messages.Show("Error", message, InfoBarSeverity.Error, null);
+        _logger.LogWarning("Error shown to the user: {Message}", message);
+        ShowError(message);
     }
+
+    public void Error(string headline, Exception exception, string? advice = null)
+    {
+        string message = FailureText.Describe(headline, exception, advice);
+        _logger.LogError(exception, "Error shown to the user: {Message}", message);
+        ShowError(message);
+    }
+
+    private void ShowError(string message) => _messages.Show("Error", message, InfoBarSeverity.Error, null);
 
     public async Task<bool> ConfirmAsync(string title, string message, string confirmText)
     {

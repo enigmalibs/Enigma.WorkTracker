@@ -159,7 +159,7 @@ public sealed class AssistantSettingsViewModel : ObservableObject, ISettingsSect
             catch (Exception exception)
             {
                 SummaryText = "Claude Code could not be checked.";
-                _feedback.Error($"Claude Code could not be checked: {exception.Message}", exception);
+                _feedback.Error("Claude Code could not be checked", exception);
             }
         }
         while (_refreshAgain);

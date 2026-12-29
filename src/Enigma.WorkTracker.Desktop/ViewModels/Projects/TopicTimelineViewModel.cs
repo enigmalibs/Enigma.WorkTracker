@@ -130,7 +130,7 @@ public sealed class TopicTimelineViewModel : ObservableObject
         }
         catch (StorageException exception)
         {
-            _feedback.Error($"The follow-ups could not be loaded: {exception.Message}", exception);
+            _feedback.Error("The follow-ups could not be loaded", exception);
             return;
         }
 
@@ -191,7 +191,7 @@ public sealed class TopicTimelineViewModel : ObservableObject
         }
         catch (Exception exception) when (exception is KeyNotFoundException or StorageException)
         {
-            _feedback.Error($"The follow-up could not be deleted: {exception.Message}", exception);
+            _feedback.Error("The follow-up could not be deleted", exception);
         }
     }
 

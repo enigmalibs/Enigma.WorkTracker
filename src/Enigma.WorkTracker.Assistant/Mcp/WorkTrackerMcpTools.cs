@@ -7,6 +7,7 @@ using System.Text.Json.Serialization;
 using System.Threading;
 using System.Threading.Tasks;
 using Enigma.WorkTracker.Assistant.Tools;
+using Enigma.WorkTracker.Core.Diagnostics;
 using Microsoft.Extensions.Logging;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
@@ -343,9 +344,14 @@ public sealed partial class WorkTrackerMcpTools
         }
         catch (Exception exception)
         {
-            // The model gets the message and can tell the user; the log keeps the details.
+            // What the model gets leaves this computer: the application's own words, but not the message of a database
+            // or of the system inside them, which may name a server, a user or a folder. The log has it all.
             LogToolFailed(exception, tool);
-            return Result($"The operation failed: {exception.Message}", isError: true);
+            return Result(
+                exception is ReportedException { InnerException: null }
+                    ? $"The operation failed: {exception.Message}"
+                    : "The operation failed. The application's log has the details.",
+                isError: true);
         }
     }
 

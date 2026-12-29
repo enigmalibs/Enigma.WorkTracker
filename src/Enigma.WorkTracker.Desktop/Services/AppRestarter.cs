@@ -16,7 +16,7 @@ public sealed class AppRestarter : IAppRestarter
         string? executable = Environment.ProcessPath;
         if (executable is null || Application.Current?.ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime desktop)
         {
-            throw new InvalidOperationException("The application cannot restart itself; start it again by hand.");
+            throw new InvalidOperationException("The application cannot restart itself: its executable or its desktop lifetime is unknown.");
         }
 
         using (Process.Start(new ProcessStartInfo(executable, RestartedArgument) { UseShellExecute = false }))

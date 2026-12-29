@@ -1,6 +1,6 @@
 # CODE-REVIEW-B113 — [Low] Raw exception text shown
 
-**Status:** TODO
+**Status:** DONE
 **Type:** CODE-REVIEW
 **Branch:** `review/code-review-b113-known-messages`
 **Run:** review/2026-12-29-solution-review-fixes

@@ -11,7 +11,7 @@ using Xunit;
 
 namespace Enigma.WorkTracker.Core.UnitTests.Services;
 
-public sealed class FollowUpServiceTests : IDisposable
+public sealed class FollowUpServiceTests : IAsyncLifetime
 {
     private static readonly DateTimeOffset Start = new(2026, 12, 13, 9, 0, 0, TimeSpan.Zero);
     private static readonly DateTime When = new(2026, 12, 12, 14, 37, 21);
@@ -29,13 +29,21 @@ public sealed class FollowUpServiceTests : IDisposable
         _service = new FollowUpService(_store, _notifier, _time, _writeLock);
         _project = Entities.Project("ERP");
         _topic = Entities.Topic(_project.Id, "Migration");
-        _store.Projects.InsertAsync(_project).GetAwaiter().GetResult();
-        _store.Topics.InsertAsync(_topic).GetAwaiter().GetResult();
     }
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
-    public void Dispose() => _writeLock.Dispose();
+    public async ValueTask InitializeAsync()
+    {
+        await _store.Projects.InsertAsync(_project, Ct);
+        await _store.Topics.InsertAsync(_topic, Ct);
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        _writeLock.Dispose();
+        return ValueTask.CompletedTask;
+    }
 
     [Fact]
     public async Task Create_TrimsTheTitle_KeepsTheDescription_AndSetsTimestamps()

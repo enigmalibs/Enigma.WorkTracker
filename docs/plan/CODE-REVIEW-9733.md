@@ -1,6 +1,6 @@
 # CODE-REVIEW-9733 — [Low] Blocking test constructors
 
-**Status:** TODO
+**Status:** DONE
 **Type:** CODE-REVIEW
 **Branch:** `review/code-review-9733-async-setup`
 **Run:** review/2026-12-29-solution-review-fixes

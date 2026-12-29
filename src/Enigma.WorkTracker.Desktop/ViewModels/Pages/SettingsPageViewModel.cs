@@ -16,6 +16,7 @@ public sealed class SettingsPageViewModel : ObservableObject, INavigationViewMod
         Storage = sections.Storage;
         Reminders = sections.Reminders;
         Assistant = sections.Assistant;
+        SignIn = sections.SignIn;
         FileAccess = sections.FileAccess;
         OpenAboutCommand = new AsyncRelayCommand(about.ShowAsync);
     }
@@ -27,6 +28,8 @@ public sealed class SettingsPageViewModel : ObservableObject, INavigationViewMod
     public ReminderSettingsViewModel Reminders { get; }
 
     public AssistantSettingsViewModel Assistant { get; }
+
+    public AssistantSignInSettingsViewModel SignIn { get; }
 
     public AssistantFileAccessSettingsViewModel FileAccess { get; }
 

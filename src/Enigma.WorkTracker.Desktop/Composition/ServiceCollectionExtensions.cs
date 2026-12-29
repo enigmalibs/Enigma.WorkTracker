@@ -73,6 +73,7 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<StorageSettingsViewModel>();
             services.AddSingleton<ReminderSettingsViewModel>();
             services.AddSingleton<AssistantSettingsViewModel>();
+            services.AddSingleton<AssistantSignInSettingsViewModel>();
             services.AddSingleton<AssistantFileAccessSettingsViewModel>();
             services.AddSingleton<SettingsSections>();
             return services;

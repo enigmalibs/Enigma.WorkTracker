@@ -263,6 +263,6 @@ esac
 # The assistant drives Claude Code; everything else works without it. Said here, where it can still be
 # set up before the first start, rather than only by the application.
 if ! command -v claude > /dev/null 2>&1; then
-    printf 'Note: claude is not on your PATH. The assistant needs Claude Code, installed and signed in;\n'
-    printf '      the rest of the application works without it.\n'
+    printf 'Note: claude is not on your PATH. The assistant needs Claude Code installed, and an Anthropic API key\n'
+    printf '      or a Claude subscription; the rest of the application works without it.\n'
 fi

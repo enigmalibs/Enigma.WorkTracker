@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
@@ -18,7 +19,14 @@ public sealed record ProcessSpec(
     IReadOnlyList<string> Arguments,
     string WorkingDirectory,
     IReadOnlyList<string> RemovedEnvironmentVariables,
-    string? StandardInput);
+    string? StandardInput)
+{
+    /// <summary>
+    /// Variables set in the child's environment, after the removals. A value may be a secret (an API key):
+    /// it goes to the child only, never to a log.
+    /// </summary>
+    public IReadOnlyDictionary<string, string> EnvironmentVariables { get; init; } = ReadOnlyDictionary<string, string>.Empty;
+}
 
 /// <summary>Starts child processes.</summary>
 public interface IProcessRunner
@@ -71,6 +79,11 @@ public sealed class SystemProcessRunner : IProcessRunner
         foreach (string variable in spec.RemovedEnvironmentVariables)
         {
             startInfo.Environment.Remove(variable);
+        }
+
+        foreach ((string variable, string value) in spec.EnvironmentVariables)
+        {
+            startInfo.Environment[variable] = value;
         }
 
         Process process = new() { StartInfo = startInfo };

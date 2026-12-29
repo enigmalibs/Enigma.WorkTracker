@@ -2,6 +2,7 @@ using System;
 using System.Globalization;
 using System.IO;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using System.Threading;
 using System.Threading.Tasks;
@@ -45,7 +46,8 @@ public sealed class JsonAppSettingsStore : IAppSettingsStore
         try
         {
             string json = File.ReadAllText(file);
-            Current = Normalize(JsonSerializer.Deserialize<AppSettings>(json, SerializerOptions));
+            AppSettings? loaded = JsonSerializer.Deserialize<AppSettings>(json, SerializerOptions);
+            Current = Normalize(loaded, HasAssistantAuthentication(json));
         }
         catch (JsonException exception)
         {
@@ -56,18 +58,30 @@ public sealed class JsonAppSettingsStore : IAppSettingsStore
         }
     }
 
-    // A section written as null in the file falls back to its defaults.
-    private static AppSettings Normalize(AppSettings? settings)
-        => settings is null
-            ? new AppSettings()
-            : settings with
+    // A file written before the assistant's sign-in could be chosen has no "authentication" value.
+    private static bool HasAssistantAuthentication(string json)
+        => JsonNode.Parse(json) is JsonObject root
+           && root["assistant"] is JsonObject assistant
+           && assistant.ContainsKey("authentication");
+
+    // A section written as null in the file falls back to its defaults. A file without the assistant's
+    // sign-in comes from a version that knew only the subscription, so it keeps the subscription: the
+    // API key is the choice of a first use, when there is no file at all.
+    private static AppSettings Normalize(AppSettings? settings, bool hasAssistantAuthentication)
+    {
+        AppSettings loaded = settings ?? new AppSettings();
+        AssistantSettings assistant = loaded.Assistant ?? new AssistantSettings();
+        return loaded with
+        {
+            Storage = loaded.Storage ?? new StorageSettings(),
+            Reminders = loaded.Reminders ?? new ReminderSettings(),
+            Assistant = assistant with
             {
-                Storage = settings.Storage ?? new StorageSettings(),
-                Reminders = settings.Reminders ?? new ReminderSettings(),
-                Assistant = settings.Assistant is null
-                    ? new AssistantSettings()
-                    : settings.Assistant with { Model = settings.Assistant.Model ?? AssistantSettings.DefaultModel },
-            };
+                Model = assistant.Model ?? AssistantSettings.DefaultModel,
+                Authentication = hasAssistantAuthentication ? assistant.Authentication : AssistantAuthentication.Subscription,
+            },
+        };
+    }
 
     public async Task SaveAsync(AppSettings settings, CancellationToken cancellationToken = default)
     {

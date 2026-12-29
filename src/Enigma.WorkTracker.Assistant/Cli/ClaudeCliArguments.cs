@@ -40,10 +40,17 @@ public static class ClaudeCliArguments
     public static readonly IReadOnlyList<string> ProtectedAppPaths = ["data/**", "logs/**", "assistant/**", "settings.json*"];
 
     /// <summary>
+    /// The parts of the home folder that <see cref="AssistantFileAccess.AppDirectory"/> may not even read: the
+    /// settings file holds the API key, which is plain text wherever the system offers no encryption.
+    /// </summary>
+    public static readonly IReadOnlyList<string> UnreadableAppPaths = ["settings.json*"];
+
+    /// <summary>
     /// Headless, streamed as JSON lines, with none of the user's settings, skills or other MCP servers, and
     /// the in-process server's tools pre-approved. The built-in tools depend on
     /// <see cref="ClaudeTurnOptions.FileAccess"/>: none; files confined to the home folder; or Claude Code's
-    /// tools with every permission check bypassed. Never <c>--bare</c>: it disables the subscription login.
+    /// tools with every permission check bypassed. Never <c>--bare</c>: it disables the subscription login,
+    /// and the same command line serves both sign-ins.
     /// </summary>
     public static IReadOnlyList<string> Build(ClaudeTurnOptions options)
     {
@@ -122,6 +129,11 @@ public static class ClaudeCliArguments
                     {
                         arguments.Add($"{tool}({rulesRoot}/{protectedPath})");
                     }
+                }
+
+                foreach (string unreadablePath in UnreadableAppPaths)
+                {
+                    arguments.Add($"Read({rulesRoot}/{unreadablePath})");
                 }
 
                 break;

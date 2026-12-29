@@ -28,6 +28,3 @@ public sealed record TaskQuery
 
     public bool IncludeArchived { get; init; }
 }
-
-/// <summary>A tag and the number of tasks that carry it.</summary>
-public sealed record TagUsage(string Tag, int Count);

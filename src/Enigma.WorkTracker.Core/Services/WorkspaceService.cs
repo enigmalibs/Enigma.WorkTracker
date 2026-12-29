@@ -8,31 +8,6 @@ using Enigma.WorkTracker.Core.Storage;
 
 namespace Enigma.WorkTracker.Core.Services;
 
-/// <summary>A topic with the number of its open tasks, closed tasks and follow-ups.</summary>
-public sealed record TopicOverview(Topic Topic, int OpenTasks, int ClosedTasks, int FollowUps);
-
-/// <summary>A topic with its counts, and the project it is in.</summary>
-public sealed record TopicInProject(Project Project, TopicOverview Topic);
-
-/// <summary>A project with its topics, in order.</summary>
-public sealed record ProjectOverview(Project Project, IReadOnlyList<TopicOverview> Topics);
-
-/// <summary>Every project with its topics, in order.</summary>
-public sealed record WorkspaceOverview(IReadOnlyList<ProjectOverview> Projects);
-
-/// <summary>The tree of projects and topics, with counts, read in one pass over the store.</summary>
-public interface IWorkspaceService
-{
-    /// <summary>
-    /// Projects in their order, each with its topics in their order. Without <paramref name="includeArchived"/>,
-    /// archived projects and archived topics are left out.
-    /// </summary>
-    Task<WorkspaceOverview> GetOverviewAsync(bool includeArchived = false, CancellationToken cancellationToken = default);
-
-    /// <summary>One topic, archived or not; <see langword="null"/> when it or its project does not exist.</summary>
-    Task<TopicInProject?> FindTopicAsync(Guid topicId, CancellationToken cancellationToken = default);
-}
-
 /// <summary>Default <see cref="IWorkspaceService"/>.</summary>
 public sealed class WorkspaceService : IWorkspaceService
 {

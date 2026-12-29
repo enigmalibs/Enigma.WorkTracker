@@ -1,15 +1,5 @@
 namespace Enigma.WorkTracker.Core.Settings;
 
-/// <summary>The storage back-ends the user can choose.</summary>
-public enum StorageProviderKind
-{
-    Json,
-    Sqlite,
-    PostgreSql,
-    SqlServer,
-    MySql,
-}
-
 /// <summary>Where the data lives. A change applies at the next start.</summary>
 public sealed record StorageSettings
 {

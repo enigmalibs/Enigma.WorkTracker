@@ -1,21 +1,7 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 
 namespace Enigma.WorkTracker.Core.Storage.Sql;
-
-/// <summary>A column a migration adds to an existing table.</summary>
-public sealed record ColumnAddition(string Table, ColumnDefinition Column);
-
-/// <summary>
-/// One schema step: its statements, rendered for a dialect, then its added columns, all inside one
-/// transaction.
-/// </summary>
-public sealed record SchemaMigration(int Version, Func<SqlDialect, IReadOnlyList<string>> Statements)
-{
-    /// <summary>Columns added after the statements; one the table already has is skipped.</summary>
-    public IReadOnlyList<ColumnAddition> AddedColumns { get; init; } = [];
-}
 
 /// <summary>
 /// The database schema in engine-neutral terms. Every value is text or an integer, so the same

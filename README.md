@@ -256,6 +256,8 @@ Every deletion it makes is written to the log.
 | `packaging/` | The application icon's sources (`packaging/icon/`), the Windows publish and installer scripts with Enigma.Msi's worker (`packaging/windows/`), and the Linux publish and install scripts with their desktop entry and icons (`packaging/linux/`). |
 | `docs/` | The roadmap (`docs/roadmap.md`), one plan per work item (`docs/plan/`), one completion record per delivered piece (`docs/done/`), and the release runbook (`docs/RELEASE.md`). |
 
+A source file holds one top-level type and has its name. Families of small records are the exception, and share a file: `Rows.cs` in Core, `AssistantEvent.cs`, `ToolArgs.cs` and `ToolDtos.cs` in Assistant.
+
 ## Tests that need something external
 
 These tests are in projects of their own, and skipped unless their environment variable is set:

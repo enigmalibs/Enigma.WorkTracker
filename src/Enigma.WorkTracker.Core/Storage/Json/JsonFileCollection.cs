@@ -10,14 +10,6 @@ using Microsoft.Extensions.Logging;
 
 namespace Enigma.WorkTracker.Core.Storage.Json;
 
-/// <summary>The on-disk shape of a collection file.</summary>
-internal sealed class JsonEnvelope<T>
-{
-    public int SchemaVersion { get; set; }
-
-    public List<T>? Items { get; set; }
-}
-
 /// <summary>
 /// One entity collection kept in memory and persisted as a whole to one JSON file. Every mutation
 /// rewrites the file atomically (temporary file, then move) before it shows in memory, so a failed write

@@ -4,27 +4,6 @@ using Enigma.WorkTracker.Core.Domain;
 
 namespace Enigma.WorkTracker.Core.Reminders;
 
-/// <summary>Why a task needs attention. The order of the kinds is the order the rules are tried in.</summary>
-public enum ReminderKind
-{
-    TaskOverdue,
-    TaskDueToday,
-    TaskBlocked,
-    TaskDueSoon,
-    TaskHighPriority,
-    TaskToTest,
-    TaskWaitingStale,
-}
-
-/// <summary>How urgent a reminder is; <see cref="Critical"/> sorts first.</summary>
-public enum ReminderSeverity
-{
-    Critical,
-    High,
-    Medium,
-    Low,
-}
-
 /// <summary>Something that needs attention, computed from a task; never stored.</summary>
 /// <param name="Kind">The rule that produced it.</param>
 /// <param name="Severity">How urgent it is.</param>

@@ -8,16 +8,6 @@ using Enigma.WorkTracker.Core.Storage;
 
 namespace Enigma.WorkTracker.Core.Reminders;
 
-/// <summary>Computes the current reminders from the stored tasks, topics and projects.</summary>
-public interface IReminderService
-{
-    /// <summary>
-    /// The reminders for today (local date), ordered by severity, then date, then title, narrowed by
-    /// <paramref name="filter"/> when one is given.
-    /// </summary>
-    Task<IReadOnlyList<Reminder>> GetRemindersAsync(ReminderFilter? filter = null, CancellationToken cancellationToken = default);
-}
-
 /// <summary>Default <see cref="IReminderService"/>.</summary>
 public sealed class ReminderService : IReminderService
 {

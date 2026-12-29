@@ -1,6 +1,6 @@
 # CODE-REVIEW-948A — [High] Desktop project has no tests
 
-**Status:** IN PROGRESS
+**Status:** DONE
 **Type:** CODE-REVIEW
 **Branch:** one per phase — `review/code-review-948a-phase01-test-project`, `review/code-review-948a-phase02-forms-and-settings`, `review/code-review-948a-phase03-headless-views`
 **Run:** review/2026-12-29-solution-review-fixes
@@ -85,7 +85,7 @@ Line numbers are those of the review (`develop @ 58fb80e`); earlier items of thi
 
 ## PHASE03 — Headless load test of the views
 
-**Status:** TODO
+**Status:** DONE
 
 ### Steps
 

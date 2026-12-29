@@ -9,6 +9,7 @@
     <PackageReference Include="xunit.v3" />
     <!-- Coverage: recommended, included by house default; drop it if the project collects no coverage. -->
     <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
+    <PackageReference Include="Avalonia.Headless" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/Enigma.WorkTracker.Desktop/Enigma.WorkTracker.Desktop.csproj" />

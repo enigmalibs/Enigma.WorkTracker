@@ -22,10 +22,14 @@ public interface IHtmlToPdfConverter
 /// Prints with a headless Edge or Chrome (<c>--print-to-pdf</c>) in a throw-away profile, into a temporary file
 /// that replaces the PDF only once it is complete.
 /// </summary>
+/// <remarks>
+/// The HTML may hold text that anyone wrote, so the browser gets it from a <see cref="HtmlPageServer"/> and
+/// reaches nothing else: no local file beyond the page's own assets, and no network.
+/// </remarks>
 public sealed partial class HeadlessBrowserPdfConverter : IHtmlToPdfConverter
 {
     internal const string NoBrowserMessage = "No Microsoft Edge or Google Chrome was found to make the PDF. Tell the user; the HTML file is still there.";
-    internal const string TimeoutMessage = "Making the PDF took longer than 60 seconds and was stopped. Try a smaller document, without external resources.";
+    internal const string TimeoutMessage = "Making the PDF took longer than 60 seconds and was stopped. Try a smaller document.";
     internal const string NoOutputMessage = "The browser did not produce the PDF. Check that the HTML file opens in a browser.";
 
     private static readonly TimeSpan DefaultTimeout = TimeSpan.FromSeconds(60);
@@ -61,8 +65,12 @@ public sealed partial class HeadlessBrowserPdfConverter : IHtmlToPdfConverter
         Directory.CreateDirectory(profile);
         try
         {
-            ProcessSpec spec = new(browser, BuildArguments(htmlPath, partial, profile), profile, [], StandardInput: null);
-            await RunAsync(spec, cancellationToken).ConfigureAwait(false);
+            await using (HtmlPageServer server = new(htmlPath))
+            {
+                Uri page = await server.StartAsync(cancellationToken).ConfigureAwait(false);
+                ProcessSpec spec = new(browser, BuildArguments(page, partial, profile), profile, [], StandardInput: null);
+                await RunAsync(spec, cancellationToken).ConfigureAwait(false);
+            }
 
             FileInfo output = new(partial);
             if (!output.Exists || output.Length == 0)
@@ -80,7 +88,11 @@ public sealed partial class HeadlessBrowserPdfConverter : IHtmlToPdfConverter
         }
     }
 
-    internal static IReadOnlyList<string> BuildArguments(string htmlPath, string pdfPath, string profile) =>
+    /// <summary>
+    /// The page's own server is also the browser's proxy, loopback addresses included (<c>&lt;-loopback&gt;</c>), so
+    /// every request ends there. Name resolution and WebRTC, which do not go through a proxy, are turned off.
+    /// </summary>
+    internal static IReadOnlyList<string> BuildArguments(Uri page, string pdfPath, string profile) =>
     [
         "--headless",
         "--disable-gpu",
@@ -88,9 +100,13 @@ public sealed partial class HeadlessBrowserPdfConverter : IHtmlToPdfConverter
         "--no-default-browser-check",
         "--disable-extensions",
         "--no-pdf-header-footer",
+        "--proxy-server=" + page.Authority,
+        "--proxy-bypass-list=<-loopback>",
+        "--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE " + page.Host,
+        "--force-webrtc-ip-handling-policy=disable_non_proxied_udp",
         "--user-data-dir=" + profile,
         "--print-to-pdf=" + pdfPath,
-        new Uri(htmlPath).AbsoluteUri,
+        page.AbsoluteUri,
     ];
 
     private async Task RunAsync(ProcessSpec spec, CancellationToken cancellationToken)

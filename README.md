@@ -221,7 +221,7 @@ An installation updated from 2.0 or earlier keeps the Claude subscription when i
 - list, read, create, update, extend and delete follow-ups, including summaries over a period;
 - choose the kind of each task and follow-up it creates (a meeting, a phone call, a bug…);
 - report what needs attention and list the tags in use;
-- print an HTML file to PDF with Edge, Chrome or Chromium, when file access is on;
+- print an HTML file to PDF with Edge, Chrome or Chromium, when file access is on. The browser gets the page from the application and reaches nothing else: no network, and no file but the images, fonts, style sheets and scripts beside the page;
 - ask you a question with options to click, when it needs you to choose.
 
 **Deleting.** The assistant may change or delete anything in your data: no setting restricts it. It is instructed:
@@ -263,7 +263,7 @@ These tests are skipped unless their environment variable is set:
 | `WORKTRACKER_TEST_MYSQL` | A MySQL or MariaDB connection string | The storage contract on MySQL / MariaDB | The same |
 | `WORKTRACKER_TEST_CLAUDE` | `1` | Three real Claude Code turns, which count against your Claude subscription, and one with a key Anthropic refuses, which costs nothing | Claude Code installed and signed in with a subscription |
 | `WORKTRACKER_TEST_CLAUDE_API_KEY` | An Anthropic API key | One real Claude Code turn, billed to that key | Claude Code installed |
-| `WORKTRACKER_TEST_BROWSER` | `1` | A real HTML-to-PDF print | Edge, Chrome or Chromium installed |
+| `WORKTRACKER_TEST_BROWSER` | `1` | A real HTML-to-PDF print, and a page that tries to reach a file and a server | Edge, Chrome or Chromium installed |
 
 The database tests drop their tables after each test: never point them at a database that holds real data.
 

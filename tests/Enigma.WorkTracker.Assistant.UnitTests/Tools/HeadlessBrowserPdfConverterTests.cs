@@ -2,6 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Net;
+using System.Net.Http;
+using System.Net.Sockets;
 using System.Threading;
 using System.Threading.Tasks;
 using Enigma.WorkTracker.Assistant.Cli;
@@ -62,9 +65,9 @@ public sealed class HeadlessBrowserPdfConverterTests : IDisposable
         Assert.Equal(Browser, spec.FileName);
         string profile = ValueOf(spec.Arguments, "--user-data-dir=");
         string partial = ValueOf(spec.Arguments, "--print-to-pdf=");
-        Assert.Equal(
-            ["--headless", "--disable-gpu", "--no-first-run", "--no-default-browser-check", "--disable-extensions", "--no-pdf-header-footer", "--user-data-dir=" + profile, "--print-to-pdf=" + partial, new Uri(_html).AbsoluteUri],
-            spec.Arguments);
+        Uri page = new(spec.Arguments[^1]);
+        Assert.Equal(HeadlessBrowserPdfConverter.BuildArguments(page, partial, profile), spec.Arguments);
+        Assert.EndsWith("/report.html", page.AbsolutePath, StringComparison.Ordinal);
         Assert.Equal(profile, spec.WorkingDirectory);
         Assert.Equal(_folder, Path.GetDirectoryName(partial));
         Assert.Null(spec.StandardInput);
@@ -72,6 +75,48 @@ public sealed class HeadlessBrowserPdfConverterTests : IDisposable
         Assert.False(File.Exists(partial));
         Assert.False(Directory.Exists(profile));
         Assert.True(_runner.Processes[0].IsDisposed);
+    }
+
+    [Fact]
+    public void TheBrowser_ReachesNothingButThePagesServer()
+    {
+        IReadOnlyList<string> arguments = HeadlessBrowserPdfConverter.BuildArguments(new Uri("http://127.0.0.1:5123/token/report.html"), _pdf, _folder);
+
+        Assert.Equal(
+            [
+                "--headless", "--disable-gpu", "--no-first-run", "--no-default-browser-check", "--disable-extensions", "--no-pdf-header-footer",
+                "--proxy-server=127.0.0.1:5123",
+                "--proxy-bypass-list=<-loopback>",
+                "--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1",
+                "--force-webrtc-ip-handling-policy=disable_non_proxied_udp",
+                "--user-data-dir=" + _folder,
+                "--print-to-pdf=" + _pdf,
+                "http://127.0.0.1:5123/token/report.html",
+            ],
+            arguments);
+        Assert.DoesNotContain(arguments, argument => argument.Contains("file:", StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
+    public async Task ThePage_IsServedWhileTheBrowserRuns_AndNotAfter()
+    {
+        using HttpClient client = new();
+        Uri? page = null;
+        string? served = null;
+        _runner.OnStart = spec =>
+        {
+            page = new Uri(spec.Arguments[^1]);
+            using HttpResponseMessage response = client.Send(new HttpRequestMessage(HttpMethod.Get, page), Ct);
+            using StreamReader reader = new(response.Content.ReadAsStream(Ct));
+            served = reader.ReadToEnd();
+            File.WriteAllText(ValueOf(spec.Arguments, "--print-to-pdf="), "%PDF-1.7");
+        };
+        _runner.Enqueue([]);
+
+        await Create().ConvertAsync(_html, _pdf, Ct);
+
+        Assert.Equal("<h1>Report</h1>", served);
+        await Assert.ThrowsAsync<HttpRequestException>(() => client.GetAsync(page, Ct));
     }
 
     [Fact]
@@ -141,6 +186,28 @@ public sealed class HeadlessBrowserPdfConverterTests : IDisposable
         byte[] bytes = File.ReadAllBytes(_pdf);
         Assert.True(bytes.Length > 1000);
         Assert.Equal("%PDF"u8.ToArray(), bytes[..4]);
+    }
+
+    /// <summary>A page that frames a local file and calls a server prints without either.</summary>
+    [Fact]
+    public async Task ARealBrowser_ReachesNeitherAFileNorAServer()
+    {
+        Assert.SkipUnless(Environment.GetEnvironmentVariable("WORKTRACKER_TEST_BROWSER") == "1", "Set WORKTRACKER_TEST_BROWSER=1 to print with the installed Edge or Chrome.");
+        using TcpListener listener = new(IPAddress.Loopback, 0);
+        listener.Start();
+        string server = $"http://127.0.0.1:{((IPEndPoint)listener.LocalEndpoint).Port}";
+        string secret = Path.Combine(_folder, "secret.txt");
+        File.WriteAllText(secret, "secret");
+        File.WriteAllText(
+            _html,
+            $"<!DOCTYPE html><h1>Report</h1><iframe src=\"{new Uri(secret).AbsoluteUri}\"></iframe><img src=\"{server}/pixel.png\">"
+            + $"<script>fetch('{server}/fetch').catch(() => {{}}); new Image().src = '{server}/image';</script>");
+        HeadlessBrowserPdfConverter converter = new(new BrowserLocator(), new SystemProcessRunner(), NullLogger<HeadlessBrowserPdfConverter>.Instance);
+
+        await converter.ConvertAsync(_html, _pdf, Ct);
+
+        Assert.True(File.Exists(_pdf));
+        Assert.False(listener.Pending());
     }
 
     private sealed class StubLocator(string? browser) : IBrowserLocator

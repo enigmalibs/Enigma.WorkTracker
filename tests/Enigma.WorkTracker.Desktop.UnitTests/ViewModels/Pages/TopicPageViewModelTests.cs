@@ -7,6 +7,7 @@ using Enigma.WorkTracker.Core.Services;
 using Enigma.WorkTracker.Core.Settings;
 using Enigma.WorkTracker.Core.Storage;
 using Enigma.WorkTracker.Core.UnitTests.Fakes;
+using Enigma.WorkTracker.Desktop.Navigation;
 using Enigma.WorkTracker.Desktop.Services;
 using Enigma.WorkTracker.Desktop.UnitTests.Fakes;
 using Enigma.WorkTracker.Desktop.ViewModels.Pages;
@@ -24,6 +25,7 @@ public sealed class TopicPageViewModelTests : IAsyncLifetime
     private readonly RecordingFeedback _feedback = new();
     private readonly RecordingLogger<PageReloader> _log = new();
     private readonly FakePageNavigator _navigator = new();
+    private CurrentTopic? _current;
     private Guid _projectId;
     private Guid _topicId;
 
@@ -50,8 +52,8 @@ public sealed class TopicPageViewModelTests : IAsyncLifetime
 
         await page.OnAppearingAsync(_topicId);
 
-        Assert.Equal((true, true, false), (page.HasTopic, page.IsActive, page.Reload.IsLoading));
-        Assert.Equal((_projectId, "ERP", _topicId, "Invoices"), (page.Location?.ProjectId, page.Location?.ProjectName, page.Location?.TopicId, page.Location?.TopicName));
+        Assert.Equal((true, (bool?)true, false), (page.HasTopic, _current?.IsShown, page.Reload.IsLoading));
+        Assert.Equal(new TopicLocation(_projectId, "ERP", _topicId, "Invoices"), _current?.Location);
         Assert.Equal(("ERP › Invoices", "1 open task · 0 closed · 1 follow-up"), (page.Pane.Title, page.Pane.CountsText));
         Assert.Equal("Send", Assert.Single(page.Pane.Tasks.Rows).Title);
         Assert.Equal("Call", Assert.Single(page.Pane.Timeline.Cards).Title);
@@ -67,7 +69,7 @@ public sealed class TopicPageViewModelTests : IAsyncLifetime
         await page.RefreshCommand.ExecuteAsync(null);
 
         Assert.Equal((false, "This topic no longer exists."), (page.HasTopic, page.Reload.LoadError));
-        Assert.Null(page.Location);
+        Assert.Null(_current?.Location);
         Assert.Empty(_navigator.Visited);
 
         page.BackCommand.Execute(null);
@@ -132,7 +134,7 @@ public sealed class TopicPageViewModelTests : IAsyncLifetime
             new TopicTimelineViewModel(_data.FollowUps, _navigator, _feedback),
             new TopicLayoutViewModel(new FakeAppSettingsStore(new AppSettings { TopicSplit = TopicSplitOrientation.SideBySide }), _feedback));
         PageReloaderFactory reloaders = new(_data.Notifier, new UiTimerFactory(_time, _dispatcher), _feedback, _log);
-        return new TopicPageViewModel(workspace ?? _data.Workspace, reloaders, _navigator, pane);
+        return new TopicPageViewModel(_current = new CurrentTopic(workspace ?? _data.Workspace), reloaders, _navigator, pane);
     }
 
     private async Task<Guid> AddTopicAsync(string name) => (await _data.Topics.CreateAsync(new TopicDraft { ProjectId = _projectId, Name = name }, Ct)).Id;

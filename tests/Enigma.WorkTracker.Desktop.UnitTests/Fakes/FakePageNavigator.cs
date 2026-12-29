@@ -8,7 +8,7 @@ namespace Enigma.WorkTracker.Desktop.UnitTests.Fakes;
 /// <summary>An <see cref="IPageNavigator"/> that notes where it was sent, and goes nowhere.</summary>
 public sealed class FakePageNavigator : IPageNavigator
 {
-    /// <summary>One line per call: the page, "Topic", "TaskEditor", "FollowUpEditor", "Return:origin" or "Assistant".</summary>
+    /// <summary>One line per call: the page, "Topic", "TaskEditor", "FollowUpEditor" or "Return:origin".</summary>
     public List<string> Visited { get; } = [];
 
     public void Initialize()
@@ -32,6 +32,4 @@ public sealed class FakePageNavigator : IPageNavigator
     }
 
     public void ReturnFromEditor(EditorOrigin origin, Guid topicId) => Visited.Add($"Return:{origin}");
-
-    public void OpenAssistant(string suggestedPrompt) => Visited.Add("Assistant");
 }

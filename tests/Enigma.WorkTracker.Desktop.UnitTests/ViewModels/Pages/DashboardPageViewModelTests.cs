@@ -8,6 +8,7 @@ using Enigma.WorkTracker.Core.Reminders;
 using Enigma.WorkTracker.Core.Services;
 using Enigma.WorkTracker.Core.Storage;
 using Enigma.WorkTracker.Core.UnitTests.Fakes;
+using Enigma.WorkTracker.Desktop.Navigation;
 using Enigma.WorkTracker.Desktop.Services;
 using Enigma.WorkTracker.Desktop.UnitTests.Fakes;
 using Enigma.WorkTracker.Desktop.ViewModels.Dashboard;
@@ -24,6 +25,7 @@ public sealed class DashboardPageViewModelTests : IAsyncLifetime
     private readonly QueuedDispatcher _dispatcher = new();
     private readonly RecordingFeedback _feedback = new();
     private readonly FakePageNavigator _navigator = new();
+    private readonly AssistantLauncher _assistant = new();
     private ReminderInvalidation? _invalidation;
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
@@ -127,13 +129,23 @@ public sealed class DashboardPageViewModelTests : IAsyncLifetime
 
         await late.OpenCommand.ExecuteAsync(null);
         late.OpenTopicCommand.Execute(null);
-        page.AskAssistantCommand.Execute(null);
-        Assert.Equal(["TaskEditor", "Topic", "Assistant"], _navigator.Visited);
+        Assert.Equal(["TaskEditor", "Topic"], _navigator.Visited);
 
         await late.CompleteCommand.ExecuteAsync(null);
         _dispatcher.Run();
         Assert.Equal([("Success", "Task marked as done.")], _feedback.Shown);
         Assert.Equal(["Blocked", "Today"], Titles(page));
+    }
+
+    [Fact]
+    public void AskingTheAssistant_SuggestsAPrompt()
+    {
+        string? prompt = null;
+        _assistant.Requested += (_, suggested) => prompt = suggested;
+
+        Create().AskAssistantCommand.Execute(null);
+
+        Assert.Equal("What should I focus on today?", prompt);
     }
 
     [Fact]
@@ -157,7 +169,7 @@ public sealed class DashboardPageViewModelTests : IAsyncLifetime
     {
         _invalidation = new ReminderInvalidation(_data.Notifier, _settings, _dispatcher, new UiTimerFactory(new ManualTimeProvider(), _dispatcher));
         ReminderFeed feed = new(reminders ?? new ReminderService(_data.Store, _settings, _data.Time), _data.Tasks, _invalidation, _data.Time);
-        return new DashboardPageViewModel(feed, _navigator, _feedback);
+        return new DashboardPageViewModel(feed, _navigator, _assistant, _feedback);
     }
 
     private async Task<Guid> AddTopicAsync(string project, string topic)

@@ -1,10 +1,8 @@
 using System;
-using System.Linq;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Enigma.Avalonia.Desktop.Services;
-using Enigma.WorkTracker.Core.Services;
 using Enigma.WorkTracker.Desktop.Navigation;
 using Enigma.WorkTracker.Desktop.ViewModels.Projects;
 
@@ -16,18 +14,18 @@ namespace Enigma.WorkTracker.Desktop.ViewModels.Pages;
 /// </summary>
 public sealed class TopicPageViewModel : ObservableObject, INavigationViewModel, IRefreshablePage
 {
-    private readonly IWorkspaceService _workspace;
+    private readonly CurrentTopic _topic;
 
-    public TopicPageViewModel(IWorkspaceService workspace, PageReloaderFactory reloaders, IPageNavigator navigator, TopicPaneViewModel pane)
+    public TopicPageViewModel(CurrentTopic topic, PageReloaderFactory reloaders, IPageNavigator navigator, TopicPaneViewModel pane)
     {
         ArgumentNullException.ThrowIfNull(reloaders);
         ArgumentNullException.ThrowIfNull(navigator);
         ArgumentNullException.ThrowIfNull(pane);
-        _workspace = workspace;
+        _topic = topic;
         Pane = pane;
 
         // A hidden page loads when it appears again.
-        Reload = reloaders.Create(LoadAsync, "The topic could not be loaded", () => IsActive);
+        Reload = reloaders.Create(LoadAsync, "The topic could not be loaded", () => _topic.IsShown);
 
         RefreshCommand = new AsyncRelayCommand(Reload.ReloadAsync);
         BackCommand = new RelayCommand(() => navigator.NavigateTo(AppPage.Projects));
@@ -44,15 +42,6 @@ public sealed class TopicPageViewModel : ObservableObject, INavigationViewModel,
 
     /// <summary>The topic's title, counts, description, tasks and timeline.</summary>
     public TopicPaneViewModel Pane { get; }
-
-    /// <summary>The topic the page shows; <see langword="null"/> before it is first opened.</summary>
-    public Guid? TopicId { get; private set; }
-
-    /// <summary>The topic and its project; <see langword="null"/> until a load found the topic.</summary>
-    public TopicLocation? Location { get; private set; }
-
-    /// <summary>Whether this page is the visible one: between its appearing and its disappearing.</summary>
-    public bool IsActive { get; private set; }
 
     /// <summary>
     /// The share of the room the user gave the tasks by dragging the separator, in the current layout; null
@@ -75,47 +64,39 @@ public sealed class TopicPageViewModel : ObservableObject, INavigationViewModel,
 
     public Task OnAppearingAsync(object? parameter = null)
     {
-        if (parameter is Guid id && id != TopicId)
+        if (parameter is Guid id && _topic.Open(id))
         {
-            TopicId = id;
-            Location = null;
             HasTopic = false;
             SplitRatio = null;
         }
 
-        IsActive = true;
+        _topic.IsShown = true;
         return Reload.ReloadAsync();
     }
 
     public Task<bool> OnDisappearingAsync()
     {
         // The page never refuses to be left, so it is no longer visible from here on.
-        IsActive = false;
+        _topic.IsShown = false;
         return Task.FromResult(true);
     }
 
     // Never navigates: a missing topic shows its message and the Back button.
     private async Task<string?> LoadAsync()
     {
-        if (TopicId is not { } topicId)
+        if (_topic.Id is null)
         {
             return null;
         }
 
-        WorkspaceOverview overview = await _workspace.GetOverviewAsync(includeArchived: true);
-        foreach (ProjectOverview project in overview.Projects)
+        if (await _topic.FindAsync() is not { } found)
         {
-            if (project.Topics.FirstOrDefault(t => t.Topic.Id == topicId) is { } topic)
-            {
-                Location = new TopicLocation(project.Project.Id, project.Project.Name, topic.Topic.Id, topic.Topic.Name);
-                HasTopic = true;
-                await Pane.ShowAsync(project, topic);
-                return null;
-            }
+            HasTopic = false;
+            return "This topic no longer exists.";
         }
 
-        Location = null;
-        HasTopic = false;
-        return "This topic no longer exists.";
+        HasTopic = true;
+        await Pane.ShowAsync(found.Project, found.Topic);
+        return null;
     }
 }

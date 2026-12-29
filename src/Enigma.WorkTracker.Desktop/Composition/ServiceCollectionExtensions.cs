@@ -45,7 +45,10 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<MessageBar>();
             services.AddSingleton<IUserFeedback, UserFeedback>();
             services.AddSingleton<UnhandledExceptionHandler>();
+            services.AddSingleton<IPageFactory, PageFactory>();
             services.AddSingleton<IPageNavigator, PageNavigator>();
+            services.AddSingleton<CurrentTopic>();
+            services.AddSingleton<AssistantLauncher>();
             services.AddSingleton<StartupService>();
             services.AddSingleton<ReminderInvalidation>();
             services.AddSingleton<ReminderFeed>();

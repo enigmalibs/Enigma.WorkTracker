@@ -3,7 +3,7 @@ using System.Threading.Tasks;
 
 namespace Enigma.WorkTracker.Desktop.Navigation;
 
-/// <summary>Builds the navigation rail, moves between its pages and opens the assistant panel beside them.</summary>
+/// <summary>Builds the navigation rail and moves between the pages.</summary>
 public interface IPageNavigator
 {
     /// <summary>Installs the container page factory and adds the rail items; selects no page (startup does).</summary>
@@ -23,10 +23,4 @@ public interface IPageNavigator
 
     /// <summary>Leaves an editor page: back to the Dashboard, or to the page of <paramref name="topicId"/>.</summary>
     void ReturnFromEditor(EditorOrigin origin, Guid topicId);
-
-    /// <summary>
-    /// Opens the assistant panel beside the current page, with <paramref name="suggestedPrompt"/> as its input box's
-    /// placeholder: Enter sends it, typing replaces it.
-    /// </summary>
-    void OpenAssistant(string suggestedPrompt);
 }

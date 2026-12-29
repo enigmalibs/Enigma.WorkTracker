@@ -1,6 +1,6 @@
 # CODE-REVIEW-959F — [Medium] Services know page ViewModels
 
-**Status:** TODO
+**Status:** DONE
 **Type:** CODE-REVIEW
 **Branch:** `review/code-review-959f-break-the-cycle`
 **Run:** review/2026-12-29-solution-review-fixes

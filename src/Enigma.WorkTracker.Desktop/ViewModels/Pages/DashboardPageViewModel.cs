@@ -28,13 +28,13 @@ public sealed class DashboardPageViewModel : ObservableObject, INavigationViewMo
     private bool _isVisible;
     private bool _updatingOptions;
 
-    public DashboardPageViewModel(ReminderFeed feed, IPageNavigator navigator, IUserFeedback feedback)
+    public DashboardPageViewModel(ReminderFeed feed, IPageNavigator navigator, AssistantLauncher assistant, IUserFeedback feedback)
     {
         _feed = feed;
         _navigator = navigator;
         _feedback = feedback;
         RefreshCommand = new AsyncRelayCommand(ReloadAsync);
-        AskAssistantCommand = new RelayCommand(() => _navigator.OpenAssistant("What should I focus on today?"));
+        AskAssistantCommand = new RelayCommand(() => assistant.Open("What should I focus on today?"));
         ClearFiltersCommand = new RelayCommand(ClearFilters);
         ProjectOptions = [AllProjects];
         TopicOptions = [AllTopics];

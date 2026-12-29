@@ -66,7 +66,7 @@ public sealed class HeadlessShell : IAsyncDisposable
         services.AddWorkTrackerDesktop();
         services.AddSingleton<IClaudeCliStatusService, NoClaudeCode>();
 
-        HeadlessShell shell = new(services.BuildServiceProvider(), home, cancellationToken);
+        HeadlessShell shell = new(services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true }), home, cancellationToken);
         await shell.StartAsync();
         return shell;
     }

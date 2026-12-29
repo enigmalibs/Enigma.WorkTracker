@@ -109,7 +109,7 @@
 | - PHASE01        | UI dispatcher and timer abstractions     | DONE   | (in CODE-REVIEW-AA03.md)      |
 | - PHASE02        | Icons, file types and dialog views       | DONE   | (in CODE-REVIEW-AA03.md)      |
 | - PHASE03        | Tests of the page ViewModels             | DONE   | (in CODE-REVIEW-AA03.md)      |
-| CODE-REVIEW-959F | [Medium] Services know page ViewModels   | TODO   | docs/plan/CODE-REVIEW-959F.md |
+| CODE-REVIEW-959F | [Medium] Services know page ViewModels   | DONE   | docs/plan/CODE-REVIEW-959F.md |
 | CODE-REVIEW-5A54 | [Medium] Dependency bundle records       | TODO   | docs/plan/CODE-REVIEW-5A54.md |
 | - PHASE01        | Reminder invalidation, exchange commands | TODO   | (in CODE-REVIEW-5A54.md)      |
 | - PHASE02        | Settings sections as one collection      | TODO   | (in CODE-REVIEW-5A54.md)      |

@@ -1,7 +1,6 @@
 using System;
 using System.Globalization;
-using Enigma.WorkTracker.Desktop.ViewModels.Pages;
-using Enigma.WorkTracker.Desktop.ViewModels.Projects;
+using Enigma.WorkTracker.Desktop.Navigation;
 
 namespace Enigma.WorkTracker.Desktop.Services;
 
@@ -10,16 +9,13 @@ namespace Enigma.WorkTracker.Desktop.Services;
 /// </summary>
 public sealed class AssistantAppContext : IAssistantAppContext
 {
-    private readonly TopicPageViewModel _topicPage;
+    private readonly CurrentTopic _topic;
 
-    public AssistantAppContext(TopicPageViewModel topicPage)
-    {
-        _topicPage = topicPage;
-    }
+    public AssistantAppContext(CurrentTopic topic) => _topic = topic;
 
     public string? Describe()
     {
-        if (!_topicPage.IsActive || _topicPage.Location is not TopicLocation location)
+        if (_topic is not { IsShown: true, Location: { } location })
         {
             return null;
         }

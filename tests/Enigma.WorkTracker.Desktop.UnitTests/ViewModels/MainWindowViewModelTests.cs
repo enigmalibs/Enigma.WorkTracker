@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using Enigma.WorkTracker.Desktop.Navigation;
 using Enigma.WorkTracker.Desktop.UnitTests.Headless;
 using Enigma.WorkTracker.Desktop.ViewModels;
+using Enigma.WorkTracker.Desktop.ViewModels.Assistant;
 using Enigma.WorkTracker.Desktop.ViewModels.Pages;
 using Enigma.WorkTracker.Desktop.Views.Pages;
 using Xunit;
@@ -37,6 +38,20 @@ public sealed class MainWindowViewModelTests
             await shell.FindAsync<SettingsPageView>();
             await window.RefreshCommand.ExecuteAsync(null);
             Assert.Equal(1, loads);
+        },
+        TestContext.Current.CancellationToken);
+
+    [Fact]
+    public Task APageThatAsksForTheAssistant_OpensThePanel_WithItsSuggestion() => _session.RunAsync(
+        shell =>
+        {
+            AssistantPanelViewModel panel = shell.Get<MainWindowViewModel>().Assistant;
+            Assert.False(panel.IsOpen);
+
+            shell.Get<DashboardPageViewModel>().AskAssistantCommand.Execute(null);
+
+            Assert.Equal((true, "What should I focus on today?"), (panel.IsOpen, panel.SuggestedPrompt));
+            return Task.CompletedTask;
         },
         TestContext.Current.CancellationToken);
 }

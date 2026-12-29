@@ -17,6 +17,7 @@ namespace Enigma.WorkTracker.Desktop.UnitTests.Views;
 /// A <c>{DynamicResource}</c> whose key does not exist is neither a build error nor a log line: the control just
 /// keeps its default look. So the keys the markup asks for are looked up in the application's resources.
 /// </summary>
+[Collection<HeadlessCollection>]
 public sealed partial class ResourceKeyTests(HeadlessSession session)
 {
     [Fact]

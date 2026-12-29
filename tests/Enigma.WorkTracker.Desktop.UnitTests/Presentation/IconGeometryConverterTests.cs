@@ -9,6 +9,7 @@ using Xunit;
 
 namespace Enigma.WorkTracker.Desktop.UnitTests.Presentation;
 
+[Collection<HeadlessCollection>]
 public sealed class IconGeometryConverterTests
 {
     private readonly HeadlessSession _session;

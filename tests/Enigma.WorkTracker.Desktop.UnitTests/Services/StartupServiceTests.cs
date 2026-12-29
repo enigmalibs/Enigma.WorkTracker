@@ -10,6 +10,7 @@ using Xunit;
 
 namespace Enigma.WorkTracker.Desktop.UnitTests.Services;
 
+[Collection<HeadlessCollection>]
 public sealed class StartupServiceTests(HeadlessSession session)
 {
     [Fact]

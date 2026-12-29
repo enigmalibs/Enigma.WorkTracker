@@ -23,6 +23,7 @@ using Xunit;
 namespace Enigma.WorkTracker.Desktop.UnitTests.Views;
 
 /// <summary>Every view loads in the application's window: resources, styles, templates and bindings resolve.</summary>
+[Collection<HeadlessCollection>]
 public sealed class ViewLoadTests(HeadlessSession session)
 {
     private static CancellationToken Ct => TestContext.Current.CancellationToken;

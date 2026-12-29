@@ -148,7 +148,7 @@
       </StackPanel>
 
       <ScrollViewer x:Name="MessagesScroller" IsVisible="{Binding !IsEmpty}">
-        <ItemsControl ItemsSource="{Binding Messages}" Margin="0,0,12,0">
+        <ItemsControl Classes="long-list" ItemsSource="{Binding Messages}" Margin="0,0,12,0">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="chat:ChatMessageViewModel">
               <Panel Margin="0,0,0,12">

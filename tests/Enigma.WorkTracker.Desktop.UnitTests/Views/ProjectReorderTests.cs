@@ -19,6 +19,7 @@ using Xunit;
 namespace Enigma.WorkTracker.Desktop.UnitTests.Views;
 
 /// <summary>The drag of the Projects page, from pointer events to the stored order.</summary>
+[Collection<HeadlessCollection>]
 public sealed class ProjectReorderTests(HeadlessSession session)
 {
     [Fact]

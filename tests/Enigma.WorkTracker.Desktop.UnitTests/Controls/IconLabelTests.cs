@@ -12,6 +12,7 @@ using Xunit;
 
 namespace Enigma.WorkTracker.Desktop.UnitTests.Controls;
 
+[Collection<HeadlessCollection>]
 public sealed class IconLabelTests
 {
     private readonly HeadlessSession _session;

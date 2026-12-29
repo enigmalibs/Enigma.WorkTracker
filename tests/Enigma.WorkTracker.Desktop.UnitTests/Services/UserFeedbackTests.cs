@@ -13,6 +13,7 @@ using Xunit;
 
 namespace Enigma.WorkTracker.Desktop.UnitTests.Services;
 
+[Collection<HeadlessCollection>]
 public sealed class UserFeedbackTests(HeadlessSession session)
 {
     [Fact]

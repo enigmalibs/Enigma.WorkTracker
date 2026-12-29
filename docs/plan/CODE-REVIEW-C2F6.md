@@ -1,6 +1,6 @@
 # CODE-REVIEW-C2F6 — [Medium] Long lists not virtualised
 
-**Status:** TODO
+**Status:** DONE
 **Type:** CODE-REVIEW
 **Branch:** `review/code-review-c2f6-virtualised-lists`
 **Run:** review/2026-12-29-solution-review-fixes

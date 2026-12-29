@@ -13,6 +13,7 @@ using Xunit;
 namespace Enigma.WorkTracker.Desktop.UnitTests.Views;
 
 /// <summary>The rows of the projects page share one menu: it must act on the row it was opened on.</summary>
+[Collection<HeadlessCollection>]
 public sealed class NodeMenuTests(HeadlessSession session)
 {
     [Fact]

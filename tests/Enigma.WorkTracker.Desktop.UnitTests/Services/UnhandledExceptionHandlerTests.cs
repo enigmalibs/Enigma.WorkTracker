@@ -13,6 +13,7 @@ using Xunit;
 
 namespace Enigma.WorkTracker.Desktop.UnitTests.Services;
 
+[Collection<HeadlessCollection>]
 public sealed class UnhandledExceptionHandlerTests(HeadlessSession session)
 {
     private readonly RecordingFeedback _feedback = new();

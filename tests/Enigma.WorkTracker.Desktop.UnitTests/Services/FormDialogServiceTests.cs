@@ -14,6 +14,7 @@ using Xunit;
 namespace Enigma.WorkTracker.Desktop.UnitTests.Services;
 
 /// <summary>The window's real dialog, its buttons pressed.</summary>
+[Collection<HeadlessCollection>]
 public sealed class FormDialogServiceTests
 {
     private readonly HeadlessSession _session;

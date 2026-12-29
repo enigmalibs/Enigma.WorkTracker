@@ -15,6 +15,7 @@ using Xunit;
 namespace Enigma.WorkTracker.Desktop.UnitTests.ViewModels.Pages;
 
 /// <summary>Over the application's own registrations, whose order is the order of the cards.</summary>
+[Collection<HeadlessCollection>]
 public sealed class SettingsPageViewModelTests
 {
     private readonly HeadlessSession _session;

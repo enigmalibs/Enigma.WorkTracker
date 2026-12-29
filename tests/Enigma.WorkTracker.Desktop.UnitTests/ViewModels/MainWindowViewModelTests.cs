@@ -11,6 +11,7 @@ using Xunit;
 namespace Enigma.WorkTracker.Desktop.UnitTests.ViewModels;
 
 /// <summary>In the real window: F5 goes to the page that the navigation shows, which is a control.</summary>
+[Collection<HeadlessCollection>]
 public sealed class MainWindowViewModelTests
 {
     private readonly HeadlessSession _session;

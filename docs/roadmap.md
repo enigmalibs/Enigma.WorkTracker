@@ -128,7 +128,7 @@
 | CODE-REVIEW-12F9 | [Medium] Queries load whole tables       | DONE   | docs/plan/CODE-REVIEW-12F9.md |
 | - PHASE01        | Scoped queries on the repositories       | DONE   | (in CODE-REVIEW-12F9.md)      |
 | - PHASE02        | Services and topic page use them         | DONE   | (in CODE-REVIEW-12F9.md)      |
-| CODE-REVIEW-C2F6 | [Medium] Long lists not virtualised      | TODO   | docs/plan/CODE-REVIEW-C2F6.md |
+| CODE-REVIEW-C2F6 | [Medium] Long lists not virtualised      | DONE   | docs/plan/CODE-REVIEW-C2F6.md |
 | CODE-REVIEW-73A7 | [Low] System clock read directly         | TODO   | docs/plan/CODE-REVIEW-73A7.md |
 | CODE-REVIEW-1990 | [Low] Pluralisation duplicated           | TODO   | docs/plan/CODE-REVIEW-1990.md |
 | CODE-REVIEW-6432 | [Low] Literals and no-op attributes      | TODO   | docs/plan/CODE-REVIEW-6432.md |

@@ -85,7 +85,7 @@
           </WrapPanel>
           <Panel>
             <ScrollViewer x:Name="TasksScroll" Classes="page-list">
-              <ItemsControl ItemsSource="{Binding TasksView.View}">
+              <ItemsControl Classes="long-list" ItemsSource="{Binding TasksView.View}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="tasks:TaskRowViewModel">
                     <!-- A click anywhere opens the task; a right click, or the menu key, opens its menu. -->
@@ -201,7 +201,7 @@
           </WrapPanel>
           <Panel>
             <ScrollViewer x:Name="TimelineScroll" Classes="page-list">
-              <ItemsControl ItemsSource="{Binding CardsView.View}">
+              <ItemsControl Classes="long-list" ItemsSource="{Binding CardsView.View}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="followUps:FollowUpCardViewModel">
                     <!-- A click toggles the card; a right click, or the menu key, opens its menu

@@ -1,11 +1,21 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:Enigma.WorkTracker.Desktop.Controls"
         xmlns:editors="using:Enigma.Avalonia.Desktop.Controls.Editors"
         xmlns:ei="https://github.com/josueclement/Enigma.Icons">
   <!-- A page's list: the Fluent scrollbar is drawn over the content, so the right padding keeps the
        items clear of it. -->
   <Style Selector="ScrollViewer.page-list">
     <Setter Property="Padding" Value="0,0,16,0" />
+  </Style>
+  <!-- A list that can get long: it builds the items in view, and half a view more on each side so that Tab
+       always has a next item to go to. -->
+  <Style Selector="ItemsControl.long-list">
+    <Setter Property="ItemsPanel">
+      <ItemsPanelTemplate>
+        <controls:SteadyStackPanel CacheLength="0.5" />
+      </ItemsPanelTemplate>
+    </Setter>
   </Style>
 
   <!-- The bar between two sections of a page: a 16-px band that takes the pointer, with a visible

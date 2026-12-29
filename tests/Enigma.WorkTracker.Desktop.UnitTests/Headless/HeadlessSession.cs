@@ -5,10 +5,7 @@ using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Headless;
 using Avalonia.Logging;
-using Enigma.WorkTracker.Desktop.UnitTests.Headless;
 using Xunit;
-
-[assembly: AssemblyFixture(typeof(HeadlessSession))]
 
 namespace Enigma.WorkTracker.Desktop.UnitTests.Headless;
 

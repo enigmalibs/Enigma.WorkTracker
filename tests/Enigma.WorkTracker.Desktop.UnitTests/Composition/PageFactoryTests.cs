@@ -13,6 +13,7 @@ namespace Enigma.WorkTracker.Desktop.UnitTests.Composition;
 /// Over the application's own registrations. <see cref="HeadlessShell"/> validates them when it builds the
 /// container: a missing service, or a constructor cycle, fails every headless test.
 /// </summary>
+[Collection<HeadlessCollection>]
 public sealed class PageFactoryTests
 {
     private readonly HeadlessSession _session;

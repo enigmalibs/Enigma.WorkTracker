@@ -25,12 +25,14 @@ public sealed class JsonAppSettingsStore : IAppSettingsStore
     };
 
     private readonly IAppPaths _paths;
+    private readonly TimeProvider _time;
     private readonly ILogger<JsonAppSettingsStore> _logger;
     private readonly SemaphoreSlim _saveLock = new(1, 1);
 
-    public JsonAppSettingsStore(IAppPaths paths, ILogger<JsonAppSettingsStore> logger)
+    public JsonAppSettingsStore(IAppPaths paths, TimeProvider time, ILogger<JsonAppSettingsStore> logger)
     {
         _paths = paths;
+        _time = time;
         _logger = logger;
     }
 
@@ -75,7 +77,7 @@ public sealed class JsonAppSettingsStore : IAppSettingsStore
 
     private void SetAside(string file, JsonException reason)
     {
-        string invalid = file + ".invalid-" + DateTime.Now.ToString("yyyyMMddHHmmss", CultureInfo.InvariantCulture);
+        string invalid = file + ".invalid-" + _time.GetLocalNow().ToString("yyyyMMddHHmmss", CultureInfo.InvariantCulture);
         try
         {
             File.Move(file, invalid, overwrite: true);

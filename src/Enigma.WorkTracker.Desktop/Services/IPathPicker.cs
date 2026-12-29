@@ -14,8 +14,8 @@ public interface IPathPicker
     /// <summary>The Claude Code executable.</summary>
     Task<string?> PickClaudeExecutableAsync();
 
-    /// <summary>Where to write an export, <paramref name="suggestedName"/> (without extension) offered as its name.</summary>
-    Task<string?> PickExportTargetAsync(string suggestedName);
+    /// <summary>Where to write an export; the name offered carries today's date.</summary>
+    Task<string?> PickExportTargetAsync();
 
     /// <summary>An export file to import.</summary>
     Task<string?> PickImportFileAsync();

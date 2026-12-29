@@ -14,6 +14,9 @@ public sealed class JsonAppSettingsStoreTests : IDisposable
 {
     private readonly AppPaths _paths;
 
+    // Past midnight where the user is, the day before in UTC.
+    private readonly FixedTimeProvider _time = new(new DateTimeOffset(2026, 12, 29, 22, 30, 5, TimeSpan.Zero), TimeZoneInfo.CreateCustomTimeZone("Test", TimeSpan.FromHours(3), null, null));
+
     public JsonAppSettingsStoreTests()
     {
         _paths = new AppPaths(Path.Combine(Path.GetTempPath(), "worktracker-settings-" + Guid.NewGuid().ToString("N")));
@@ -103,9 +106,9 @@ public sealed class JsonAppSettingsStoreTests : IDisposable
 
         Assert.Equal(new AppSettings(), store.Current);
         Assert.False(File.Exists(_paths.SettingsFilePath));
-        string[] renamed = Directory.GetFiles(_paths.RootDirectory, "settings.json.invalid-*");
-        Assert.Single(renamed);
-        Assert.Equal("{ this is not json", File.ReadAllText(renamed[0]));
+        string renamed = Assert.Single(Directory.GetFiles(_paths.RootDirectory, "settings.json.invalid-*"));
+        Assert.Equal("settings.json.invalid-20261230013005", Path.GetFileName(renamed));
+        Assert.Equal("{ this is not json", File.ReadAllText(renamed));
     }
 
     [Fact]
@@ -114,7 +117,7 @@ public sealed class JsonAppSettingsStoreTests : IDisposable
         const string content = """{ "theme": "Dark" }""";
         File.WriteAllText(_paths.SettingsFilePath, content);
         RecordingLogger<JsonAppSettingsStore> log = new();
-        JsonAppSettingsStore store = new(_paths, log);
+        JsonAppSettingsStore store = new(_paths, _time, log);
         using (new FileStream(_paths.SettingsFilePath, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
         {
             store.Load();
@@ -364,5 +367,5 @@ public sealed class JsonAppSettingsStoreTests : IDisposable
         Assert.Empty(Directory.GetFiles(_paths.RootDirectory, "*.tmp"));
     }
 
-    private JsonAppSettingsStore CreateStore() => new(_paths, NullLogger<JsonAppSettingsStore>.Instance);
+    private JsonAppSettingsStore CreateStore() => new(_paths, _time, NullLogger<JsonAppSettingsStore>.Instance);
 }

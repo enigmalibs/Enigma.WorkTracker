@@ -85,7 +85,7 @@ public sealed class WorkspaceExchanger : IWorkspaceExchanger
     /// <summary>False when the picker was cancelled: the dialog shows again, the selection kept.</summary>
     private async Task<bool> ExportSelectedAsync(ExchangeTree tree)
     {
-        if (await _picker.PickExportTargetAsync($"enigma-work-tracker-{DateTime.Today:yyyy-MM-dd}") is not { } path)
+        if (await _picker.PickExportTargetAsync() is not { } path)
         {
             return false;
         }

@@ -30,7 +30,6 @@ public sealed class WorkspaceExchangerTests
 
         Assert.Equal(["Export"], _dialogs.Titles);
         Assert.Equal([("/data/work.export", 1)], _exchange.Exports);
-        Assert.StartsWith("enigma-work-tracker-", _picker.SuggestedName, StringComparison.Ordinal);
         Assert.Equal([("Success", "Exported 1 project to work.export.")], _feedback.Shown);
     }
 

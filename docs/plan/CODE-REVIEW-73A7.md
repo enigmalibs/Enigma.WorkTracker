@@ -1,6 +1,6 @@
 # CODE-REVIEW-73A7 — [Low] System clock read directly
 
-**Status:** TODO
+**Status:** DONE
 **Type:** CODE-REVIEW
 **Branch:** `review/code-review-73a7-inject-clock`
 **Run:** review/2026-12-29-solution-review-fixes

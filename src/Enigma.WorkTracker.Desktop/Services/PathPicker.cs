@@ -14,11 +14,13 @@ public sealed class PathPicker : IPathPicker
 
     private readonly IFileDialogService _files;
     private readonly IFolderDialogService _folders;
+    private readonly TimeProvider _time;
 
-    public PathPicker(IFileDialogService files, IFolderDialogService folders)
+    public PathPicker(IFileDialogService files, IFolderDialogService folders, TimeProvider time)
     {
         _files = files;
         _folders = folders;
+        _time = time;
     }
 
     public async Task<string?> PickDataFolderAsync()
@@ -38,10 +40,10 @@ public sealed class PathPicker : IPathPicker
             title: "Choose the Claude Code executable",
             fileTypeFilter: OperatingSystem.IsWindows() ? [new FilePickerFileType("Programs") { Patterns = ["*.exe"] }] : null)).FirstOrDefault();
 
-    public Task<string?> PickExportTargetAsync(string suggestedName)
+    public Task<string?> PickExportTargetAsync()
         => _files.ShowSaveFileDialogAsync(
             title: "Export to",
-            suggestedFileName: suggestedName,
+            suggestedFileName: $"enigma-work-tracker-{_time.GetLocalNow():yyyy-MM-dd}",
             defaultExtension: ExchangeFormat.FileExtension,
             fileTypeChoices: [ExportFileType]);
 

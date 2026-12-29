@@ -1,6 +1,6 @@
 # CODE-REVIEW-4290 — [Medium] Failed page load not logged
 
-**Status:** TODO
+**Status:** DONE
 **Type:** CODE-REVIEW
 **Branch:** `review/code-review-4290-log-load-failures`
 **Run:** review/2026-12-29-solution-review-fixes

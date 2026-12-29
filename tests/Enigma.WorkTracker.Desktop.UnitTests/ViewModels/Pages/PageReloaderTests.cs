@@ -5,6 +5,7 @@ using Enigma.WorkTracker.Core.Storage;
 using Enigma.WorkTracker.Desktop.UnitTests.Fakes;
 using Enigma.WorkTracker.Desktop.UnitTests.Headless;
 using Enigma.WorkTracker.Desktop.ViewModels.Pages;
+using Microsoft.Extensions.Logging;
 using Xunit;
 
 namespace Enigma.WorkTracker.Desktop.UnitTests.ViewModels.Pages;
@@ -12,12 +13,13 @@ namespace Enigma.WorkTracker.Desktop.UnitTests.ViewModels.Pages;
 public sealed class PageReloaderTests
 {
     private readonly RecordingFeedback _feedback = new();
+    private readonly RecordingLogger<PageReloader> _log = new();
     private readonly HeadlessSession _session;
     private bool _followsChanges = true;
 
     public PageReloaderTests(HeadlessSession session) => _session = session;
 
-    private PageReloader Create(Func<Task<string?>> load) => new(load, "The page could not be loaded", () => _followsChanges, _feedback);
+    private PageReloader Create(Func<Task<string?>> load) => new(load, "The page could not be loaded", () => _followsChanges, _feedback, _log);
 
     [Fact]
     public async Task ALoad_ShowsThatItRuns_ThenWhyThereIsNothing()
@@ -61,10 +63,11 @@ public sealed class PageReloaderTests
     }
 
     [Fact]
-    public async Task AStorageFailure_IsShownOnThePage_UntilALoadSucceeds()
+    public async Task AStorageFailure_IsShownOnThePage_UntilALoadSucceeds_AndLogged()
     {
         bool fails = true;
-        PageReloader reloader = Create(() => fails ? throw new StorageException("disk full") : Task.FromResult<string?>(null));
+        StorageException failure = new("disk full");
+        PageReloader reloader = Create(() => fails ? throw failure : Task.FromResult<string?>(null));
 
         await reloader.ReloadAsync();
         Assert.Equal("The page could not be loaded: disk full", reloader.LoadError);
@@ -74,6 +77,7 @@ public sealed class PageReloaderTests
         fails = false;
         await reloader.ReloadAsync();
         Assert.False(reloader.HasLoadError);
+        Assert.Equal([(LogLevel.Error, "A page load failed: The page could not be loaded.", failure)], _log.Entries);
     }
 
     [Fact]

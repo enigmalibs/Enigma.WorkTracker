@@ -1,9 +1,11 @@
 using System;
+using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Enigma.WorkTracker.Core.Domain;
 using Enigma.WorkTracker.Core.Services;
+using Enigma.WorkTracker.Core.Storage;
 using Enigma.WorkTracker.Desktop.Services;
 using Enigma.WorkTracker.Desktop.UnitTests.Fakes;
 using Enigma.WorkTracker.Desktop.ViewModels.Pages;
@@ -17,11 +19,12 @@ public sealed class ProjectsPageViewModelTests : IDisposable
     private readonly TestWorkspace _data = new();
     private readonly FakeWorkspaceEditor _editor = new();
     private readonly RecordingFeedback _feedback = new();
+    private readonly RecordingLogger<PageReloader> _log = new();
 
     public void Dispose() => _data.Dispose();
 
     private ProjectsPageViewModel Create(IWorkspaceService? workspace = null)
-        => new(workspace ?? _data.Workspace, new ProjectsPageActions(_editor, _editor), new PageReloaderFactory(_data.Notifier, _feedback), new FakePageNavigator());
+        => new(workspace ?? _data.Workspace, new ProjectsPageActions(_editor, _editor), new PageReloaderFactory(_data.Notifier, _feedback, _log), new FakePageNavigator());
 
     [Fact]
     public void AReloadNobodyAwaits_ShowsAnUnexpectedFailure()
@@ -51,6 +54,19 @@ public sealed class ProjectsPageViewModelTests : IDisposable
         _editor.Failure = new InvalidOperationException("bad state");
         page.MoveToSlot(page.Projects.First(), 2);
         Assert.Equal([("Error", "The move could not be completed: bad state")], _feedback.Shown);
+    }
+
+    [Fact]
+    public async Task AStorageFailure_IsShownOnThePage_AndLogged()
+    {
+        StorageException failure = new("disk full", new IOException("no space"));
+        ProjectsPageViewModel page = Create(new FailingWorkspace(failure));
+
+        await page.OnAppearingAsync();
+
+        Assert.Equal("The projects could not be loaded: disk full", page.Reload.LoadError);
+        Assert.Same(failure, Assert.Single(_log.Entries).Exception);
+        Assert.Empty(_feedback.Shown);
     }
 
     [Theory]

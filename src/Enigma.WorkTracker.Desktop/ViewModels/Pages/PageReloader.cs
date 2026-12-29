@@ -4,6 +4,7 @@ using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Enigma.WorkTracker.Core.Storage;
 using Enigma.WorkTracker.Desktop.Services;
+using Microsoft.Extensions.Logging;
 
 namespace Enigma.WorkTracker.Desktop.ViewModels.Pages;
 
@@ -19,6 +20,7 @@ public sealed class PageReloader : ObservableObject
     private readonly string _headline;
     private readonly Func<bool> _followsChanges;
     private readonly IUserFeedback _feedback;
+    private readonly ILogger<PageReloader> _logger;
     private DispatcherTimer? _timer;
     private bool _reloading;
     private bool _queued;
@@ -27,12 +29,14 @@ public sealed class PageReloader : ObservableObject
     /// <param name="headline">What to say when a load fails: "The projects could not be loaded".</param>
     /// <param name="followsChanges">Whether a data change reloads the page now.</param>
     /// <param name="feedback">Shows the failures nothing awaits.</param>
-    internal PageReloader(Func<Task<string?>> load, string headline, Func<bool> followsChanges, IUserFeedback feedback)
+    /// <param name="logger">Keeps the failures the page only shows as a text.</param>
+    internal PageReloader(Func<Task<string?>> load, string headline, Func<bool> followsChanges, IUserFeedback feedback, ILogger<PageReloader> logger)
     {
         _load = load;
         _headline = headline;
         _followsChanges = followsChanges;
         _feedback = feedback;
+        _logger = logger;
     }
 
     public bool IsLoading { get; private set => SetProperty(ref field, value); }
@@ -74,6 +78,7 @@ public sealed class PageReloader : ObservableObject
         }
         catch (StorageException exception)
         {
+            _logger.LogError(exception, "A page load failed: {Headline}.", _headline);
             LoadError = $"{_headline}: {exception.Message}";
         }
         finally

@@ -104,7 +104,7 @@
 | - PHASE01        | One debounced reloader                   | DONE   | (in CODE-REVIEW-0252.md)      |
 | - PHASE02        | One form-dialog helper                   | DONE   | (in CODE-REVIEW-0252.md)      |
 | - PHASE03        | One editor-page base                     | DONE   | (in CODE-REVIEW-0252.md)      |
-| CODE-REVIEW-4290 | [Medium] Failed page load not logged     | TODO   | docs/plan/CODE-REVIEW-4290.md |
+| CODE-REVIEW-4290 | [Medium] Failed page load not logged     | DONE   | docs/plan/CODE-REVIEW-4290.md |
 | CODE-REVIEW-AA03 | [Medium] ViewModels tied to Avalonia     | TODO   | docs/plan/CODE-REVIEW-AA03.md |
 | - PHASE01        | UI dispatcher and timer abstractions     | TODO   | (in CODE-REVIEW-AA03.md)      |
 | - PHASE02        | Icons, file types and dialog views       | TODO   | (in CODE-REVIEW-AA03.md)      |

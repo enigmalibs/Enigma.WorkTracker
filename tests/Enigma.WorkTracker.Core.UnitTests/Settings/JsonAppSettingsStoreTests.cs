@@ -75,7 +75,7 @@ public sealed class JsonAppSettingsStoreTests : IDisposable
 
         store.Load();
 
-        Assert.Equal(new AppSettings { Theme = AppTheme.Dark }, store.Current);
+        Assert.Equal(new AppSettings { Theme = AppTheme.Dark, Assistant = new AssistantSettings { Authentication = AssistantAuthentication.Subscription } }, store.Current);
         Assert.Equal(3, store.Current.Reminders.DueSoonDays);
         Assert.Equal("opus", store.Current.Assistant.Model);
     }
@@ -88,7 +88,7 @@ public sealed class JsonAppSettingsStoreTests : IDisposable
 
         store.Load();
 
-        Assert.Equal(new AssistantSettings { ClaudeExecutablePath = @"C:\claude.exe" }, store.Current.Assistant);
+        Assert.Equal(new AssistantSettings { ClaudeExecutablePath = @"C:\claude.exe", Authentication = AssistantAuthentication.Subscription }, store.Current.Assistant);
     }
 
     [Fact]
@@ -177,6 +177,78 @@ public sealed class JsonAppSettingsStoreTests : IDisposable
         store.Load();
 
         Assert.Equal(AppTheme.Light, store.Current.Theme);
+    }
+
+    [Fact]
+    public void AFirstUse_SignsInWithAnApiKey()
+    {
+        JsonAppSettingsStore store = CreateStore();
+
+        store.Load();
+
+        Assert.Equal(AssistantAuthentication.ApiKey, store.Current.Assistant.Authentication);
+        Assert.Null(store.Current.Assistant.ApiKey);
+        Assert.Equal(AssistantAuthentication.ApiKey, new AppSettings().Assistant.Authentication);
+    }
+
+    [Theory]
+    [InlineData(AssistantAuthentication.ApiKey, "ApiKey")]
+    [InlineData(AssistantAuthentication.Subscription, "Subscription")]
+    public async Task Authentication_AndTheProtectedKey_RoundTrip(AssistantAuthentication authentication, string written)
+    {
+        AssistantSettings assistant = new() { Authentication = authentication, ApiKey = "plain:sk-ant-test" };
+        JsonAppSettingsStore store = CreateStore();
+
+        await store.SaveAsync(new AppSettings { Assistant = assistant }, TestContext.Current.CancellationToken);
+
+        JsonAppSettingsStore reopened = CreateStore();
+        reopened.Load();
+        Assert.Equal(assistant, reopened.Current.Assistant);
+        string json = await File.ReadAllTextAsync(_paths.SettingsFilePath, TestContext.Current.CancellationToken);
+        Assert.Contains($"\"authentication\": \"{written}\"", json, StringComparison.Ordinal);
+        Assert.Contains("\"apiKey\": \"plain:sk-ant-test\"", json, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Load_AFileFromBeforeTheSignInChoice_KeepsTheSubscription()
+    {
+        // What 2.0.0 wrote: an assistant section with no "authentication" value.
+        File.WriteAllText(
+            _paths.SettingsFilePath,
+            """{ "theme": "Dark", "assistant": { "claudeExecutablePath": null, "model": "sonnet", "fileAccess": "AppDirectory" } }""");
+        JsonAppSettingsStore store = CreateStore();
+
+        store.Load();
+
+        Assert.Equal(
+            new AssistantSettings { Model = "sonnet", FileAccess = AssistantFileAccess.AppDirectory, Authentication = AssistantAuthentication.Subscription },
+            store.Current.Assistant);
+    }
+
+    [Theory]
+    [InlineData("""{ "theme": "Dark" }""")]
+    [InlineData("""{ "assistant": null }""")]
+    [InlineData("""{ "assistant": { } }""")]
+    [InlineData("null")]
+    public void Load_AFileWithoutTheSignIn_KeepsTheSubscription(string json)
+    {
+        File.WriteAllText(_paths.SettingsFilePath, json);
+        JsonAppSettingsStore store = CreateStore();
+
+        store.Load();
+
+        Assert.Equal(AssistantAuthentication.Subscription, store.Current.Assistant.Authentication);
+    }
+
+    [Fact]
+    public void Load_AFileThatSaysApiKey_KeepsTheApiKey()
+    {
+        File.WriteAllText(_paths.SettingsFilePath, """{ "assistant": { "authentication": "ApiKey" } }""");
+        JsonAppSettingsStore store = CreateStore();
+
+        store.Load();
+
+        Assert.Equal(AssistantAuthentication.ApiKey, store.Current.Assistant.Authentication);
     }
 
     [Fact]

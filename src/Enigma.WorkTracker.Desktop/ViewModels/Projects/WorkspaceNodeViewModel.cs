@@ -1,24 +1,10 @@
 using System;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.Mvvm.Input;
 using Enigma.WorkTracker.Core.Services;
 using Enigma.WorkTracker.Desktop.Services;
 
 namespace Enigma.WorkTracker.Desktop.ViewModels.Projects;
-
-/// <summary>
-/// The page commands of a row's menu and buttons, each taking the node as its parameter. A menu lives in a
-/// popup, outside the page's visual tree, so the nodes carry the commands rather than look them up.
-/// </summary>
-public sealed record WorkspaceNodeCommands(
-    IAsyncRelayCommand<WorkspaceNodeViewModel?> NewTopic,
-    IAsyncRelayCommand<WorkspaceNodeViewModel?> Edit,
-    IAsyncRelayCommand<WorkspaceNodeViewModel?> ToggleArchived,
-    IAsyncRelayCommand<WorkspaceNodeViewModel?> MoveUp,
-    IAsyncRelayCommand<WorkspaceNodeViewModel?> MoveDown,
-    IAsyncRelayCommand<WorkspaceNodeViewModel?> Delete,
-    IRelayCommand<TopicNodeViewModel?> Open);
 
 /// <summary>A row of the Projects page: a project tile or a topic row.</summary>
 public abstract class WorkspaceNodeViewModel : ObservableObject

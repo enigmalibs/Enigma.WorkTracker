@@ -8,6 +8,7 @@ using Enigma.WorkTracker.Core.Services;
 using Enigma.WorkTracker.Core.Storage;
 using Enigma.WorkTracker.Desktop.Services;
 using Enigma.WorkTracker.Desktop.UnitTests.Fakes;
+using Enigma.WorkTracker.Desktop.ViewModels.Exchange;
 using Enigma.WorkTracker.Desktop.ViewModels.Pages;
 using Enigma.WorkTracker.Desktop.ViewModels.Projects;
 using Xunit;
@@ -27,7 +28,11 @@ public sealed class ProjectsPageViewModelTests : IDisposable
     public void Dispose() => _data.Dispose();
 
     private ProjectsPageViewModel Create(IWorkspaceService? workspace = null)
-        => new(workspace ?? _data.Workspace, new ProjectsPageActions(_editor, _editor), new PageReloaderFactory(_data.Notifier, new UiTimerFactory(_time, _dispatcher), _feedback, _log), _navigator);
+        => new(
+            workspace ?? _data.Workspace,
+            new WorkspaceNodeCommands(_editor, _navigator, _feedback),
+            new WorkspaceExchangeViewModel(_editor),
+            new PageReloaderFactory(_data.Notifier, new UiTimerFactory(_time, _dispatcher), _feedback, _log));
 
     [Fact]
     public void AReloadNobodyAwaits_ShowsAnUnexpectedFailure()
@@ -50,12 +55,12 @@ public sealed class ProjectsPageViewModelTests : IDisposable
         ProjectsPageViewModel page = Create();
         await page.OnAppearingAsync();
 
-        page.MoveToSlot(page.Projects.First(), 2);
+        page.Commands.MoveToSlot(page.Projects.First(), 2);
         Assert.Equal(["MoveProjectAsync 1"], _editor.Calls);
         Assert.Empty(_feedback.Shown);
 
         _editor.Failure = new InvalidOperationException("bad state");
-        page.MoveToSlot(page.Projects.First(), 2);
+        page.Commands.MoveToSlot(page.Projects.First(), 2);
         Assert.Equal([("Error", "The move could not be completed: bad state")], _feedback.Shown);
     }
 
@@ -81,11 +86,11 @@ public sealed class ProjectsPageViewModelTests : IDisposable
         ProjectNodeViewModel project = page.Projects.First();
         WorkspaceNodeViewModel node = onTopic ? project.Topics.First() : project;
 
-        await page.EditCommand.ExecuteAsync(node);
-        await page.ToggleArchivedCommand.ExecuteAsync(node);
-        await page.MoveUpCommand.ExecuteAsync(node);
-        await page.MoveDownCommand.ExecuteAsync(node);
-        await page.DeleteCommand.ExecuteAsync(node);
+        await page.Commands.Edit.ExecuteAsync(node);
+        await page.Commands.ToggleArchived.ExecuteAsync(node);
+        await page.Commands.MoveUp.ExecuteAsync(node);
+        await page.Commands.MoveDown.ExecuteAsync(node);
+        await page.Commands.Delete.ExecuteAsync(node);
 
         Assert.Equal([$"Edit{kind}Async", $"Set{kind}ArchivedAsync", $"Move{kind}Async -1", $"Move{kind}Async 1", $"Delete{kind}Async"], _editor.Calls);
         Assert.Equal(project.Id, node.ProjectId);
@@ -99,8 +104,8 @@ public sealed class ProjectsPageViewModelTests : IDisposable
         ProjectNodeViewModel project = page.Projects.First();
         Assert.Equal(["One", "Three"], project.Topics.Select(topic => topic.Name));
 
-        page.MoveToSlot(project.Topics.First(), 2);
-        page.MoveToSlot(project.Topics.First(), 1);
+        page.Commands.MoveToSlot(project.Topics.First(), 2);
+        page.Commands.MoveToSlot(project.Topics.First(), 1);
 
         Assert.Equal(["MoveTopicAsync 2"], _editor.Calls);
     }
@@ -110,9 +115,9 @@ public sealed class ProjectsPageViewModelTests : IDisposable
     {
         ProjectsPageViewModel page = await CreateWithTopicsAsync();
 
-        await page.EditCommand.ExecuteAsync(null);
-        await page.NewTopicCommand.ExecuteAsync(null);
-        page.OpenTopicCommand.Execute(null);
+        await page.Commands.Edit.ExecuteAsync(null);
+        await page.Commands.NewTopic.ExecuteAsync(null);
+        page.Commands.Open.Execute(null);
 
         Assert.Empty(_editor.Calls);
     }
@@ -123,7 +128,7 @@ public sealed class ProjectsPageViewModelTests : IDisposable
         ProjectsPageViewModel page = Create();
         await page.OnAppearingAsync();
         Assert.True(page.IsEmpty);
-        Assert.False(page.ExportCommand.CanExecute(null));
+        Assert.False(page.Exchange.ExportCommand.CanExecute(null));
 
         await _data.Projects.CreateAsync(new ProjectDraft { Name = "ERP" }, TestContext.Current.CancellationToken);
         _time.Advance(PageReloaderFactory.Delay);
@@ -131,7 +136,7 @@ public sealed class ProjectsPageViewModelTests : IDisposable
 
         Assert.Equal(["ERP"], page.Projects.Select(project => project.Name));
         Assert.False(page.IsEmpty);
-        Assert.True(page.ExportCommand.CanExecute(null));
+        Assert.True(page.Exchange.ExportCommand.CanExecute(null));
     }
 
     [Fact]
@@ -147,12 +152,44 @@ public sealed class ProjectsPageViewModelTests : IDisposable
         Assert.False(project.IsExpanded);
     }
 
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, true)]
+    public async Task ANewTopic_IsShown_InItsProjectExpanded(bool isSaved, bool isExpanded)
+    {
+        ProjectsPageViewModel page = await CreateWithTopicsAsync();
+        ProjectNodeViewModel project = page.Projects.First();
+        project.IsExpanded = false;
+        TopicDraft draft = new() { ProjectId = project.Id, Name = "Four" };
+        _editor.Created = isSaved ? (await _data.Topics.CreateAsync(draft, TestContext.Current.CancellationToken)).Id : null;
+
+        await page.Commands.NewTopic.ExecuteAsync(project);
+
+        Assert.Equal(isExpanded, page.Projects.First().IsExpanded);
+        Assert.Equal(isSaved ? 3 : 2, page.Projects.First().Topics.Count);
+    }
+
+    [Theory]
+    [InlineData(false, 0)]
+    [InlineData(true, 1)]
+    public async Task AnImport_ReloadsThePage_WhenItMayHaveChangedTheStore(bool imports, int projects)
+    {
+        ProjectsPageViewModel page = Create();
+        await page.OnAppearingAsync();
+        await _data.Projects.CreateAsync(new ProjectDraft { Name = "Imported" }, TestContext.Current.CancellationToken);
+        _editor.Imports = imports;
+
+        await page.Exchange.ImportCommand.ExecuteAsync(null);
+
+        Assert.Equal(projects, page.Projects.Count);
+    }
+
     [Fact]
     public async Task OpeningATopic_GoesToItsPage()
     {
         ProjectsPageViewModel page = await CreateWithTopicsAsync();
 
-        page.OpenTopicCommand.Execute(page.Projects.First().Topics.First());
+        page.Commands.Open.Execute(page.Projects.First().Topics.First());
 
         Assert.Equal(["Topic"], _navigator.Visited);
     }

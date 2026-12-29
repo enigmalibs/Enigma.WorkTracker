@@ -3,6 +3,7 @@ using Enigma.WorkTracker.Desktop.Navigation;
 using Enigma.WorkTracker.Desktop.Services;
 using Enigma.WorkTracker.Desktop.ViewModels;
 using Enigma.WorkTracker.Desktop.ViewModels.Assistant;
+using Enigma.WorkTracker.Desktop.ViewModels.Exchange;
 using Enigma.WorkTracker.Desktop.ViewModels.FollowUps;
 using Enigma.WorkTracker.Desktop.ViewModels.Pages;
 using Enigma.WorkTracker.Desktop.ViewModels.Projects;
@@ -57,7 +58,8 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<IWorkspaceEditor, WorkspaceEditor>();
             services.AddSingleton<IWorkspaceExchanger, WorkspaceExchanger>();
             services.AddSingleton<PageReloaderFactory>();
-            services.AddSingleton<ProjectsPageActions>();
+            services.AddSingleton<WorkspaceNodeCommands>();
+            services.AddSingleton<WorkspaceExchangeViewModel>();
             services.AddTransient<TaskEditorViewModel>();
             services.AddTransient<FollowUpEditorViewModel>();
             services.AddSingleton<IAssistantAppContext, AssistantAppContext>();

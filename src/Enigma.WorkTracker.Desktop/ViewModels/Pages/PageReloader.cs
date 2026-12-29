@@ -82,16 +82,4 @@ public sealed class PageReloader : ObservableObject
 
     /// <summary>Loads the page where nothing can await it.</summary>
     public void Start() => ReloadAsync().Observe(_feedback, _headline);
-
-    /// <summary>Loads the page once <paramref name="change"/> says that it changed something.</summary>
-    public async Task ReloadAfterAsync(Task<bool>? change)
-    {
-        if (change is not null && await change)
-        {
-            await ReloadAsync();
-        }
-    }
-
-    /// <summary>As <see cref="ReloadAfterAsync"/>, where nothing can await it; <paramref name="headline"/> starts the message of a failure.</summary>
-    public void StartAfter(Task<bool> change, string headline) => ReloadAfterAsync(change).Observe(_feedback, headline);
 }

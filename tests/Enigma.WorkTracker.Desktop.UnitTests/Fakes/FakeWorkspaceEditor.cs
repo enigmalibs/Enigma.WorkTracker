@@ -15,7 +15,13 @@ public sealed class FakeWorkspaceEditor : IWorkspaceEditor, IWorkspaceExchanger
     /// <summary>Thrown by every call.</summary>
     public Exception? Failure { get; set; }
 
-    public Task<Guid?> CreateProjectAsync() => Answer<Guid?>(nameof(CreateProjectAsync), null);
+    /// <summary>The id of the item the create calls made; null, a dismissed form, when not set.</summary>
+    public Guid? Created { get; set; }
+
+    /// <summary>Whether an import changes the store.</summary>
+    public bool Imports { get; set; }
+
+    public Task<Guid?> CreateProjectAsync() => Answer<Guid?>(nameof(CreateProjectAsync), Created);
 
     public Task<bool> EditProjectAsync(Guid projectId) => Answer(nameof(EditProjectAsync), true);
 
@@ -25,7 +31,7 @@ public sealed class FakeWorkspaceEditor : IWorkspaceEditor, IWorkspaceExchanger
 
     public Task<bool> DeleteProjectAsync(ProjectOverview project) => Answer(nameof(DeleteProjectAsync), true);
 
-    public Task<Guid?> CreateTopicAsync(Guid projectId) => Answer<Guid?>(nameof(CreateTopicAsync), null);
+    public Task<Guid?> CreateTopicAsync(Guid projectId) => Answer<Guid?>(nameof(CreateTopicAsync), Created);
 
     public Task<bool> EditTopicAsync(Guid topicId) => Answer(nameof(EditTopicAsync), true);
 
@@ -37,7 +43,7 @@ public sealed class FakeWorkspaceEditor : IWorkspaceEditor, IWorkspaceExchanger
 
     public Task ExportAsync() => Answer(nameof(ExportAsync), true);
 
-    public Task<bool> ImportAsync() => Answer(nameof(ImportAsync), true);
+    public Task<bool> ImportAsync() => Answer(nameof(ImportAsync), Imports);
 
     private Task<T> Answer<T>(string call, T answer)
     {

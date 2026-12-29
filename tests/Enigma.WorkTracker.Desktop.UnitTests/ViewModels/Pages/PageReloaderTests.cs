@@ -87,24 +87,4 @@ public sealed class PageReloaderTests
         await reloader.ReloadAsync();
         Assert.Equal((2, false), (loads, reloader.IsLoading));
     }
-
-    [Fact]
-    public async Task AChangeThatChangedNothing_DoesNotLoad()
-    {
-        int loads = 0;
-        PageReloader reloader = Create(() => Count(ref loads));
-
-        await reloader.ReloadAfterAsync(null);
-        await reloader.ReloadAfterAsync(Task.FromResult(false));
-        Assert.Equal(0, loads);
-
-        await reloader.ReloadAfterAsync(Task.FromResult(true));
-        Assert.Equal(1, loads);
-    }
-
-    private static Task<string?> Count(ref int loads)
-    {
-        loads++;
-        return Task.FromResult<string?>(null);
-    }
 }

@@ -199,7 +199,7 @@ public partial class ProjectsPageView : UserControl
 
         if (from >= 0 && ReorderGesture.Moves(from, slot) && DataContext is ProjectsPageViewModel page)
         {
-            page.MoveToSlot(dragging.Node, slot);
+            page.Commands.MoveToSlot(dragging.Node, slot);
         }
     }
 

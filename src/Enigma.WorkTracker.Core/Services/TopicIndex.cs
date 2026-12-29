@@ -1,7 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using Enigma.WorkTracker.Core.Domain;
+using Enigma.WorkTracker.Core.Storage;
 
 namespace Enigma.WorkTracker.Core.Services;
 
@@ -16,6 +19,15 @@ internal sealed class TopicIndex
         _topics = topics.ToDictionary(t => t.Id);
         _projects = projects.ToDictionary(p => p.Id);
     }
+
+    /// <summary>For a query that asks nothing about the parents: it knows no topic.</summary>
+    public static TopicIndex Empty { get; } = new([], []);
+
+    /// <summary>Reads every topic and project.</summary>
+    public static async Task<TopicIndex> ReadAsync(IWorkTrackerStore store, CancellationToken cancellationToken)
+        => new(
+            await store.Topics.GetAllAsync(cancellationToken).ConfigureAwait(false),
+            await store.Projects.GetAllAsync(cancellationToken).ConfigureAwait(false));
 
     public Topic? Topic(Guid topicId) => _topics.GetValueOrDefault(topicId);
 

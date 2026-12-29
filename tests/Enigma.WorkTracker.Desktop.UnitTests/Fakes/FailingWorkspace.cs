@@ -10,4 +10,7 @@ public sealed class FailingWorkspace(Exception failure) : IWorkspaceService
 {
     public Task<WorkspaceOverview> GetOverviewAsync(bool includeArchived = false, CancellationToken cancellationToken = default)
         => Task.FromException<WorkspaceOverview>(failure);
+
+    public Task<TopicInProject?> FindTopicAsync(Guid topicId, CancellationToken cancellationToken = default)
+        => Task.FromException<TopicInProject?>(failure);
 }

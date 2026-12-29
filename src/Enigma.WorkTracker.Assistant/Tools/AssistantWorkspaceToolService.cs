@@ -207,28 +207,18 @@ public sealed class AssistantWorkspaceToolService : IAssistantWorkspaceToolServi
 
     private async Task<TopicDto> LoadTopicAsync(Guid topicId, CancellationToken cancellationToken)
     {
-        WorkspaceOverview overview = await _workspace.GetOverviewAsync(includeArchived: true, cancellationToken).ConfigureAwait(false);
-        foreach (ProjectOverview project in overview.Projects)
-        {
-            foreach (TopicOverview topic in project.Topics)
-            {
-                if (topic.Topic.Id == topicId)
-                {
-                    return new TopicDto(
-                        ToolParsing.Id(topic.Topic.Id),
-                        topic.Topic.Name,
-                        topic.Topic.Description,
-                        topic.Topic.IsArchived,
-                        ToolParsing.Id(project.Project.Id),
-                        project.Project.Name,
-                        topic.OpenTasks,
-                        topic.ClosedTasks,
-                        topic.FollowUps);
-                }
-            }
-        }
-
-        throw UnknownTopic(topicId);
+        TopicInProject found = await _workspace.FindTopicAsync(topicId, cancellationToken).ConfigureAwait(false) ?? throw UnknownTopic(topicId);
+        TopicOverview topic = found.Topic;
+        return new TopicDto(
+            ToolParsing.Id(topic.Topic.Id),
+            topic.Topic.Name,
+            topic.Topic.Description,
+            topic.Topic.IsArchived,
+            ToolParsing.Id(found.Project.Id),
+            found.Project.Name,
+            topic.OpenTasks,
+            topic.ClosedTasks,
+            topic.FollowUps);
     }
 
     private static ProjectDto ToDto(ProjectOverview overview, bool fullDescription)

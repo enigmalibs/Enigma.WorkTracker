@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Enigma.WorkTracker.Core.Services;
@@ -39,19 +38,10 @@ public sealed class CurrentTopic
     }
 
     /// <summary>Reads the current topic and its project, archived or not; <see langword="null"/> when it no longer exists.</summary>
-    public async Task<(ProjectOverview Project, TopicOverview Topic)?> FindAsync(CancellationToken cancellationToken = default)
+    public async Task<TopicInProject?> FindAsync(CancellationToken cancellationToken = default)
     {
-        WorkspaceOverview overview = await _workspace.GetOverviewAsync(includeArchived: true, cancellationToken);
-        foreach (ProjectOverview project in overview.Projects)
-        {
-            if (project.Topics.FirstOrDefault(candidate => candidate.Topic.Id == Id) is { } topic)
-            {
-                Location = new TopicLocation(project.Project.Id, project.Project.Name, topic.Topic.Id, topic.Topic.Name);
-                return (project, topic);
-            }
-        }
-
-        Location = null;
-        return null;
+        TopicInProject? found = Id is { } id ? await _workspace.FindTopicAsync(id, cancellationToken) : null;
+        Location = found is null ? null : new TopicLocation(found.Project.Id, found.Project.Name, found.Topic.Topic.Id, found.Topic.Topic.Name);
+        return found;
     }
 }

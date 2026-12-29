@@ -96,7 +96,7 @@ public sealed class TopicPageViewModel : ObservableObject, INavigationViewModel,
         }
 
         HasTopic = true;
-        await Pane.ShowAsync(found.Project, found.Topic);
+        await Pane.ShowAsync(found);
         return null;
     }
 }

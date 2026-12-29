@@ -34,7 +34,7 @@ public sealed class ReminderService : IReminderService
 
     public async Task<IReadOnlyList<Reminder>> GetRemindersAsync(ReminderFilter? filter = null, CancellationToken cancellationToken = default)
     {
-        IReadOnlyList<TaskItem> tasks = await _store.Tasks.GetAllAsync(cancellationToken).ConfigureAwait(false);
+        IReadOnlyList<TaskItem> tasks = await _store.Tasks.GetWithoutDescriptionAsync(includeClosed: false, cancellationToken).ConfigureAwait(false);
         IReadOnlyList<Topic> topics = await _store.Topics.GetAllAsync(cancellationToken).ConfigureAwait(false);
         IReadOnlyList<Project> projects = await _store.Projects.GetAllAsync(cancellationToken).ConfigureAwait(false);
         DateOnly today = DateOnly.FromDateTime(_time.GetLocalNow().DateTime);

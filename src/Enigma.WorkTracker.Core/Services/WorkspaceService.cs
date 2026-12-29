@@ -11,6 +11,9 @@ namespace Enigma.WorkTracker.Core.Services;
 /// <summary>A topic with the number of its open tasks, closed tasks and follow-ups.</summary>
 public sealed record TopicOverview(Topic Topic, int OpenTasks, int ClosedTasks, int FollowUps);
 
+/// <summary>A topic with its counts, and the project it is in.</summary>
+public sealed record TopicInProject(Project Project, TopicOverview Topic);
+
 /// <summary>A project with its topics, in order.</summary>
 public sealed record ProjectOverview(Project Project, IReadOnlyList<TopicOverview> Topics);
 
@@ -25,6 +28,9 @@ public interface IWorkspaceService
     /// archived projects and archived topics are left out.
     /// </summary>
     Task<WorkspaceOverview> GetOverviewAsync(bool includeArchived = false, CancellationToken cancellationToken = default);
+
+    /// <summary>One topic, archived or not; <see langword="null"/> when it or its project does not exist.</summary>
+    Task<TopicInProject?> FindTopicAsync(Guid topicId, CancellationToken cancellationToken = default);
 }
 
 /// <summary>Default <see cref="IWorkspaceService"/>.</summary>
@@ -41,19 +47,7 @@ public sealed class WorkspaceService : IWorkspaceService
     {
         IReadOnlyList<Project> projects = await _store.Projects.GetAllAsync(cancellationToken).ConfigureAwait(false);
         IReadOnlyList<Topic> topics = await _store.Topics.GetAllAsync(cancellationToken).ConfigureAwait(false);
-        IReadOnlyList<TaskItem> tasks = await _store.Tasks.GetAllAsync(cancellationToken).ConfigureAwait(false);
-        IReadOnlyList<FollowUp> followUps = await _store.FollowUps.GetAllAsync(cancellationToken).ConfigureAwait(false);
-
-        Dictionary<Guid, (int Open, int Closed)> taskCounts = [];
-        foreach (TaskItem task in tasks)
-        {
-            (int open, int closed) = taskCounts.GetValueOrDefault(task.TopicId);
-            taskCounts[task.TopicId] = task.Status.IsClosed() ? (open, closed + 1) : (open + 1, closed);
-        }
-
-        Dictionary<Guid, int> followUpCounts = followUps
-            .GroupBy(f => f.TopicId)
-            .ToDictionary(group => group.Key, group => group.Count());
+        Dictionary<Guid, TopicCounts> counts = await CountAsync(cancellationToken).ConfigureAwait(false);
 
         ILookup<Guid, Topic> topicsByProject = topics
             .Where(t => includeArchived || !t.IsArchived)
@@ -65,13 +59,49 @@ public sealed class WorkspaceService : IWorkspaceService
             List<TopicOverview> projectTopics = [];
             foreach (Topic topic in TopicService.Ordered(topicsByProject[project.Id]))
             {
-                (int open, int closed) = taskCounts.GetValueOrDefault(topic.Id);
-                projectTopics.Add(new TopicOverview(topic, open, closed, followUpCounts.GetValueOrDefault(topic.Id)));
+                projectTopics.Add(counts.GetValueOrDefault(topic.Id).Of(topic));
             }
 
             overview.Add(new ProjectOverview(project, projectTopics));
         }
 
         return new WorkspaceOverview(overview);
+    }
+
+    public async Task<TopicInProject?> FindTopicAsync(Guid topicId, CancellationToken cancellationToken = default)
+    {
+        if (await _store.Topics.GetAsync(topicId, cancellationToken).ConfigureAwait(false) is not { } topic
+            || await _store.Projects.GetAsync(topic.ProjectId, cancellationToken).ConfigureAwait(false) is not { } project)
+        {
+            return null;
+        }
+
+        Dictionary<Guid, TopicCounts> counts = await CountAsync(cancellationToken).ConfigureAwait(false);
+        return new TopicInProject(project, counts.GetValueOrDefault(topicId).Of(topic));
+    }
+
+    private async Task<Dictionary<Guid, TopicCounts>> CountAsync(CancellationToken cancellationToken)
+    {
+        Dictionary<Guid, TopicCounts> counts = [];
+        foreach (TaskCount tasks in await _store.Tasks.CountByTopicAsync(cancellationToken).ConfigureAwait(false))
+        {
+            TopicCounts soFar = counts.GetValueOrDefault(tasks.TopicId);
+            counts[tasks.TopicId] = tasks.Status.IsClosed()
+                ? soFar with { Closed = soFar.Closed + tasks.Count }
+                : soFar with { Open = soFar.Open + tasks.Count };
+        }
+
+        foreach ((Guid topicId, int followUps) in await _store.FollowUps.CountByTopicAsync(cancellationToken).ConfigureAwait(false))
+        {
+            counts[topicId] = counts.GetValueOrDefault(topicId) with { FollowUps = followUps };
+        }
+
+        return counts;
+    }
+
+    /// <summary>The counts of one topic; the default value is a topic without any item.</summary>
+    private readonly record struct TopicCounts(int Open, int Closed, int FollowUps)
+    {
+        public TopicOverview Of(Topic topic) => new(topic, Open, Closed, FollowUps);
     }
 }

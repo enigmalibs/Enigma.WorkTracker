@@ -57,20 +57,21 @@ public sealed class TaskService : ITaskService
     public async Task<IReadOnlyList<TaskItem>> GetAllAsync(TaskQuery? query = null, CancellationToken cancellationToken = default)
     {
         query ??= new TaskQuery();
-        IReadOnlyList<TaskItem> tasks = await _store.Tasks.GetAllAsync(cancellationToken).ConfigureAwait(false);
-        IReadOnlyList<Topic> topics = await _store.Topics.GetAllAsync(cancellationToken).ConfigureAwait(false);
-        IReadOnlyList<Project> projects = await _store.Projects.GetAllAsync(cancellationToken).ConfigureAwait(false);
-        TopicIndex index = new(topics, projects);
+        bool includeArchived = query.IncludeArchived || query.TopicId is not null;
+        IReadOnlyList<TaskItem> tasks = query.TopicId is { } parent
+            ? await _store.Tasks.GetByTopicAsync(parent, cancellationToken).ConfigureAwait(false)
+            : await _store.Tasks.GetAllAsync(cancellationToken).ConfigureAwait(false);
+        TopicIndex index = includeArchived && query.ProjectId is null
+            ? TopicIndex.Empty
+            : await TopicIndex.ReadAsync(_store, cancellationToken).ConfigureAwait(false);
 
         string? tag = DomainRules.TrimToNull(query.Tag)?.ToLowerInvariant();
         string? search = DomainRules.TrimToNull(query.Search);
         bool includeClosed = query.IncludeClosed || query.Status is not null;
-        bool includeArchived = query.IncludeArchived || query.TopicId is not null;
 
         return
         [
             .. tasks
-                .Where(t => query.TopicId is not { } topicId || t.TopicId == topicId)
                 .Where(t => query.ProjectId is not { } projectId || index.ProjectIdOf(t.TopicId) == projectId)
                 .Where(t => query.Status is not { } status || t.Status == status)
                 .Where(t => query.Priority is not { } priority || t.Priority == priority)
@@ -239,7 +240,7 @@ public sealed class TaskService : ITaskService
 
     public async Task<IReadOnlyList<TagUsage>> GetTagsAsync(CancellationToken cancellationToken = default)
     {
-        IReadOnlyList<TaskItem> tasks = await _store.Tasks.GetAllAsync(cancellationToken).ConfigureAwait(false);
+        IReadOnlyList<TaskItem> tasks = await _store.Tasks.GetWithoutDescriptionAsync(includeClosed: true, cancellationToken).ConfigureAwait(false);
         return
         [
             .. tasks

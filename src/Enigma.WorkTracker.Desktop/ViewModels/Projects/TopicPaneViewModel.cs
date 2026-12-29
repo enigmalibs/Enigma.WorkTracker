@@ -45,12 +45,12 @@ public sealed class TopicPaneViewModel : ObservableObject
     /// <summary>Side by side or stacked.</summary>
     public TopicLayoutViewModel Layout { get; }
 
-    /// <summary>Shows <paramref name="topic"/> of <paramref name="project"/> and loads its tasks and timeline.</summary>
-    public Task ShowAsync(ProjectOverview project, TopicOverview topic)
+    /// <summary>Shows the topic of <paramref name="found"/> and loads its tasks and timeline.</summary>
+    public Task ShowAsync(TopicInProject found)
     {
-        ArgumentNullException.ThrowIfNull(project);
-        ArgumentNullException.ThrowIfNull(topic);
-        Title = $"{project.Project.Name} › {topic.Topic.Name}";
+        ArgumentNullException.ThrowIfNull(found);
+        TopicOverview topic = found.Topic;
+        Title = $"{found.Project.Name} › {topic.Topic.Name}";
         Description = topic.Topic.Description;
         CountsText = string.Create(
             CultureInfo.CurrentCulture,

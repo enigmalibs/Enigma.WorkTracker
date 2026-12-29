@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
@@ -7,7 +8,10 @@ using Enigma.WorkTracker.Core.Storage;
 
 namespace Enigma.WorkTracker.Core.UnitTests.Fakes;
 
-/// <summary>Counts the writes made to each collection of a store: a call costs one file write, or one transaction.</summary>
+/// <summary>
+/// Counts what is asked of each collection of a store: the writes, each of them a file write or a transaction, and
+/// the reads of everything.
+/// </summary>
 public sealed class CountingStore : IWorkTrackerStore
 {
     private readonly IWorkTrackerStore _inner;
@@ -15,10 +19,10 @@ public sealed class CountingStore : IWorkTrackerStore
     public CountingStore(IWorkTrackerStore inner)
     {
         _inner = inner;
-        Projects = WriteCounter.Over(inner.Projects);
-        Topics = WriteCounter.Over(inner.Topics);
-        Tasks = WriteCounter.Over(inner.Tasks);
-        FollowUps = WriteCounter.Over(inner.FollowUps);
+        Projects = CallCounter.Over(inner.Projects);
+        Topics = CallCounter.Over(inner.Topics);
+        Tasks = CallCounter.Over(inner.Tasks);
+        FollowUps = CallCounter.Over(inner.FollowUps);
     }
 
     public IProjectRepository Projects { get; }
@@ -30,7 +34,12 @@ public sealed class CountingStore : IWorkTrackerStore
     public IFollowUpRepository FollowUps { get; }
 
     /// <summary>The writes so far: projects, topics, tasks, follow-ups.</summary>
-    public int[] Writes => [WriteCounter.Of(Projects), WriteCounter.Of(Topics), WriteCounter.Of(Tasks), WriteCounter.Of(FollowUps)];
+    public int[] Writes => [.. Counters.Select(counter => counter.Writes)];
+
+    /// <summary>How many times everything was read, in the same order.</summary>
+    public int[] FullReads => [.. Counters.Select(counter => counter.FullReads)];
+
+    private CallCounter[] Counters => [CallCounter.Of(Projects), CallCounter.Of(Topics), CallCounter.Of(Tasks), CallCounter.Of(FollowUps)];
 
     public Task InitializeAsync(CancellationToken cancellationToken = default) => _inner.InitializeAsync(cancellationToken);
 
@@ -46,28 +55,35 @@ public sealed class CountingStore : IWorkTrackerStore
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;
 }
 
-/// <summary>Stands before a repository and counts the calls to any of its members that is not a read.</summary>
-public class WriteCounter : DispatchProxy
+/// <summary>Stands before a repository and counts the calls: any member that does not start with "Get" or "Count" writes.</summary>
+public class CallCounter : DispatchProxy
 {
     private object? _repository;
-    private int _writes;
+
+    public int Writes { get; private set; }
+
+    public int FullReads { get; private set; }
 
     public static T Over<T>(T repository)
         where T : class
     {
-        T proxy = Create<T, WriteCounter>();
-        ((WriteCounter)(object)proxy)._repository = repository;
+        T proxy = Create<T, CallCounter>();
+        ((CallCounter)(object)proxy)._repository = repository;
         return proxy;
     }
 
-    public static int Of(object proxy) => ((WriteCounter)proxy)._writes;
+    public static CallCounter Of(object proxy) => (CallCounter)proxy;
 
     protected override object? Invoke(MethodInfo? targetMethod, object?[]? args)
     {
         ArgumentNullException.ThrowIfNull(targetMethod);
-        if (!targetMethod.Name.StartsWith("Get", StringComparison.Ordinal))
+        if (targetMethod.Name == nameof(IRepository<>.GetAllAsync))
         {
-            _writes++;
+            FullReads++;
+        }
+        else if (!targetMethod.Name.StartsWith("Get", StringComparison.Ordinal) && !targetMethod.Name.StartsWith("Count", StringComparison.Ordinal))
+        {
+            Writes++;
         }
 
         return targetMethod.Invoke(_repository, args);

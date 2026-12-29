@@ -159,10 +159,9 @@ public sealed class ProjectService : IProjectService
             _ = await _store.Projects.GetAsync(id, cancellationToken).ConfigureAwait(false) ?? throw UnknownProject(id);
 
             // Children first, the project last: a failure half-way leaves a valid tree and a retry finishes the job.
-            IReadOnlyList<Topic> allTopics = await _store.Topics.GetAllAsync(cancellationToken).ConfigureAwait(false);
             int tasks = 0;
             int followUps = 0;
-            foreach (Topic topic in allTopics.Where(t => t.ProjectId == id))
+            foreach (Topic topic in await _store.Topics.GetByProjectAsync(id, cancellationToken).ConfigureAwait(false))
             {
                 tasks += await _store.Tasks.DeleteByTopicAsync(topic.Id, cancellationToken).ConfigureAwait(false);
                 followUps += await _store.FollowUps.DeleteByTopicAsync(topic.Id, cancellationToken).ConfigureAwait(false);

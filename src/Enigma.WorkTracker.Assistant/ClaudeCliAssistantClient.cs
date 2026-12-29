@@ -12,16 +12,6 @@ using Microsoft.Extensions.Logging;
 
 namespace Enigma.WorkTracker.Assistant;
 
-/// <summary>Runs one assistant turn and streams what happens.</summary>
-public interface IAssistantClient
-{
-    /// <summary>
-    /// Runs one turn. Problems the user can act on end the stream with a <see cref="TurnFailed"/>;
-    /// cancellation stops the turn and throws <see cref="OperationCanceledException"/>.
-    /// </summary>
-    IAsyncEnumerable<AssistantEvent> RunTurnAsync(string prompt, ClaudeTurnOptions options, CancellationToken cancellationToken = default);
-}
-
 /// <summary>
 /// One headless Claude Code process per turn, signed in as Settings say: with the saved API key, or with
 /// the Claude subscription Claude Code holds a login for.

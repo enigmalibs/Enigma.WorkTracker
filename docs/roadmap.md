@@ -145,5 +145,5 @@
 | CODE-REVIEW-0952 | [Low] Chat text rebuilt per delta        | DONE        | docs/plan/CODE-REVIEW-0952.md |
 | CODE-REVIEW-C717 | [Low] Several types per file             | IN PROGRESS | docs/plan/CODE-REVIEW-C717.md |
 | - PHASE01        | Split the Core files                     | DONE        | (in CODE-REVIEW-C717.md)      |
-| - PHASE02        | Split the Assistant files                | TODO        | (in CODE-REVIEW-C717.md)      |
+| - PHASE02        | Split the Assistant files                | DONE        | (in CODE-REVIEW-C717.md)      |
 | - PHASE03        | Split the Desktop files                  | TODO        | (in CODE-REVIEW-C717.md)      |

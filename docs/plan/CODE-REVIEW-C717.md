@@ -97,7 +97,7 @@ Line numbers are those of the review (`develop @ 58fb80e`); earlier items of thi
 
 ## PHASE02 — Split the Assistant files
 
-**Status:** TODO
+**Status:** DONE
 
 ### Steps
 

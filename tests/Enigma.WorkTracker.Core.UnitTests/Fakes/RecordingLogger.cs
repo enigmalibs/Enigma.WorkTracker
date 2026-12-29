@@ -3,7 +3,7 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using Microsoft.Extensions.Logging;
 
-namespace Enigma.WorkTracker.Desktop.UnitTests.Fakes;
+namespace Enigma.WorkTracker.Core.UnitTests.Fakes;
 
 /// <summary>An <see cref="ILogger{TCategoryName}"/> that keeps its entries, from any thread.</summary>
 public sealed class RecordingLogger<T> : ILogger<T>

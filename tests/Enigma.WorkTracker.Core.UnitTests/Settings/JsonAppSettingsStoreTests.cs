@@ -2,6 +2,9 @@ using System;
 using System.IO;
 using System.Threading.Tasks;
 using Enigma.WorkTracker.Core.Settings;
+using Enigma.WorkTracker.Core.Storage;
+using Enigma.WorkTracker.Core.UnitTests.Fakes;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
 
@@ -103,6 +106,66 @@ public sealed class JsonAppSettingsStoreTests : IDisposable
         string[] renamed = Directory.GetFiles(_paths.RootDirectory, "settings.json.invalid-*");
         Assert.Single(renamed);
         Assert.Equal("{ this is not json", File.ReadAllText(renamed[0]));
+    }
+
+    [Fact]
+    public async Task AFileThatCannotBeRead_IsReported_AndNeverReplaced()
+    {
+        const string content = """{ "theme": "Dark" }""";
+        File.WriteAllText(_paths.SettingsFilePath, content);
+        RecordingLogger<JsonAppSettingsStore> log = new();
+        JsonAppSettingsStore store = new(_paths, log);
+        using (new FileStream(_paths.SettingsFilePath, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+        {
+            store.Load();
+        }
+
+        Assert.Equal(new AppSettings(), store.Current);
+        Assert.NotNull(store.LoadFailure);
+        Assert.IsType<IOException>(store.LoadFailure.InnerException, exactMatch: false);
+        Assert.Contains(_paths.SettingsFilePath, store.LoadFailure.Message, StringComparison.Ordinal);
+        (LogLevel level, string _, Exception? logged) = Assert.Single(log.Entries);
+        Assert.Equal((LogLevel.Error, store.LoadFailure), (level, logged));
+
+        // The file is free again, but what is in memory is still not the user's.
+        StorageException refused = await Assert.ThrowsAsync<StorageException>(
+            () => store.SaveAsync(new AppSettings { Theme = AppTheme.Light }, TestContext.Current.CancellationToken));
+        Assert.Contains("Restart", refused.Message, StringComparison.Ordinal);
+        Assert.Equal(new AppSettings(), store.Current);
+        Assert.Equal(content, await File.ReadAllTextAsync(_paths.SettingsFilePath, TestContext.Current.CancellationToken));
+
+        store.Load();
+        Assert.Null(store.LoadFailure);
+        Assert.Equal(AppTheme.Dark, store.Current.Theme);
+        await store.SaveAsync(store.Current, TestContext.Current.CancellationToken);
+    }
+
+    [Fact]
+    public async Task AnInvalidFileThatCannotBeRenamed_IsReported_AndNeverReplaced()
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            Assert.Skip("Windows has no Unix file modes.");
+            return;
+        }
+
+        File.WriteAllText(_paths.SettingsFilePath, "{ this is not json");
+        JsonAppSettingsStore store = CreateStore();
+        UnixFileMode mode = File.GetUnixFileMode(_paths.RootDirectory);
+        File.SetUnixFileMode(_paths.RootDirectory, UnixFileMode.UserRead | UnixFileMode.UserExecute);
+        try
+        {
+            store.Load();
+        }
+        finally
+        {
+            File.SetUnixFileMode(_paths.RootDirectory, mode);
+        }
+
+        Assert.Equal(new AppSettings(), store.Current);
+        Assert.IsType<UnauthorizedAccessException>(store.LoadFailure?.InnerException);
+        await Assert.ThrowsAsync<StorageException>(() => store.SaveAsync(new AppSettings(), TestContext.Current.CancellationToken));
+        Assert.Equal("{ this is not json", await File.ReadAllTextAsync(_paths.SettingsFilePath, TestContext.Current.CancellationToken));
     }
 
     [Fact]

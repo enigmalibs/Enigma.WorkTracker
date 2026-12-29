@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Enigma.WorkTracker.Core.Storage;
+using Enigma.WorkTracker.Core.UnitTests.Fakes;
 using Enigma.WorkTracker.Desktop.UnitTests.Fakes;
 using Enigma.WorkTracker.Desktop.ViewModels.Pages;
 using Microsoft.Extensions.Logging;

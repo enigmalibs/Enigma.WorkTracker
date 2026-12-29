@@ -1,6 +1,7 @@
 using System;
 using System.Threading.Tasks;
 using Enigma.WorkTracker.Core.Services;
+using Enigma.WorkTracker.Core.UnitTests.Fakes;
 using Enigma.WorkTracker.Desktop.Services;
 using Enigma.WorkTracker.Desktop.UnitTests.Fakes;
 using Enigma.WorkTracker.Desktop.ViewModels.Pages;

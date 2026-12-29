@@ -51,6 +51,8 @@ public sealed class StorageSwitchService
     {
         ArgumentNullException.ThrowIfNull(candidate);
 
+        // Before the copy: it would be left behind in a storage the settings never name.
+        _settings.EnsureWritable();
         StorageSettings clean = Clean(candidate);
         await using (IWorkTrackerStore store = _factory.Create(clean))
         {

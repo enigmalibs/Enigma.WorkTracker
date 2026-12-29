@@ -6,6 +6,7 @@ using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using System.Threading;
 using System.Threading.Tasks;
+using Enigma.WorkTracker.Core.Storage;
 using Microsoft.Extensions.Logging;
 
 namespace Enigma.WorkTracker.Core.Settings;
@@ -35,31 +36,61 @@ public sealed class JsonAppSettingsStore : IAppSettingsStore
 
     public AppSettings Current { get; private set; } = new();
 
+    public StorageException? LoadFailure { get; private set; }
+
     public event EventHandler? Changed;
 
     public void Load()
     {
+        Current = new AppSettings();
+        LoadFailure = null;
         string file = _paths.SettingsFilePath;
         if (!File.Exists(file))
         {
-            Current = new AppSettings();
             return;
         }
 
         Restrict(file);
+        string json;
         try
         {
-            string json = File.ReadAllText(file);
+            json = File.ReadAllText(file);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            Fail($"The settings file {file} could not be read", exception);
+            return;
+        }
+
+        try
+        {
             AppSettings? loaded = JsonSerializer.Deserialize<AppSettings>(json, SerializerOptions);
             Current = Normalize(loaded, HasAssistantAuthentication(json));
         }
         catch (JsonException exception)
         {
-            string invalid = file + ".invalid-" + DateTime.Now.ToString("yyyyMMddHHmmss", CultureInfo.InvariantCulture);
-            _logger.LogWarning(exception, "The settings file is not valid JSON; it was renamed to {InvalidFile} and the defaults are used.", invalid);
-            File.Move(file, invalid, overwrite: true);
-            Current = new AppSettings();
+            SetAside(file, exception);
         }
+    }
+
+    private void SetAside(string file, JsonException reason)
+    {
+        string invalid = file + ".invalid-" + DateTime.Now.ToString("yyyyMMddHHmmss", CultureInfo.InvariantCulture);
+        try
+        {
+            File.Move(file, invalid, overwrite: true);
+            _logger.LogWarning(reason, "The settings file is not valid JSON; it was renamed to {InvalidFile} and the defaults are used.", invalid);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            Fail($"The settings file {file} is not valid JSON and could not be renamed", exception);
+        }
+    }
+
+    private void Fail(string what, Exception exception)
+    {
+        LoadFailure = new StorageException($"{what}: {exception.Message.TrimEnd('.')}.", exception);
+        _logger.LogError(LoadFailure, "The settings could not be loaded; the defaults are used and nothing is saved until the next start.");
     }
 
     // A file written by an earlier version may be open to other users.
@@ -104,9 +135,18 @@ public sealed class JsonAppSettingsStore : IAppSettingsStore
         };
     }
 
+    public void EnsureWritable()
+    {
+        if (LoadFailure is { } failure)
+        {
+            throw new StorageException($"{failure.Message} Restart the application before changing the settings: saving now would replace yours with the defaults.", failure);
+        }
+    }
+
     public async Task SaveAsync(AppSettings settings, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(settings);
+        EnsureWritable();
 
         await _saveLock.WaitAsync(cancellationToken).ConfigureAwait(false);
         try

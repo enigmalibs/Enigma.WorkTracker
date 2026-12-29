@@ -20,5 +20,6 @@
     <Compile Include="../Enigma.WorkTracker.Core.UnitTests/Fakes/FakeAppSettingsStore.cs" Link="Fakes/Core/FakeAppSettingsStore.cs" />
     <Compile Include="../Enigma.WorkTracker.Core.UnitTests/Fakes/FixedTimeProvider.cs" Link="Fakes/Core/FixedTimeProvider.cs" />
     <Compile Include="../Enigma.WorkTracker.Core.UnitTests/Fakes/InMemoryWorkTrackerStore.cs" Link="Fakes/Core/InMemoryWorkTrackerStore.cs" />
+    <Compile Include="../Enigma.WorkTracker.Core.UnitTests/Fakes/RecordingLogger.cs" Link="Fakes/Core/RecordingLogger.cs" />
   </ItemGroup>
 </Project>

@@ -1,6 +1,6 @@
 # CODE-REVIEW-A1E2 — [Medium] Unreadable settings stop start
 
-**Status:** TODO
+**Status:** DONE
 **Type:** CODE-REVIEW
 **Branch:** `review/code-review-a1e2-settings-fallback`
 **Run:** review/2026-12-29-solution-review-fixes

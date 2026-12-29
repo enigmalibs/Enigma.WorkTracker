@@ -2,6 +2,7 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Enigma.WorkTracker.Core.Settings;
+using Enigma.WorkTracker.Core.Storage;
 
 namespace Enigma.WorkTracker.Core.UnitTests.Fakes;
 
@@ -23,8 +24,18 @@ public sealed class FakeAppSettingsStore : IAppSettingsStore
 
     public event EventHandler? Changed;
 
+    public StorageException? LoadFailure { get; set; }
+
     public void Load()
     {
+    }
+
+    public void EnsureWritable()
+    {
+        if (LoadFailure is { } failure)
+        {
+            throw failure;
+        }
     }
 
     public Task SaveAsync(AppSettings settings, CancellationToken cancellationToken = default)

@@ -4,6 +4,7 @@
              xmlns:vm="using:Enigma.WorkTracker.Desktop.ViewModels.Pages"
              xmlns:tasks="using:Enigma.WorkTracker.Desktop.ViewModels.Tasks"
              xmlns:editors="using:Enigma.Avalonia.Desktop.Controls.Editors"
+             xmlns:controls="using:Enigma.WorkTracker.Desktop.Controls"
              xmlns:ei="https://github.com/josueclement/Enigma.Icons"
              xmlns:presentation="using:Enigma.WorkTracker.Desktop.Presentation"
              x:Class="Enigma.WorkTracker.Desktop.Views.Pages.TaskEditorPageView"
@@ -69,10 +70,7 @@
           </ListBox.ItemsPanel>
           <ListBox.ItemTemplate>
             <DataTemplate x:DataType="presentation:KindOption">
-              <StackPanel Orientation="Horizontal" Spacing="6">
-                <ei:Icon Kind="{Binding Icon}" Size="16" VerticalAlignment="Center" />
-                <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
-              </StackPanel>
+              <controls:IconLabel Icon="{Binding Icon}" Text="{Binding Label}" />
             </DataTemplate>
           </ListBox.ItemTemplate>
         </ListBox>

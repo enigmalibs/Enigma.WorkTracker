@@ -12,6 +12,7 @@
         <ResourceInclude Source="avares://Enigma.Avalonia.Desktop/Themes/Fluent.axaml" />
         <ResourceInclude Source="avares://Enigma.WorkTracker.Desktop/Styles/AppColors.axaml" />
         <ResourceInclude Source="avares://Enigma.WorkTracker.Desktop/Styles/WorkCard.axaml" />
+        <ResourceInclude Source="avares://Enigma.WorkTracker.Desktop/Styles/IconLabel.axaml" />
       </ResourceDictionary.MergedDictionaries>
       <presentation:IconGeometryConverter x:Key="IconGeometry" />
     </ResourceDictionary>

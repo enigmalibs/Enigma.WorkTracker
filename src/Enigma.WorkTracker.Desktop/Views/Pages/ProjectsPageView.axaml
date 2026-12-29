@@ -111,10 +111,7 @@
                 VerticalAlignment="Center"
                 Command="{Binding Commands.NewTopic}"
                 CommandParameter="{Binding}">
-          <StackPanel Orientation="Horizontal" Spacing="6">
-            <ei:Icon Kind="Plus" Size="16" VerticalAlignment="Center" />
-            <TextBlock Text="New topic" VerticalAlignment="Center" />
-          </StackPanel>
+          <controls:IconLabel Icon="Plus" Text="New topic" />
         </Button>
       </Grid>
     </DataTemplate>
@@ -194,30 +191,19 @@
       <TextBlock Grid.Column="0" Classes="page-title" Text="Projects" VerticalAlignment="Center" />
       <CheckBox Grid.Column="1" VerticalAlignment="Center" Content="Show archived" IsChecked="{Binding ShowArchived, Mode=TwoWay}" />
       <Button Grid.Column="2" Classes="accent" VerticalAlignment="Center" Command="{Binding Commands.NewProject}">
-        <StackPanel Orientation="Horizontal" Spacing="6">
-          <ei:Icon Kind="Plus" Size="16" VerticalAlignment="Center" />
-          <TextBlock Text="New project" VerticalAlignment="Center" />
-        </StackPanel>
+        <controls:IconLabel Icon="Plus" Text="New project" />
       </Button>
       <Button Grid.Column="3"
               VerticalAlignment="Center"
               Command="{Binding Exchange.ImportCommand}"
-              AutomationProperties.Name="Import"
               ToolTip.Tip="Import projects, topics, tasks and timeline items from a file">
-        <StackPanel Orientation="Horizontal" Spacing="6">
-          <ei:Icon Kind="DownloadSimple" Size="16" VerticalAlignment="Center" />
-          <TextBlock Text="Import" VerticalAlignment="Center" />
-        </StackPanel>
+        <controls:IconLabel Icon="DownloadSimple" Text="Import" />
       </Button>
       <Button Grid.Column="4"
               VerticalAlignment="Center"
               Command="{Binding Exchange.ExportCommand}"
-              AutomationProperties.Name="Export"
               ToolTip.Tip="Export projects, topics, tasks and timeline items to a file">
-        <StackPanel Orientation="Horizontal" Spacing="6">
-          <ei:Icon Kind="UploadSimple" Size="16" VerticalAlignment="Center" />
-          <TextBlock Text="Export" VerticalAlignment="Center" />
-        </StackPanel>
+        <controls:IconLabel Icon="UploadSimple" Text="Export" />
       </Button>
       <Button Grid.Column="5"
               VerticalAlignment="Center"
@@ -238,10 +224,7 @@
       <StackPanel Spacing="12" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding IsEmpty}">
         <TextBlock Classes="empty-state" Text="No project yet" />
         <Button Classes="accent" HorizontalAlignment="Center" Command="{Binding Commands.NewProject}">
-          <StackPanel Orientation="Horizontal" Spacing="6">
-            <ei:Icon Kind="Plus" Size="16" VerticalAlignment="Center" />
-            <TextBlock Text="New project" VerticalAlignment="Center" />
-          </StackPanel>
+          <controls:IconLabel Icon="Plus" Text="New project" />
         </Button>
       </StackPanel>
       <ScrollViewer x:Name="ProjectScroll" Classes="page-list" IsVisible="{Binding !IsEmpty}">

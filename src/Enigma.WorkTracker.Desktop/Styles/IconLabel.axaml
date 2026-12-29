@@ -1,0 +1,15 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="using:Enigma.WorkTracker.Desktop.Controls"
+                    xmlns:ei="https://github.com/josueclement/Enigma.Icons">
+  <ControlTheme x:Key="{x:Type controls:IconLabel}" TargetType="controls:IconLabel">
+    <Setter Property="Template">
+      <ControlTemplate>
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <ei:Icon Kind="{TemplateBinding Icon}" Size="16" VerticalAlignment="Center" />
+          <TextBlock Text="{TemplateBinding Text}" VerticalAlignment="Center" />
+        </StackPanel>
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
+</ResourceDictionary>

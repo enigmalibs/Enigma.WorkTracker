@@ -62,10 +62,7 @@
           </ListBox.ItemsPanel>
           <ListBox.ItemTemplate>
             <DataTemplate x:DataType="presentation:KindOption">
-              <StackPanel Orientation="Horizontal" Spacing="6">
-                <ei:Icon Kind="{Binding Icon}" Size="16" VerticalAlignment="Center" />
-                <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
-              </StackPanel>
+              <controls:IconLabel Icon="{Binding Icon}" Text="{Binding Label}" />
             </DataTemplate>
           </ListBox.ItemTemplate>
         </ListBox>

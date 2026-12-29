@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Enigma.WorkTracker.Desktop.ViewModels.Pages"
              xmlns:dashboard="using:Enigma.WorkTracker.Desktop.ViewModels.Dashboard"
+             xmlns:controls="using:Enigma.WorkTracker.Desktop.Controls"
              xmlns:ei="https://github.com/josueclement/Enigma.Icons"
              x:Class="Enigma.WorkTracker.Desktop.Views.Pages.DashboardPageView"
              x:DataType="vm:DashboardPageViewModel">
@@ -29,12 +30,8 @@
       </StackPanel>
       <Button Grid.Column="1"
               VerticalAlignment="Center"
-              Command="{Binding AskAssistantCommand}"
-              AutomationProperties.Name="Ask the assistant">
-        <StackPanel Orientation="Horizontal" Spacing="6">
-          <ei:Icon Kind="Sparkle" Size="16" VerticalAlignment="Center" />
-          <TextBlock Text="Ask the assistant" VerticalAlignment="Center" />
-        </StackPanel>
+              Command="{Binding AskAssistantCommand}">
+        <controls:IconLabel Icon="Sparkle" Text="Ask the assistant" />
       </Button>
       <Button Grid.Column="2"
               VerticalAlignment="Center"
@@ -146,10 +143,7 @@
                                   Command="{Binding CompleteCommand}"
                                   AutomationProperties.Name="Mark as done"
                                   ToolTip.Tip="Mark as done">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                              <ei:Icon Kind="CheckCircle" Size="16" VerticalAlignment="Center" />
-                              <TextBlock Text="Done" VerticalAlignment="Center" />
-                            </StackPanel>
+                            <controls:IconLabel Icon="CheckCircle" Text="Done" />
                           </Button>
                         </Grid>
                       </Border>

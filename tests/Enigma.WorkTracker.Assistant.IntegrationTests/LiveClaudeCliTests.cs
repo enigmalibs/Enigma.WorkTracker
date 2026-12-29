@@ -13,7 +13,7 @@ using Enigma.WorkTracker.Core.Settings;
 using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
 
-namespace Enigma.WorkTracker.Assistant.UnitTests;
+namespace Enigma.WorkTracker.Assistant.IntegrationTests;
 
 /// <summary>
 /// Real turns against the installed Claude Code. With <c>WORKTRACKER_TEST_CLAUDE=1</c>: the turns signed in

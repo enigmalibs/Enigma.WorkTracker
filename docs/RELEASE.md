@@ -23,8 +23,9 @@ Run from the repository root, on the branch that will be merged:
       ```bash
       dotnet build Enigma.WorkTracker.slnx -c Release
       ```
-- [ ] Full test suite green (the tests that need a database server, Claude Code or a browser are
-      skipped unless turned on, as the README's *Tests that need something external* says):
+- [ ] Full test suite green (the two `*.IntegrationTests` projects, which need a database server, Claude
+      Code or a browser, are skipped unless turned on, as the README's *Tests that need something
+      external* says):
       ```bash
       dotnet test --solution Enigma.WorkTracker.slnx -c Release
       ```

@@ -50,7 +50,7 @@ dotnet test
 dotnet run --project src/Enigma.WorkTracker.Desktop
 ```
 
-The tests run on the Microsoft Testing Platform (see `global.json`). Tests that need a database server, Claude Code or a browser are skipped unless you turn them on: see [Tests that need something external](#tests-that-need-something-external).
+The tests run on the Microsoft Testing Platform (see `global.json`). Tests that need a database server, Claude Code or a browser are in the two `*.IntegrationTests` projects, and skipped unless you turn them on: see [Tests that need something external](#tests-that-need-something-external).
 
 ## Publish
 
@@ -250,12 +250,14 @@ Every deletion it makes is written to the log.
 | `tests/Enigma.WorkTracker.Core.UnitTests` | xUnit v3 tests of the Core. |
 | `tests/Enigma.WorkTracker.Assistant.UnitTests` | xUnit v3 tests of the Assistant. |
 | `tests/Enigma.WorkTracker.Desktop.UnitTests` | xUnit v3 tests of the Desktop application. |
+| `tests/Enigma.WorkTracker.Core.IntegrationTests` | The storage contract on a real PostgreSQL, SQL Server or MySQL / MariaDB. |
+| `tests/Enigma.WorkTracker.Assistant.IntegrationTests` | Real Claude Code turns and real PDF prints. |
 | `packaging/` | The application icon's sources (`packaging/icon/`), the Windows publish and installer scripts with Enigma.Msi's worker (`packaging/windows/`), and the Linux publish and install scripts with their desktop entry and icons (`packaging/linux/`). |
 | `docs/` | The roadmap (`docs/roadmap.md`), one plan per work item (`docs/plan/`), one completion record per delivered piece (`docs/done/`), and the release runbook (`docs/RELEASE.md`). |
 
 ## Tests that need something external
 
-These tests are skipped unless their environment variable is set:
+These tests are in projects of their own, and skipped unless their environment variable is set:
 
 | Variable | Set it to | Runs | Needs |
 |----------|-----------|------|-------|
@@ -265,6 +267,13 @@ These tests are skipped unless their environment variable is set:
 | `WORKTRACKER_TEST_CLAUDE` | `1` | Three real Claude Code turns, which count against your Claude subscription, and one with a key Anthropic refuses, which costs nothing | Claude Code installed and signed in with a subscription |
 | `WORKTRACKER_TEST_CLAUDE_API_KEY` | An Anthropic API key | One real Claude Code turn, billed to that key | Claude Code installed |
 | `WORKTRACKER_TEST_BROWSER` | `1` | A real HTML-to-PDF print, and a page that tries to reach a file and a server | Edge, Chrome or Chromium installed |
+
+The first three are in `Enigma.WorkTracker.Core.IntegrationTests`, the others in `Enigma.WorkTracker.Assistant.IntegrationTests`. Set the variables, then run the project:
+
+```bash
+dotnet test --project tests/Enigma.WorkTracker.Core.IntegrationTests
+dotnet test --project tests/Enigma.WorkTracker.Assistant.IntegrationTests
+```
 
 The database tests drop their tables after each test: never point them at a database that holds real data.
 
@@ -278,7 +287,7 @@ Five places to touch:
 4. Its entry, a label and an example connection string, in `StorageSettingsViewModel.Providers` (`src/Enigma.WorkTracker.Desktop/ViewModels/Settings/StorageSettingsViewModel.cs`).
 5. Its ADO.NET package: a `PackageVersion` in `Directory.Packages.props` and a `PackageReference` in `src/Enigma.WorkTracker.Core/Enigma.WorkTracker.Core.csproj`.
 
-To test it against a server, add a class that derives from `ServerStoreContractTests`, as the three existing engines do.
+To test it against a server, add a class that derives from `ServerStoreContractTests`, in `tests/Enigma.WorkTracker.Core.IntegrationTests`, as the three existing engines do.
 
 ## License
 

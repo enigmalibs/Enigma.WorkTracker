@@ -19,6 +19,7 @@
     <PackageReference Include="Microsoft.Bcl.Cryptography" />
   </ItemGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="Enigma.WorkTracker.Core.IntegrationTests" />
     <InternalsVisibleTo Include="Enigma.WorkTracker.Core.UnitTests" />
   </ItemGroup>
 </Project>

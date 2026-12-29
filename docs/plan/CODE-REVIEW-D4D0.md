@@ -1,6 +1,6 @@
 # CODE-REVIEW-D4D0 — [Medium] Integration tests among units
 
-**Status:** TODO
+**Status:** DONE
 **Type:** CODE-REVIEW
 **Branch:** `review/code-review-d4d0-integration-projects`
 **Run:** review/2026-12-29-solution-review-fixes

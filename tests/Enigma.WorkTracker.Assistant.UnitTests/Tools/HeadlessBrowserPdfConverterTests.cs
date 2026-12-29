@@ -2,9 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Net;
 using System.Net.Http;
-using System.Net.Sockets;
 using System.Threading;
 using System.Threading.Tasks;
 using Enigma.WorkTracker.Assistant.Cli;
@@ -172,42 +170,6 @@ public sealed class HeadlessBrowserPdfConverterTests : IDisposable
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => Create().ConvertAsync(_html, _pdf, cancellation.Token));
 
         Assert.True(process.IsKilled);
-    }
-
-    [Fact]
-    public async Task ARealBrowser_MakesAPdf()
-    {
-        Assert.SkipUnless(Environment.GetEnvironmentVariable("WORKTRACKER_TEST_BROWSER") == "1", "Set WORKTRACKER_TEST_BROWSER=1 to print with the installed Edge or Chrome.");
-        File.WriteAllText(_html, "<!DOCTYPE html><html><head><style>h1 { color: #3355aa; }</style></head><body><h1>Weekly report</h1><p>Three tasks done.</p></body></html>");
-        HeadlessBrowserPdfConverter converter = new(new BrowserLocator(), new SystemProcessRunner(), NullLogger<HeadlessBrowserPdfConverter>.Instance);
-
-        await converter.ConvertAsync(_html, _pdf, Ct);
-
-        byte[] bytes = File.ReadAllBytes(_pdf);
-        Assert.True(bytes.Length > 1000);
-        Assert.Equal("%PDF"u8.ToArray(), bytes[..4]);
-    }
-
-    /// <summary>A page that frames a local file and calls a server prints without either.</summary>
-    [Fact]
-    public async Task ARealBrowser_ReachesNeitherAFileNorAServer()
-    {
-        Assert.SkipUnless(Environment.GetEnvironmentVariable("WORKTRACKER_TEST_BROWSER") == "1", "Set WORKTRACKER_TEST_BROWSER=1 to print with the installed Edge or Chrome.");
-        using TcpListener listener = new(IPAddress.Loopback, 0);
-        listener.Start();
-        string server = $"http://127.0.0.1:{((IPEndPoint)listener.LocalEndpoint).Port}";
-        string secret = Path.Combine(_folder, "secret.txt");
-        File.WriteAllText(secret, "secret");
-        File.WriteAllText(
-            _html,
-            $"<!DOCTYPE html><h1>Report</h1><iframe src=\"{new Uri(secret).AbsoluteUri}\"></iframe><img src=\"{server}/pixel.png\">"
-            + $"<script>fetch('{server}/fetch').catch(() => {{}}); new Image().src = '{server}/image';</script>");
-        HeadlessBrowserPdfConverter converter = new(new BrowserLocator(), new SystemProcessRunner(), NullLogger<HeadlessBrowserPdfConverter>.Instance);
-
-        await converter.ConvertAsync(_html, _pdf, Ct);
-
-        Assert.True(File.Exists(_pdf));
-        Assert.False(listener.Pending());
     }
 
     private sealed class StubLocator(string? browser) : IBrowserLocator

@@ -93,7 +93,7 @@
 | CODE-REVIEW-EC96 | [High] No last-resort error handler      | DONE   | docs/plan/CODE-REVIEW-EC96.md |
 | CODE-REVIEW-268D | [High] Fire-and-forget loads hide errors | DONE   | docs/plan/CODE-REVIEW-268D.md |
 | CODE-REVIEW-B737 | [Medium] Locator tests red on Linux      | DONE   | docs/plan/CODE-REVIEW-B737.md |
-| CODE-REVIEW-D4D0 | [Medium] Integration tests among units   | TODO   | docs/plan/CODE-REVIEW-D4D0.md |
+| CODE-REVIEW-D4D0 | [Medium] Integration tests among units   | DONE   | docs/plan/CODE-REVIEW-D4D0.md |
 | CODE-REVIEW-E98F | [Medium] Node-kind checks repeated       | TODO   | docs/plan/CODE-REVIEW-E98F.md |
 | - PHASE01        | One exchange node class per kind         | TODO   | (in CODE-REVIEW-E98F.md)      |
 | - PHASE02        | Workspace nodes own their actions        | TODO   | (in CODE-REVIEW-E98F.md)      |

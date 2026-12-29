@@ -4,10 +4,11 @@ using System.Threading.Tasks;
 using Dapper;
 using Enigma.WorkTracker.Core.Storage;
 using Enigma.WorkTracker.Core.Storage.Sql;
+using Enigma.WorkTracker.Core.UnitTests.Storage;
 using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
 
-namespace Enigma.WorkTracker.Core.UnitTests.Storage.Sql;
+namespace Enigma.WorkTracker.Core.IntegrationTests.Storage.Sql;
 
 /// <summary>
 /// The store contract on a database server. Skipped unless <see cref="EnvironmentVariable"/> holds a connection

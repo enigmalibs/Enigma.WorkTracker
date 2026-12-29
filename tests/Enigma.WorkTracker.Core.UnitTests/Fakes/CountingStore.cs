@@ -39,6 +39,9 @@ public sealed class CountingStore : IWorkTrackerStore
     /// <summary>How many times everything was read, in the same order.</summary>
     public int[] FullReads => [.. Counters.Select(counter => counter.FullReads)];
 
+    /// <summary>All calls so far, reads and writes: 0 as long as no data was touched.</summary>
+    public int Calls => InsertedTogether + Counters.Sum(counter => counter.Calls);
+
     private CallCounter[] Counters => [CallCounter.Of(Projects), CallCounter.Of(Topics), CallCounter.Of(Tasks), CallCounter.Of(FollowUps)];
 
     public Task InitializeAsync(CancellationToken cancellationToken = default) => _inner.InitializeAsync(cancellationToken);
@@ -60,6 +63,8 @@ public class CallCounter : DispatchProxy
 {
     private object? _repository;
 
+    public int Calls { get; private set; }
+
     public int Writes { get; private set; }
 
     public int FullReads { get; private set; }
@@ -77,6 +82,7 @@ public class CallCounter : DispatchProxy
     protected override object? Invoke(MethodInfo? targetMethod, object?[]? args)
     {
         ArgumentNullException.ThrowIfNull(targetMethod);
+        Calls++;
         if (targetMethod.Name == nameof(IRepository<>.GetAllAsync))
         {
             FullReads++;

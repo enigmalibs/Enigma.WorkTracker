@@ -279,15 +279,16 @@ public sealed class WorkspaceImportTests : IDisposable
     [Fact]
     public async Task Import_WaitsForTheWriteLock()
     {
+        // This store answers at once: without the lock, the call below would have used it before it returns.
+        CountingStore store = new(_store);
         await _writeLock.WaitAsync(Ct);
-        Task<ImportResult> importing = _service.ImportAsync(SampleWorkspace.Create(), Ct);
-        await Task.Delay(50, Ct);
-        Assert.False(importing.IsCompleted);
-        Assert.Equal(0, (await StoredAsync(_store)).Count);
+        Task<ImportResult> importing = NewService(store).ImportAsync(SampleWorkspace.Create(), Ct);
+        Assert.Equal(0, store.Calls);
 
         _writeLock.Release();
 
         Assert.Equal(11, (await importing).Created.Total);
+        Assert.NotEqual(0, store.Calls);
     }
 
     internal static async Task<WorkspaceData> StoredAsync(IWorkTrackerStore store)

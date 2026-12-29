@@ -1,6 +1,6 @@
 # CODE-REVIEW-02AD — [Low] Hand-written backing field
 
-**Status:** TODO
+**Status:** DONE
 **Type:** CODE-REVIEW
 **Branch:** `review/code-review-02ad-field-keyword`
 **Run:** review/2026-12-29-solution-review-fixes

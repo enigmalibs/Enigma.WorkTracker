@@ -17,7 +17,6 @@ namespace Enigma.WorkTracker.Desktop.ViewModels.Pages;
 public sealed class ProjectsPageViewModel : ObservableObject, INavigationViewModel, IRefreshablePage
 {
     private readonly IWorkspaceService _workspace;
-    private bool _showArchived;
     private Guid? _pendingReveal;
 
     public ProjectsPageViewModel(IWorkspaceService workspace, WorkspaceNodeCommands commands, WorkspaceExchangeViewModel exchange, PageReloaderFactory reloaders)
@@ -40,10 +39,10 @@ public sealed class ProjectsPageViewModel : ObservableObject, INavigationViewMod
     /// <summary>Archived projects and topics are shown, dimmed, only when checked.</summary>
     public bool ShowArchived
     {
-        get => _showArchived;
+        get;
         set
         {
-            if (SetProperty(ref _showArchived, value))
+            if (SetProperty(ref field, value))
             {
                 Reload.Start();
             }
@@ -95,14 +94,14 @@ public sealed class ProjectsPageViewModel : ObservableObject, INavigationViewMod
         // A project seen before keeps its state; a new one is expanded unless it is archived.
         HashSet<Guid> known = [.. Projects.Select(project => project.Id)];
         HashSet<Guid> expanded = [.. Projects.Where(project => project.IsExpanded).Select(project => project.Id)];
-        List<ProjectOverview> shown = [.. overview.Projects.Where(p => _showArchived || !p.Project.IsArchived)];
+        List<ProjectOverview> shown = [.. overview.Projects.Where(p => ShowArchived || !p.Project.IsArchived)];
         WorkspaceSiblings siblings = new([.. overview.Projects.Select(p => p.Project.Id)], [.. shown.Select(p => p.Project.Id)]);
 
         Projects.Clear();
         foreach (ProjectOverview project in shown)
         {
             Guid id = project.Project.Id;
-            ProjectNodeViewModel node = new(project, [.. project.Topics.Where(t => _showArchived || !t.Topic.IsArchived)], siblings, Commands)
+            ProjectNodeViewModel node = new(project, [.. project.Topics.Where(t => ShowArchived || !t.Topic.IsArchived)], siblings, Commands)
             {
                 IsExpanded = known.Contains(id) ? expanded.Contains(id) : !project.Project.IsArchived,
             };

@@ -51,6 +51,24 @@ public sealed class ProjectsPageViewModelTests : IDisposable
     }
 
     [Fact]
+    public async Task ShowArchived_LoadsThePageAgain_OnlyWhenItChanges()
+    {
+        CountingWorkspace workspace = new(_data.Workspace);
+        ProjectsPageViewModel page = Create(workspace);
+        await page.OnAppearingAsync();
+        Assert.Equal(1, workspace.Loads);
+
+        page.ShowArchived = false;
+        Assert.Equal(1, workspace.Loads);
+
+        page.ShowArchived = true;
+        Assert.Equal((2, true), (workspace.Loads, page.ShowArchived));
+
+        page.ShowArchived = true;
+        Assert.Equal(2, workspace.Loads);
+    }
+
+    [Fact]
     public void AReloadNobodyAwaits_ShowsAnUnexpectedFailure()
     {
         InvalidOperationException failure = new("bad state");
@@ -223,5 +241,19 @@ public sealed class ProjectsPageViewModelTests : IDisposable
         ProjectsPageViewModel page = Create();
         await page.OnAppearingAsync();
         return page;
+    }
+
+    private sealed class CountingWorkspace(IWorkspaceService inner) : IWorkspaceService
+    {
+        public int Loads { get; private set; }
+
+        public Task<WorkspaceOverview> GetOverviewAsync(bool includeArchived = false, CancellationToken cancellationToken = default)
+        {
+            Loads++;
+            return inner.GetOverviewAsync(includeArchived, cancellationToken);
+        }
+
+        public Task<TopicInProject?> FindTopicAsync(Guid topicId, CancellationToken cancellationToken = default)
+            => inner.FindTopicAsync(topicId, cancellationToken);
     }
 }

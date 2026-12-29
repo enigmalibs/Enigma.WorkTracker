@@ -33,7 +33,8 @@ is `ObservableCollectionExtensions.BringTo`.
 - Build: 0 warnings, 0 errors, no `AVLN` line. Tests: 1318 total, 1210 passed, 108 skipped, 0 failed.
 - Tests: one event per change, 2 000 random pairs of lists, no event for unchanged data on both pages, a renamed
   topic that keeps its card and the focus, and a drag with a change under it.
-- All 52 off-screen renders are the same as before.
+- Off-screen renders: 50 of 52 are the same as before. The dashboard with a filter that matches nothing differs in
+  2 pixels (dark) and 3 pixels (light), by at most 2 levels of 255. It cannot be seen; the cause was not looked for.
 
 ## Decisions taken at build time
 

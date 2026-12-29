@@ -26,7 +26,7 @@ public sealed class ExchangeNodeViewModel : ObservableObject
         _parent = parent;
         _changed = changed;
         Children = [.. node.Children.Select(child => new ExchangeNodeViewModel(child, this, changed))];
-        IsExpanded = node.Kind == ExchangeNodeKind.Project;
+        IsExpanded = node is ExchangeProjectNode;
         (Label, Caption, Icon) = Describe(node);
     }
 
@@ -76,36 +76,30 @@ public sealed class ExchangeNodeViewModel : ObservableObject
         }
     }
 
-    private static (string Label, string Caption, PhosphorIcon Icon) Describe(ExchangeNode node)
+    private static (string Label, string Caption, PhosphorIcon Icon) Describe(ExchangeNode node) => node switch
     {
-        static string Archived(string name, bool isArchived) => isArchived ? name + " (archived)" : name;
+        ExchangeProjectNode { Project: { } project } => (Archived(project.Name, project.IsArchived), ExchangeText.Count(node.Children.Count, "topic"), PhosphorIcon.Folder),
+        ExchangeTopicNode { Topic: { } topic } => (Archived(topic.Name, topic.IsArchived), Contents(node), PhosphorIcon.Notebook),
+        ExchangeTaskGroupNode => ("Tasks", node.Children.Count.ToString(CultureInfo.CurrentCulture), PhosphorIcon.ListChecks),
+        ExchangeFollowUpGroupNode => ("Timeline", node.Children.Count.ToString(CultureInfo.CurrentCulture), PhosphorIcon.ClockCounterClockwise),
+        ExchangeTaskNode { TaskItem: { } task } => (task.Title, DisplayText.Label(task.Status), KindIcons.IconOf(task.Kind)),
+        ExchangeFollowUpNode { FollowUp: { } followUp } => (followUp.Title, followUp.OccurredAt.ToString("d", CultureInfo.CurrentCulture), KindIcons.IconOf(followUp.Kind)),
+        _ => throw new ArgumentOutOfRangeException(nameof(node), node.GetType().Name, "Unknown kind of node."),
+    };
 
-        switch (node.Kind)
+    private static string Archived(string name, bool isArchived) => isArchived ? name + " (archived)" : name;
+
+    /// <summary>What a topic holds: "Empty", "3 tasks", "1 follow-up" or both.</summary>
+    private static string Contents(ExchangeNode topic)
+    {
+        int tasks = topic.Children.OfType<ExchangeTaskGroupNode>().Sum(group => group.Children.Count);
+        int followUps = topic.Children.OfType<ExchangeFollowUpGroupNode>().Sum(group => group.Children.Count);
+        return (tasks, followUps) switch
         {
-            case ExchangeNodeKind.Project:
-                return (Archived(node.Project!.Name, node.Project.IsArchived), ExchangeText.Count(node.Children.Count, "topic"), PhosphorIcon.Folder);
-            case ExchangeNodeKind.Topic:
-            {
-                int tasks = node.Children.Where(g => g.Kind == ExchangeNodeKind.TaskGroup).Sum(g => g.Children.Count);
-                int followUps = node.Children.Where(g => g.Kind == ExchangeNodeKind.FollowUpGroup).Sum(g => g.Children.Count);
-                string caption = (tasks, followUps) switch
-                {
-                    (0, 0) => "Empty",
-                    (_, 0) => ExchangeText.Count(tasks, "task"),
-                    (0, _) => ExchangeText.Count(followUps, "follow-up"),
-                    _ => $"{ExchangeText.Count(tasks, "task")} · {ExchangeText.Count(followUps, "follow-up")}",
-                };
-                return (Archived(node.Topic!.Name, node.Topic.IsArchived), caption, PhosphorIcon.Notebook);
-            }
-
-            case ExchangeNodeKind.TaskGroup:
-                return ("Tasks", node.Children.Count.ToString(CultureInfo.CurrentCulture), PhosphorIcon.ListChecks);
-            case ExchangeNodeKind.FollowUpGroup:
-                return ("Timeline", node.Children.Count.ToString(CultureInfo.CurrentCulture), PhosphorIcon.ClockCounterClockwise);
-            case ExchangeNodeKind.Task:
-                return (node.TaskItem!.Title, DisplayText.Label(node.TaskItem.Status), KindIcons.IconOf(node.TaskItem.Kind));
-            default:
-                return (node.FollowUp!.Title, node.FollowUp.OccurredAt.ToString("d", CultureInfo.CurrentCulture), KindIcons.IconOf(node.FollowUp.Kind));
-        }
+            (0, 0) => "Empty",
+            (_, 0) => ExchangeText.Count(tasks, "task"),
+            (0, _) => ExchangeText.Count(followUps, "follow-up"),
+            _ => $"{ExchangeText.Count(tasks, "task")} · {ExchangeText.Count(followUps, "follow-up")}",
+        };
     }
 }

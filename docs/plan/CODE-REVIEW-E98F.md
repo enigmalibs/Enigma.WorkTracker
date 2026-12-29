@@ -1,6 +1,6 @@
 # CODE-REVIEW-E98F — [Medium] Node-kind checks repeated
 
-**Status:** TODO
+**Status:** IN PROGRESS
 **Type:** CODE-REVIEW
 **Branch:** one per phase — `review/code-review-e98f-phase01-exchange-node-types`, `review/code-review-e98f-phase02-workspace-node-actions`
 **Run:** review/2026-12-29-solution-review-fixes
@@ -45,7 +45,7 @@ Line numbers are those of the review (`develop @ 58fb80e`); earlier items of thi
 
 ## PHASE01 — One exchange node class per kind
 
-**Status:** TODO
+**Status:** DONE
 
 ### Steps
 

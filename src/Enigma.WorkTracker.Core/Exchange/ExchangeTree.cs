@@ -13,13 +13,13 @@ namespace Enigma.WorkTracker.Core.Exchange;
 /// </summary>
 public sealed class ExchangeTree
 {
-    private ExchangeTree(IReadOnlyList<ExchangeNode> roots)
+    private ExchangeTree(IReadOnlyList<ExchangeProjectNode> roots)
     {
         Roots = roots;
     }
 
     /// <summary>Gets the project nodes, in display order.</summary>
-    public IReadOnlyList<ExchangeNode> Roots { get; }
+    public IReadOnlyList<ExchangeProjectNode> Roots { get; }
 
     /// <summary>
     /// Builds the tree of <paramref name="data"/>: projects and topics in display order; under a topic, a task group
@@ -37,14 +37,14 @@ public sealed class ExchangeTree
         ILookup<Guid, Topic> topicsByProject = data.Topics.ToLookup(t => t.ProjectId);
         ILookup<Guid, TaskItem> tasksByTopic = data.Tasks.ToLookup(t => t.TopicId);
         ILookup<Guid, FollowUp> followUpsByTopic = data.FollowUps.ToLookup(f => f.TopicId);
-        List<ExchangeNode> roots = [];
+        List<ExchangeProjectNode> roots = [];
         foreach (Project project in ProjectService.Ordered(data.Projects))
         {
-            ExchangeNode projectNode = new(ExchangeNodeKind.Project, null, Exists(project.Id)) { Project = project };
+            ExchangeProjectNode projectNode = new(project, Exists(project.Id));
             roots.Add(projectNode);
             foreach (Topic topic in TopicService.Ordered(topicsByProject[project.Id]))
             {
-                ExchangeNode topicNode = new(ExchangeNodeKind.Topic, projectNode, Exists(topic.Id)) { Topic = topic };
+                ExchangeTopicNode topicNode = new(projectNode, topic, Exists(topic.Id));
                 List<TaskItem> tasks =
                 [
                     .. tasksByTopic[topic.Id]
@@ -53,10 +53,10 @@ public sealed class ExchangeTree
                 ];
                 if (tasks.Count > 0)
                 {
-                    ExchangeNode group = new(ExchangeNodeKind.TaskGroup, topicNode, exists: false);
+                    ExchangeTaskGroupNode group = new(topicNode);
                     foreach (TaskItem task in tasks)
                     {
-                        _ = new ExchangeNode(ExchangeNodeKind.Task, group, Exists(task.Id)) { TaskItem = task };
+                        _ = new ExchangeTaskNode(group, task, Exists(task.Id));
                     }
                 }
 
@@ -68,10 +68,10 @@ public sealed class ExchangeTree
                 ];
                 if (followUps.Count > 0)
                 {
-                    ExchangeNode group = new(ExchangeNodeKind.FollowUpGroup, topicNode, exists: false);
+                    ExchangeFollowUpGroupNode group = new(topicNode);
                     foreach (FollowUp followUp in followUps)
                     {
-                        _ = new ExchangeNode(ExchangeNodeKind.FollowUp, group, Exists(followUp.Id)) { FollowUp = followUp };
+                        _ = new ExchangeFollowUpNode(group, followUp, Exists(followUp.Id));
                     }
                 }
             }
@@ -98,19 +98,19 @@ public sealed class ExchangeTree
         List<FollowUp> followUps = [];
         foreach (ExchangeNode node in Included())
         {
-            switch (node.Kind)
+            switch (node)
             {
-                case ExchangeNodeKind.Project:
-                    projects.Add(node.Project!);
+                case ExchangeProjectNode project:
+                    projects.Add(project.Project);
                     break;
-                case ExchangeNodeKind.Topic:
-                    topics.Add(node.Topic!);
+                case ExchangeTopicNode topic:
+                    topics.Add(topic.Topic);
                     break;
-                case ExchangeNodeKind.Task:
-                    tasks.Add(node.TaskItem!);
+                case ExchangeTaskNode task:
+                    tasks.Add(task.TaskItem);
                     break;
-                case ExchangeNodeKind.FollowUp:
-                    followUps.Add(node.FollowUp!);
+                case ExchangeFollowUpNode followUp:
+                    followUps.Add(followUp.FollowUp);
                     break;
             }
         }
@@ -132,18 +132,18 @@ public sealed class ExchangeTree
         int followUps = 0;
         foreach (ExchangeNode node in nodes)
         {
-            switch (node.Kind)
+            switch (node)
             {
-                case ExchangeNodeKind.Project:
+                case ExchangeProjectNode:
                     projects++;
                     break;
-                case ExchangeNodeKind.Topic:
+                case ExchangeTopicNode:
                     topics++;
                     break;
-                case ExchangeNodeKind.Task:
+                case ExchangeTaskNode:
                     tasks++;
                     break;
-                case ExchangeNodeKind.FollowUp:
+                case ExchangeFollowUpNode:
                     followUps++;
                     break;
             }
@@ -155,7 +155,7 @@ public sealed class ExchangeTree
     // The selected nodes, depth first. An unselected node has nothing selected under it (rule 1 and rule 2).
     private IEnumerable<ExchangeNode> Included()
     {
-        Stack<ExchangeNode> pending = new(Roots.Reverse());
+        Stack<ExchangeNode> pending = new(Roots.Reverse<ExchangeNode>());
         while (pending.Count > 0)
         {
             ExchangeNode node = pending.Pop();

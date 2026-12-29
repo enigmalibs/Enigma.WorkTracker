@@ -7,10 +7,9 @@
              x:DataType="vm:ProjectEditorViewModel"
              Width="560">
   <StackPanel Spacing="12">
-    <TextBlock IsVisible="{Binding HasError}"
-               Text="{Binding Error}"
-               TextWrapping="Wrap"
-               Foreground="{DynamicResource EnigmaErrorBrush}" />
+    <TextBlock Classes="error-line"
+               IsVisible="{Binding HasError}"
+               Text="{Binding Error}" />
     <editors:TextEditor Title="Name"
                         Text="{Binding Name, Mode=TwoWay}"
                         MaxLength="{x:Static domain:DomainLimits.NameMaxLength}"

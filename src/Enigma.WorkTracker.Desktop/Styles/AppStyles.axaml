@@ -64,6 +64,18 @@
     <Setter Property="FontSize" Value="12" />
     <Setter Property="Foreground" Value="{DynamicResource EnigmaForegroundSecondaryBrush}" />
   </Style>
+  <!-- What went wrong, above the page or the form it is about. -->
+  <Style Selector="TextBlock.error-line">
+    <Setter Property="TextWrapping" Value="Wrap" />
+    <Setter Property="Foreground" Value="{DynamicResource EnigmaErrorBrush}" />
+  </Style>
+  <!-- What a list says in its middle when it has nothing to show. -->
+  <Style Selector="TextBlock.empty-state">
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="Foreground" Value="{DynamicResource EnigmaForegroundSecondaryBrush}" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
   <Style Selector="Border.card">
     <Setter Property="Background" Value="{DynamicResource EnigmaSurfaceBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource EnigmaBorderSubtleBrush}" />
@@ -76,19 +88,43 @@
     <Setter Property="CornerRadius" Value="10" />
     <Setter Property="Padding" Value="8,2" />
   </Style>
-  <Style Selector="Button.row-title">
+  <!-- The link-like buttons: no fill, not when hovered, pressed, or disabled while their dialog is open either;
+       their text is underlined when hovered. -->
+  <Style Selector="Button.row-title, Button.link">
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderThickness" Value="0" />
     <Setter Property="Padding" Value="0" />
+  </Style>
+  <Style Selector="Button.row-title:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.row-title:pressed /template/ ContentPresenter#PART_ContentPresenter, Button.row-title:disabled /template/ ContentPresenter#PART_ContentPresenter, Button.link:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.link:pressed /template/ ContentPresenter#PART_ContentPresenter, Button.link:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="Button.row-title:pointerover TextBlock, Button.link:pointerover TextBlock">
+    <Setter Property="TextDecorations" Value="Underline" />
+  </Style>
+  <Style Selector="Button.row-title">
     <Setter Property="HorizontalAlignment" Value="Stretch" />
     <Setter Property="HorizontalContentAlignment" Value="Left" />
   </Style>
-  <!-- The title is a link-like button: no fill when hovered, pressed, or disabled while its dialog is open. -->
-  <Style Selector="Button.row-title:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.row-title:pressed /template/ ContentPresenter#PART_ContentPresenter, Button.row-title:disabled /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="Transparent" />
+  <Style Selector="Button.link, Button.link:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.link:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="(TextElement.Foreground)" Value="{DynamicResource WorkTrackerLinkBrush}" />
   </Style>
-  <Style Selector="Button.row-title:pointerover TextBlock">
-    <Setter Property="TextDecorations" Value="Underline" />
+
+  <!-- The dashed tile a drag opens where the row would land; the page says when it shows and how tall it is. -->
+  <Style Selector="ContentControl.drop-placeholder">
+    <Setter Property="IsHitTestVisible" Value="False" />
+    <Setter Property="IsVisible" Value="False" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Panel>
+          <Border Background="{DynamicResource EnigmaAccentBrush}" Opacity="0.08" CornerRadius="8" />
+          <Rectangle Stroke="{DynamicResource EnigmaAccentBrush}"
+                     StrokeThickness="1.5"
+                     StrokeDashArray="4,3"
+                     RadiusX="8"
+                     RadiusY="8" />
+        </Panel>
+      </ControlTemplate>
+    </Setter>
   </Style>
 
   <!-- The kind picker: a wrapping row of selectable chips. -->

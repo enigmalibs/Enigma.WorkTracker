@@ -44,11 +44,10 @@
       </StackPanel>
     </Grid>
 
-    <TextBlock Grid.Row="1"
+    <TextBlock Classes="error-line"
+               Grid.Row="1"
                IsVisible="{Binding Form.HasError}"
-               Text="{Binding Form.Error}"
-               TextWrapping="Wrap"
-               Foreground="{DynamicResource EnigmaErrorBrush}" />
+               Text="{Binding Form.Error}" />
 
     <StackPanel Grid.Row="2" Spacing="12">
       <editors:TextEditor x:Name="TitleEditor"

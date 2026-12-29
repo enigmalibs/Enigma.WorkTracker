@@ -58,11 +58,10 @@
       </Button>
     </Grid>
     <ProgressBar DockPanel.Dock="Top" IsIndeterminate="True" IsVisible="{Binding Reload.IsLoading}" Margin="0,0,0,4" />
-    <TextBlock DockPanel.Dock="Top"
+    <TextBlock Classes="error-line"
+               DockPanel.Dock="Top"
                IsVisible="{Binding Reload.HasLoadError}"
                Text="{Binding Reload.LoadError}"
-               TextWrapping="Wrap"
-               Foreground="{DynamicResource EnigmaErrorBrush}"
                Margin="0,0,0,8" />
 
     <DockPanel IsVisible="{Binding HasTopic}">
@@ -186,15 +185,10 @@
               </ItemsControl>
             </ScrollViewer>
             <StackPanel Spacing="12" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding HasNoTask}">
-              <TextBlock Classes="caption" FontSize="14" HorizontalAlignment="Center" Text="No task in this topic" />
+              <TextBlock Classes="empty-state" Text="No task in this topic" />
               <Button HorizontalAlignment="Center" Content="New task" Command="{Binding NewTaskCommand}" />
             </StackPanel>
-            <TextBlock IsVisible="{Binding ShowsNoMatch}"
-                       Classes="caption"
-                       FontSize="14"
-                       HorizontalAlignment="Center"
-                       VerticalAlignment="Center"
-                       Text="No task matches" />
+            <TextBlock Classes="empty-state" IsVisible="{Binding ShowsNoMatch}" Text="No task matches" />
           </Panel>
         </DockPanel>
         <GridSplitter x:Name="SectionSplitter"
@@ -270,15 +264,10 @@
               </ItemsControl>
             </ScrollViewer>
             <StackPanel Spacing="12" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding HasNoFollowUp}">
-              <TextBlock Classes="caption" FontSize="14" HorizontalAlignment="Center" Text="No follow-up in this topic" />
+              <TextBlock Classes="empty-state" Text="No follow-up in this topic" />
               <Button HorizontalAlignment="Center" Content="New follow-up" Command="{Binding NewFollowUpCommand}" />
             </StackPanel>
-            <TextBlock IsVisible="{Binding ShowsNoMatch}"
-                       Classes="caption"
-                       FontSize="14"
-                       HorizontalAlignment="Center"
-                       VerticalAlignment="Center"
-                       Text="No follow-up matches" />
+            <TextBlock Classes="empty-state" IsVisible="{Binding ShowsNoMatch}" Text="No follow-up matches" />
           </Panel>
         </DockPanel>
       </Grid>

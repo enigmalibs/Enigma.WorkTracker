@@ -81,6 +81,6 @@
 | FEATURE-74D7 | Assistant: API key or subscription     | IN PROGRESS | docs/plan/FEATURE-74D7.md |
 | - PHASE01    | Sign-in setting and API key store      | DONE        | (in FEATURE-74D7.md)      |
 | - PHASE02    | Claude Code started with the sign-in   | DONE        | (in FEATURE-74D7.md)      |
-| - PHASE03    | Sign-in card in Settings               | TODO        | (in FEATURE-74D7.md)      |
+| - PHASE03    | Sign-in card in Settings               | DONE        | (in FEATURE-74D7.md)      |
 | - PHASE04    | Panel texts, refused key, README       | TODO        | (in FEATURE-74D7.md)      |
 | FEATURE-6294 | Release 2.1.0                          | TODO        | docs/plan/FEATURE-6294.md |

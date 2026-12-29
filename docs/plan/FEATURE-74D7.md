@@ -219,7 +219,7 @@ set to the API key; the user switches to the subscription if they want it.
 
 ## PHASE03 — Sign-in card in Settings
 
-**Status:** TODO
+**Status:** DONE
 **Branch:** `feature/feature-74d7-phase03-sign-in-card`
 
 ### Steps

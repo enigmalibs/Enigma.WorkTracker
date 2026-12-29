@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Avalonia.Platform.Storage;
+using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Enigma.Avalonia.Desktop.Services;
@@ -15,19 +16,23 @@ using Enigma.WorkTracker.Desktop.Services;
 namespace Enigma.WorkTracker.Desktop.ViewModels.Settings;
 
 /// <summary>
-/// Claude Code's state, the model and the executable. Changes are saved at once and used from the next message.
+/// Claude Code's state for the chosen sign-in, the model and the executable. Changes are saved at once and
+/// used from the next message.
 /// </summary>
 public sealed class AssistantSettingsViewModel : ObservableObject
 {
     internal const string NotInstalledText = "Claude Code was not found. Install it, then press Refresh.";
-    internal const string SignedOutText = "Claude Code is installed but not signed in. Open a terminal, run \"claude\", then \"/login\" and choose your Claude subscription.";
-    internal const string OtherLoginText = $"Claude Code is signed in with an API key or another provider. {ProductInformation.DisplayName} expects the Claude subscription login.";
+    internal const string SignedOutText = "Claude Code is installed but not signed in. Open a terminal, run \"claude\", then \"/login\" and choose your Claude subscription. Or choose the API key under Assistant sign-in.";
+    internal const string OtherLoginText = "Claude Code is signed in with something else than a Claude subscription. Sign in with your subscription, or choose the API key under Assistant sign-in.";
+    internal const string ApiKeyReadyText = "Ready: the assistant uses your Anthropic API key.";
 
     private readonly IClaudeCliStatusService _status;
     private readonly IAppSettingsStore _settings;
     private readonly IFileDialogService _files;
     private readonly IUserFeedback _feedback;
     private bool _loading;
+    private bool _refreshAgain;
+    private (AssistantAuthentication Authentication, string? ApiKey) _signIn;
 
     public AssistantSettingsViewModel(IClaudeCliStatusService status, IAppSettingsStore settings, IFileDialogService files, IUserFeedback feedback)
     {
@@ -60,6 +65,9 @@ public sealed class AssistantSettingsViewModel : ObservableObject
         RefreshStatusCommand = new AsyncRelayCommand(OnRefreshStatusAsync);
         BrowseCommand = new AsyncRelayCommand(OnBrowseAsync);
         AutoDetectCommand = new AsyncRelayCommand(OnAutoDetectAsync);
+
+        _signIn = (current.Authentication, current.ApiKey);
+        settings.Changed += OnSettingsChanged;
     }
 
     public IReadOnlyList<EditorOption<string>> Models { get; }
@@ -118,37 +126,73 @@ public sealed class AssistantSettingsViewModel : ObservableObject
 
     public AsyncRelayCommand AutoDetectCommand { get; }
 
+    // The store raises Changed on the thread that saved. A status shown for one sign-in says nothing of
+    // the other, so it is checked again when the sign-in or its key changes.
+    private void OnSettingsChanged(object? sender, EventArgs e) => Dispatcher.UIThread.Post(OnSignInMayHaveChanged);
+
+    private void OnSignInMayHaveChanged()
+    {
+        AssistantSettings current = _settings.Current.Assistant;
+        (AssistantAuthentication Authentication, string? ApiKey) signIn = (current.Authentication, current.ApiKey);
+        if (signIn == _signIn)
+        {
+            return;
+        }
+
+        _signIn = signIn;
+        if (RefreshStatusCommand.IsRunning)
+        {
+            // The running check may have read the previous sign-in: it runs once more when it ends.
+            _refreshAgain = true;
+        }
+        else
+        {
+            RefreshStatusCommand.Execute(null);
+        }
+    }
+
     private async Task OnRefreshStatusAsync()
     {
-        SummaryText = "Checking Claude Code…";
-        try
+        do
         {
-            Show(await _status.GetStatusAsync());
+            _refreshAgain = false;
+            SummaryText = "Checking Claude Code…";
+            try
+            {
+                Show(await _status.GetStatusAsync());
+            }
+            catch (Exception exception)
+            {
+                SummaryText = "Claude Code could not be checked.";
+                _feedback.Error($"Claude Code could not be checked: {exception.Message}", exception);
+            }
         }
-        catch (Exception exception)
-        {
-            SummaryText = "Claude Code could not be checked.";
-            _feedback.Error($"Claude Code could not be checked: {exception.Message}", exception);
-        }
+        while (_refreshAgain);
     }
 
     private void Show(ClaudeCliStatus status)
     {
         ExecutableText = status.ExecutablePath is { } path ? $"Executable: {path}" : "Executable: not found";
         VersionText = status.Version is { } version ? $"Version: {version}" : string.Empty;
-        IsReady = status.IsLoggedIn && status.AuthMethod == "claude.ai";
+        IsReady = status.IsReady;
         ProblemText = status.Problem;
-        SummaryText = status switch
-        {
-            { IsInstalled: false } => NotInstalledText,
-            { IsLoggedIn: true, AuthMethod: "claude.ai" } => status.SubscriptionType is { Length: > 0 } type
-                ? $"Signed in with your Claude subscription ({type})."
-                : "Signed in with your Claude subscription.",
-            { IsLoggedIn: true } => OtherLoginText,
-            { Problem: not null } => "The state of Claude Code could not be read.",
-            _ => SignedOutText,
-        };
+        SummaryText = Summarize(status);
     }
+
+    internal static string Summarize(ClaudeCliStatus status) => status switch
+    {
+        { IsInstalled: false } => NotInstalledText,
+        { IsReady: true, Authentication: AssistantAuthentication.ApiKey } => ApiKeyReadyText,
+        { IsReady: true } => status.SubscriptionType is { Length: > 0 } type
+            ? $"Signed in with your Claude subscription ({type})."
+            : "Signed in with your Claude subscription.",
+
+        // What the chosen sign-in lacks: no API key saved, or one that cannot be read.
+        { SignInProblem: { } signInProblem } => signInProblem,
+        { IsLoggedIn: true } => OtherLoginText,
+        { Problem: not null } => "The state of Claude Code could not be read.",
+        _ => SignedOutText,
+    };
 
     private async Task OnBrowseAsync()
     {

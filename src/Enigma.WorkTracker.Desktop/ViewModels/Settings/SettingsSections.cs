@@ -9,4 +9,5 @@ public sealed record SettingsSections(
     StorageSettingsViewModel Storage,
     ReminderSettingsViewModel Reminders,
     AssistantSettingsViewModel Assistant,
+    AssistantSignInSettingsViewModel SignIn,
     AssistantFileAccessSettingsViewModel FileAccess);

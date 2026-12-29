@@ -40,10 +40,6 @@
           </StackPanel>
         </editors:TextEditor.ActionContent>
       </editors:TextEditor>
-
-      <TextBlock Classes="caption"
-                 TextWrapping="Wrap"
-                 Text="The assistant uses your Claude Code subscription. Its usage counts against your plan's limits." />
     </StackPanel>
   </controls:SettingsCardExpander>
 </UserControl>

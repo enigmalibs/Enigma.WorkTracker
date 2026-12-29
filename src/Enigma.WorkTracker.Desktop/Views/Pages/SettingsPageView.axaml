@@ -14,6 +14,7 @@
         <settings:StorageSettingsView DataContext="{Binding Storage}" />
         <settings:ReminderSettingsView DataContext="{Binding Reminders}" />
         <settings:AssistantSettingsView DataContext="{Binding Assistant}" />
+        <settings:AssistantSignInSettingsView DataContext="{Binding SignIn}" />
         <settings:AssistantFileAccessSettingsView DataContext="{Binding FileAccess}" />
 
         <!-- A button inside the card rather than a clickable card: the card reacts to the pointer only, the

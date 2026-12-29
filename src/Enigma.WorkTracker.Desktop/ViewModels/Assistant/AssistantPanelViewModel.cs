@@ -28,12 +28,12 @@ public sealed class AssistantPanelViewModel : ObservableObject
     private CancellationTokenSource? _turnCancellation;
     private Task? _turn;
 
-    public AssistantPanelViewModel(AssistantTurnRunner turns, IAssistantConversation conversation, UiSettings settings)
+    public AssistantPanelViewModel(AssistantTurnRunner turns, IAssistantConversation conversation, UiSettings settings, UiTimerFactory timers)
     {
         _turns = turns;
         _conversation = conversation;
         _settings = settings;
-        _chat = new ChatTranscript(OnAnswerAsync, () => !IsBusy);
+        _chat = new ChatTranscript(OnAnswerAsync, () => !IsBusy, timers);
         FileAccess = settings.Current.Assistant.FileAccess;
         StatusText = AssistantText.DescribeSignIn(settings.Current.Assistant);
         settings.Changed += OnSettingsChanged;

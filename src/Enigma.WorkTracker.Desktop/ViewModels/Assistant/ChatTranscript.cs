@@ -5,6 +5,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Enigma.WorkTracker.Assistant;
+using Enigma.WorkTracker.Desktop.Services;
 
 namespace Enigma.WorkTracker.Desktop.ViewModels.Assistant;
 
@@ -16,13 +17,16 @@ public sealed class ChatTranscript : ObservableObject
 {
     private readonly Func<QuestionViewModel, IReadOnlyList<QuestionOptionViewModel>, Task> _answer;
     private readonly Func<bool> _canAnswer;
+    private readonly UiTimerFactory _timers;
 
     /// <param name="answer">Sends the options chosen on a question card.</param>
     /// <param name="canAnswer">Whether a message can be sent now (no turn is running).</param>
-    public ChatTranscript(Func<QuestionViewModel, IReadOnlyList<QuestionOptionViewModel>, Task> answer, Func<bool> canAnswer)
+    /// <param name="timers">Times the updates of an answer that arrives.</param>
+    public ChatTranscript(Func<QuestionViewModel, IReadOnlyList<QuestionOptionViewModel>, Task> answer, Func<bool> canAnswer, UiTimerFactory timers)
     {
         _answer = answer;
         _canAnswer = canAnswer;
+        _timers = timers;
     }
 
     public ObservableCollection<ChatMessageViewModel> Messages { get; } = [];
@@ -31,6 +35,13 @@ public sealed class ChatTranscript : ObservableObject
 
     /// <summary>Whether a question still waits for an answer.</summary>
     public bool HasOpenQuestion => OpenQuestions().Any();
+
+    /// <summary>Adds the assistant's next answer, still empty; its text is written through the result.</summary>
+    public StreamedText Write(ChatMessageViewModel reply)
+    {
+        Messages.Add(reply);
+        return new StreamedText(reply, _timers);
+    }
 
     /// <summary>Shows a question of the assistant under its answer.</summary>
     public void Ask(ChatMessageViewModel reply, QuestionAsked question)

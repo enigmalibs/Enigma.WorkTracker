@@ -181,7 +181,7 @@
                                        TextWrapping="Wrap"
                                        Classes.error="{Binding IsError}"
                                        IsVisible="{Binding ShowsPlainText}" />
-                  <controls:MarkdownView Markdown="{Binding Text}" IsVisible="{Binding ShowsMarkdown}" />
+                  <controls:MarkdownView Markdown="{Binding Markdown}" IsVisible="{Binding ShowsMarkdown}" />
                   <ContentControl Content="{Binding Question}" IsVisible="{Binding HasQuestion}">
                     <ContentControl.ContentTemplate>
                       <DataTemplate x:DataType="chat:QuestionViewModel">

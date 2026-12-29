@@ -38,9 +38,9 @@ public sealed class AssistantTurnRunner
     public async Task RunAsync(string text, ChatTranscript chat, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(chat);
-        Turn turn = new(chat, new ChatMessageViewModel(ChatRole.Assistant) { IsStreaming = true });
         chat.Messages.Add(new ChatMessageViewModel(ChatRole.User, text));
-        chat.Messages.Add(turn.Reply);
+        ChatMessageViewModel reply = new(ChatRole.Assistant) { IsStreaming = true };
+        Turn turn = new(chat, reply, chat.Write(reply));
         try
         {
             await foreach (AssistantEvent assistantEvent in _conversation.SendAsync(text, _appContext.Describe(), cancellationToken))
@@ -71,7 +71,7 @@ public sealed class AssistantTurnRunner
                 OnStarted(started, turn);
                 break;
             case TextDelta delta:
-                turn.Reply.Append(delta.Text);
+                turn.Text.Append(delta.Text);
                 break;
             case ToolCallStarted tool:
                 turn.Reply.Activities.Add(new ToolActivityViewModel(tool.ToolUseId, tool.ToolName));
@@ -86,7 +86,7 @@ public sealed class AssistantTurnRunner
                 OnLimit(limit, turn);
                 break;
             case TurnCompleted completed:
-                OnCompleted(completed, turn.Reply);
+                OnCompleted(completed, turn);
                 break;
             case TurnFailed failed:
                 turn.Fail(failed.Message);
@@ -120,23 +120,26 @@ public sealed class AssistantTurnRunner
         }
     }
 
-    private static void OnCompleted(TurnCompleted completed, ChatMessageViewModel reply)
+    private static void OnCompleted(TurnCompleted completed, Turn turn)
     {
         // The result repeats the text already streamed; it is the only text of a turn that streamed none.
-        if (!reply.HasText)
+        if (!turn.Reply.HasText)
         {
-            reply.Text = completed.ResultText.Length == 0 && completed.IsError ? AssistantText.UnfinishedAnswer : completed.ResultText;
+            turn.Text.Replace(completed.ResultText.Length == 0 && completed.IsError ? AssistantText.UnfinishedAnswer : completed.ResultText);
         }
 
-        reply.IsError |= completed.IsError;
+        turn.Reply.IsError |= completed.IsError;
     }
 
     /// <summary>The turn that runs: the chat, the answer being written, and whether a limit was already pointed out.</summary>
-    private sealed class Turn(ChatTranscript chat, ChatMessageViewModel reply)
+    private sealed class Turn(ChatTranscript chat, ChatMessageViewModel reply, StreamedText text)
     {
         public ChatTranscript Chat { get; } = chat;
 
         public ChatMessageViewModel Reply { get; } = reply;
+
+        /// <summary>What the answer says.</summary>
+        public StreamedText Text { get; } = text;
 
         public bool IsLimitShown { get; set; }
 
@@ -145,13 +148,14 @@ public sealed class AssistantTurnRunner
 
         public void Fail(string message)
         {
-            Reply.Text = message;
+            Text.Replace(message);
             Reply.IsError = true;
         }
 
         /// <summary>Ends the answer, and takes it away when it stayed empty.</summary>
         public void Finish()
         {
+            Text.Dispose();
             Reply.FinishActivities();
             Reply.IsStreaming = false;
             if (Reply is { HasText: false, IsError: false, HasQuestion: false, Activities.Count: 0 })

@@ -25,7 +25,7 @@ public sealed class AssistantPanelViewModelTests : IDisposable
     {
         UiSettings settings = new(_settings, _dispatcher);
         AssistantTurnRunner turns = new(_conversation, new AssistantAppContext(new CurrentTopic(_data.Workspace)), settings, new RecordingFeedback());
-        _panel = new AssistantPanelViewModel(turns, _conversation, settings);
+        _panel = new AssistantPanelViewModel(turns, _conversation, settings, new UiTimerFactory(new ManualTimeProvider(), _dispatcher));
     }
 
     public void Dispose() => _data.Dispose();

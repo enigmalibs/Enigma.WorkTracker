@@ -1,6 +1,6 @@
 # CODE-REVIEW-0952 — [Low] Chat text rebuilt per delta
 
-**Status:** TODO
+**Status:** DONE
 **Type:** CODE-REVIEW
 **Branch:** `review/code-review-0952-buffered-text`
 **Run:** review/2026-12-29-solution-review-fixes

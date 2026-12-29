@@ -36,6 +36,7 @@ public sealed class ChatMessageViewModel : ObservableObject
             if (SetProperty(ref field, value))
             {
                 OnPropertyChanged(nameof(HasText));
+                OnPropertyChanged(nameof(Markdown));
                 OnPropertyChanged(nameof(IsThinking));
             }
         }
@@ -55,6 +56,7 @@ public sealed class ChatMessageViewModel : ObservableObject
             if (SetProperty(ref field, value))
             {
                 OnPropertyChanged(nameof(ShowsMarkdown));
+                OnPropertyChanged(nameof(Markdown));
                 OnPropertyChanged(nameof(ShowsPlainText));
                 OnPropertyChanged(nameof(IsThinking));
             }
@@ -69,6 +71,7 @@ public sealed class ChatMessageViewModel : ObservableObject
             if (SetProperty(ref field, value))
             {
                 OnPropertyChanged(nameof(ShowsMarkdown));
+                OnPropertyChanged(nameof(Markdown));
                 OnPropertyChanged(nameof(ShowsPlainText));
             }
         }
@@ -76,6 +79,9 @@ public sealed class ChatMessageViewModel : ObservableObject
 
     /// <summary>A finished, successful assistant answer is rendered as markdown.</summary>
     public bool ShowsMarkdown => IsAssistant && !IsStreaming && !IsError;
+
+    /// <summary>The text for the markdown view; empty while it is hidden, which spares it an answer still growing.</summary>
+    public string Markdown => ShowsMarkdown ? Text : string.Empty;
 
     public bool ShowsPlainText => IsAssistant && !ShowsMarkdown;
 
@@ -95,8 +101,6 @@ public sealed class ChatMessageViewModel : ObservableObject
     }
 
     public bool HasQuestion => Question is not null;
-
-    public void Append(string text) => Text += text;
 
     /// <summary>Marks the tool calls still running as stopped when the answer ends without their result.</summary>
     public void FinishActivities()

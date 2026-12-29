@@ -19,7 +19,12 @@ public sealed class AssistantTurnRunnerTests
 {
     private readonly ScriptedConversation _conversation = new();
     private readonly RecordingFeedback _feedback = new();
-    private readonly ChatTranscript _chat = new((_, _) => Task.CompletedTask, () => true);
+    private readonly ManualTimeProvider _time = new();
+    private readonly QueuedDispatcher _dispatcher = new();
+    private readonly ChatTranscript _chat;
+
+    public AssistantTurnRunnerTests()
+        => _chat = new ChatTranscript((_, _) => Task.CompletedTask, () => true, new UiTimerFactory(_time, _dispatcher));
 
     private ChatMessageViewModel Answer => Assert.Single(_chat.Messages, message => message.IsAssistant);
 
@@ -86,11 +91,15 @@ public sealed class AssistantTurnRunnerTests
     [Fact]
     public async Task ARefusal_ReplacesTheText_AndIsAnError()
     {
-        _conversation.Events.AddRange([Started(), new TextDelta("API Error: 401"), new TurnFailed("Your API key was refused.")]);
+        _conversation.Events.AddRange([Started(), new TextDelta("API Error"), new TextDelta(": 401"), new TurnFailed("Your API key was refused.")]);
 
         await RunAsync();
-
         Assert.Equal(("Your API key was refused.", true), (Answer.Text, Answer.IsError));
+
+        // Nothing held back comes after the end of the turn.
+        _time.Advance(StreamedText.Interval);
+        _dispatcher.Run();
+        Assert.Equal("Your API key was refused.", Answer.Text);
     }
 
     [Fact]
@@ -109,6 +118,21 @@ public sealed class AssistantTurnRunnerTests
         Assert.Equal(("Two ta", false, false), (Answer.Text, Answer.IsStreaming, Answer.IsError));
         Assert.Equal(AssistantText.StoppedNotice, _chat.Messages.Last().Text);
         Assert.Empty(_feedback.Shown);
+    }
+
+    [Fact]
+    public async Task WhatIsHeldBack_IsShownWhenTheTurnEnds()
+    {
+        _conversation.Events.AddRange([Started(), new TextDelta("Two"), new TextDelta(" ta")]);
+        _conversation.NeverEnds = true;
+        using CancellationTokenSource stop = new();
+
+        Task turn = RunAsync(stop.Token);
+        Assert.Equal(("Two", string.Empty), (Answer.Text, Answer.Markdown));
+        await stop.CancelAsync();
+        await turn;
+
+        Assert.Equal(("Two ta", "Two ta"), (Answer.Text, Answer.Markdown));
     }
 
     [Fact]

@@ -123,7 +123,7 @@ public sealed class LongListTests(HeadlessSession session)
             panel.Messages.Add(answer);
             for (int i = 0; i < 60; i++)
             {
-                answer.Append($"More of the answer, line {i}\n");
+                answer.Text += $"More of the answer, line {i}\n";
                 await shell.WaitAsync(() => EndsWith(view, scroll, answer), $"the end of the answer after line {i}");
             }
         },

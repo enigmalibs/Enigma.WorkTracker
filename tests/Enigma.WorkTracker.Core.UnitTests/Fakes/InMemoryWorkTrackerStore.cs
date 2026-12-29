@@ -47,6 +47,14 @@ public sealed class InMemoryWorkTrackerStore : IWorkTrackerStore
             }
         }
 
+        protected IReadOnlyList<T> Where(Func<T, bool> predicate)
+        {
+            lock (_lock)
+            {
+                return [.. _order.Select(id => _items[id]).Where(predicate)];
+            }
+        }
+
         public Task<T?> GetAsync(Guid id, CancellationToken cancellationToken = default)
         {
             lock (_lock)
@@ -177,6 +185,9 @@ public sealed class InMemoryWorkTrackerStore : IWorkTrackerStore
 
     private sealed class TopicRepository : Repository<Topic>, ITopicRepository
     {
+        public Task<IReadOnlyList<Topic>> GetByProjectAsync(Guid projectId, CancellationToken cancellationToken = default)
+            => Task.FromResult(Where(topic => topic.ProjectId == projectId));
+
         public Task<int> DeleteByProjectAsync(Guid projectId, CancellationToken cancellationToken = default)
             => DeleteWhereAsync(topic => topic.ProjectId == projectId);
 
@@ -185,6 +196,16 @@ public sealed class InMemoryWorkTrackerStore : IWorkTrackerStore
 
     private sealed class TaskRepository : Repository<TaskItem>, ITaskRepository
     {
+        public Task<IReadOnlyList<TaskItem>> GetByTopicAsync(Guid topicId, CancellationToken cancellationToken = default)
+            => Task.FromResult(Where(task => task.TopicId == topicId));
+
+        public Task<IReadOnlyList<TaskItem>> GetWithoutDescriptionAsync(bool includeClosed, CancellationToken cancellationToken = default)
+            => Task.FromResult<IReadOnlyList<TaskItem>>([.. Where(task => includeClosed || !task.Status.IsClosed()).Select(task => task with { Description = null })]);
+
+        public Task<IReadOnlyList<TaskCount>> CountByTopicAsync(CancellationToken cancellationToken = default)
+            => Task.FromResult<IReadOnlyList<TaskCount>>(
+                [.. Where(_ => true).CountBy(task => (task.TopicId, task.Status)).Select(count => new TaskCount(count.Key.TopicId, count.Key.Status, count.Value))]);
+
         public Task<int> DeleteByTopicAsync(Guid topicId, CancellationToken cancellationToken = default)
             => DeleteWhereAsync(task => task.TopicId == topicId);
 
@@ -193,6 +214,12 @@ public sealed class InMemoryWorkTrackerStore : IWorkTrackerStore
 
     private sealed class FollowUpRepository : Repository<FollowUp>, IFollowUpRepository
     {
+        public Task<IReadOnlyList<FollowUp>> GetByTopicAsync(Guid topicId, CancellationToken cancellationToken = default)
+            => Task.FromResult(Where(followUp => followUp.TopicId == topicId));
+
+        public Task<IReadOnlyDictionary<Guid, int>> CountByTopicAsync(CancellationToken cancellationToken = default)
+            => Task.FromResult<IReadOnlyDictionary<Guid, int>>(Where(_ => true).CountBy(followUp => followUp.TopicId).ToDictionary());
+
         public Task<int> DeleteByTopicAsync(Guid topicId, CancellationToken cancellationToken = default)
             => DeleteWhereAsync(followUp => followUp.TopicId == topicId);
 

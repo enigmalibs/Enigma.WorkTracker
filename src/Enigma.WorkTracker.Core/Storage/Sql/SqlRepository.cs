@@ -16,8 +16,12 @@ internal abstract class SqlRepository<TRow, T> : IRepository<T>
     where TRow : class
     where T : class
 {
+    /// <summary>The order every list comes back in, the same on every engine.</summary>
+    protected const string CreationOrder = "ORDER BY created_at, id";
+
     private readonly SqlWorkTrackerStore _store;
     private readonly string _table;
+    private readonly string _columns;
     private readonly string _insert;
     private readonly string _update;
     private readonly string _selectAll;
@@ -30,20 +34,17 @@ internal abstract class SqlRepository<TRow, T> : IRepository<T>
     {
         _store = store;
         _table = table;
+        _columns = columns;
         _insert = insert;
         _update = update;
-        _selectAll = $"SELECT {columns} FROM {table} ORDER BY created_at, id";
+        _selectAll = $"SELECT {columns} FROM {table} {CreationOrder}";
         _selectOne = $"SELECT {columns} FROM {table} WHERE id = @Id";
         _selectIds = $"SELECT id FROM {table}";
         _delete = $"DELETE FROM {table} WHERE id = @Id";
     }
 
     public Task<IReadOnlyList<T>> GetAllAsync(CancellationToken cancellationToken = default)
-        => _store.RunAsync<IReadOnlyList<T>>(async connection =>
-        {
-            IEnumerable<TRow> rows = await connection.QueryAsync<TRow>(new CommandDefinition(_selectAll, cancellationToken: cancellationToken)).ConfigureAwait(false);
-            return [.. rows.Select(ToDomain)];
-        }, cancellationToken);
+        => QueryAsync<TRow, T>(_selectAll, null, ToDomain, cancellationToken);
 
     public Task<T?> GetAsync(Guid id, CancellationToken cancellationToken = default)
         => _store.RunAsync(async connection =>
@@ -137,6 +138,18 @@ internal abstract class SqlRepository<TRow, T> : IRepository<T>
             return deleted;
         }, cancellationToken).ConfigureAwait(false);
     }
+
+    /// <summary>The rows whose <paramref name="parentColumn"/> is <paramref name="parentId"/>.</summary>
+    protected Task<IReadOnlyList<T>> GetByParentAsync(string parentColumn, Guid parentId, CancellationToken cancellationToken)
+        => QueryAsync<TRow, T>($"SELECT {_columns} FROM {_table} WHERE {parentColumn} = @Id {CreationOrder}", IdParameter(parentId), ToDomain, cancellationToken);
+
+    /// <summary>Runs a query of any shape and converts each row.</summary>
+    protected Task<IReadOnlyList<TResult>> QueryAsync<TQueryRow, TResult>(string sql, object? parameters, Func<TQueryRow, TResult> convert, CancellationToken cancellationToken)
+        => _store.RunAsync<IReadOnlyList<TResult>>(async connection =>
+        {
+            IEnumerable<TQueryRow> rows = await connection.QueryAsync<TQueryRow>(new CommandDefinition(sql, parameters, cancellationToken: cancellationToken)).ConfigureAwait(false);
+            return [.. rows.Select(convert)];
+        }, cancellationToken);
 
     /// <summary>Removes the rows whose <paramref name="parentColumn"/> is <paramref name="parentId"/>; returns how many were removed.</summary>
     protected Task<int> DeleteByParentAsync(string parentColumn, Guid parentId, CancellationToken cancellationToken)

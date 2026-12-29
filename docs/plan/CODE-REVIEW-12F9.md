@@ -1,6 +1,6 @@
 # CODE-REVIEW-12F9 — [Medium] Queries load whole tables
 
-**Status:** TODO
+**Status:** IN PROGRESS
 **Type:** CODE-REVIEW
 **Branch:** one per phase — `review/code-review-12f9-phase01-scoped-queries`, `review/code-review-12f9-phase02-use-scoped-queries`
 **Run:** review/2026-12-29-solution-review-fixes
@@ -52,7 +52,7 @@ Line numbers are those of the review (`develop @ 58fb80e`); earlier items of thi
 
 ## PHASE01 — Scoped queries on the repositories
 
-**Status:** TODO
+**Status:** DONE
 
 ### Steps
 

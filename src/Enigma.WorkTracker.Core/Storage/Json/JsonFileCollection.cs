@@ -73,31 +73,11 @@ internal class JsonFileCollection<T> : IRepository<T>
         }
     }
 
-    public async Task<IReadOnlyList<T>> GetAllAsync(CancellationToken cancellationToken = default)
-    {
-        await _lock.WaitAsync(cancellationToken).ConfigureAwait(false);
-        try
-        {
-            return [.. RequireItems().Values];
-        }
-        finally
-        {
-            _lock.Release();
-        }
-    }
+    public Task<IReadOnlyList<T>> GetAllAsync(CancellationToken cancellationToken = default)
+        => ReadAsync<IReadOnlyList<T>>(items => [.. items.Values], cancellationToken);
 
-    public async Task<T?> GetAsync(Guid id, CancellationToken cancellationToken = default)
-    {
-        await _lock.WaitAsync(cancellationToken).ConfigureAwait(false);
-        try
-        {
-            return RequireItems().GetValueOrDefault(id);
-        }
-        finally
-        {
-            _lock.Release();
-        }
-    }
+    public Task<T?> GetAsync(Guid id, CancellationToken cancellationToken = default)
+        => ReadAsync(items => items.GetValueOrDefault(id), cancellationToken);
 
     public Task InsertAsync(T item, CancellationToken cancellationToken = default)
     {
@@ -263,6 +243,24 @@ internal class JsonFileCollection<T> : IRepository<T>
             }
 
             return changed;
+        }
+        finally
+        {
+            _lock.Release();
+        }
+    }
+
+    /// <summary>The items matching <paramref name="predicate"/>, in order.</summary>
+    protected Task<IReadOnlyList<T>> GetWhereAsync(Func<T, bool> predicate, CancellationToken cancellationToken)
+        => ReadAsync<IReadOnlyList<T>>(items => [.. items.Values.Where(predicate)], cancellationToken);
+
+    /// <summary>Computes something from the items while none can change; <paramref name="read"/> must not return them lazily.</summary>
+    protected async Task<TResult> ReadAsync<TResult>(Func<OrderedDictionary<Guid, T>, TResult> read, CancellationToken cancellationToken)
+    {
+        await _lock.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            return read(RequireItems());
         }
         finally
         {

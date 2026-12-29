@@ -34,7 +34,7 @@ public sealed class UnavailableWorkTrackerStoreTests
     }
 
     [Fact]
-    public async Task TheCascadeDeletes_FailLikeTheOtherMembers()
+    public async Task TheMembersOfOneRepository_FailLikeTheOthers()
     {
         StorageException original = new("unreachable");
         await using UnavailableWorkTrackerStore store = new(original);
@@ -42,6 +42,13 @@ public sealed class UnavailableWorkTrackerStoreTests
         StorageException topics = await Assert.ThrowsAsync<StorageException>(() => store.Topics.DeleteByProjectAsync(Guid.NewGuid(), Ct));
         StorageException tasks = await Assert.ThrowsAsync<StorageException>(() => store.Tasks.DeleteByTopicAsync(Guid.NewGuid(), Ct));
         StorageException followUps = await Assert.ThrowsAsync<StorageException>(() => store.FollowUps.DeleteByTopicAsync(Guid.NewGuid(), Ct));
+
+        await Assert.ThrowsAsync<StorageException>(() => store.Topics.GetByProjectAsync(Guid.NewGuid(), Ct));
+        await Assert.ThrowsAsync<StorageException>(() => store.Tasks.GetByTopicAsync(Guid.NewGuid(), Ct));
+        await Assert.ThrowsAsync<StorageException>(() => store.Tasks.GetWithoutDescriptionAsync(includeClosed: true, Ct));
+        await Assert.ThrowsAsync<StorageException>(() => store.Tasks.CountByTopicAsync(Ct));
+        await Assert.ThrowsAsync<StorageException>(() => store.FollowUps.GetByTopicAsync(Guid.NewGuid(), Ct));
+        await Assert.ThrowsAsync<StorageException>(() => store.FollowUps.CountByTopicAsync(Ct));
 
         Assert.All([topics, tasks, followUps], error => Assert.Same(original, error.InnerException));
     }

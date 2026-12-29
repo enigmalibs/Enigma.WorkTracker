@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.Data.Common;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Enigma.WorkTracker.Core.Domain;
@@ -193,6 +195,9 @@ public sealed class SqlWorkTrackerStore : IWorkTrackerStore
             "UPDATE topics SET project_id = @ProjectId, name = @Name, description = @Description, sort_order = @SortOrder, " +
             "is_archived = @IsArchived, created_at = @CreatedAt, updated_at = @UpdatedAt WHERE id = @Id";
 
+        public Task<IReadOnlyList<Topic>> GetByProjectAsync(Guid projectId, CancellationToken cancellationToken = default)
+            => GetByParentAsync("project_id", projectId, cancellationToken);
+
         public Task<int> DeleteByProjectAsync(Guid projectId, CancellationToken cancellationToken = default)
             => DeleteByParentAsync("project_id", projectId, cancellationToken);
 
@@ -206,10 +211,18 @@ public sealed class SqlWorkTrackerStore : IWorkTrackerStore
     private sealed class SqlTaskRepository(SqlWorkTrackerStore store)
         : SqlRepository<TaskItemRow, TaskItem>(store, "tasks", Columns, Insert, Update), ITaskRepository
     {
-        private const string Columns =
-            "id AS Id, topic_id AS TopicId, title AS Title, description AS Description, status AS Status, " +
+        private const string ColumnsWithoutDescription =
+            "id AS Id, topic_id AS TopicId, title AS Title, status AS Status, " +
             "priority AS Priority, requester AS Requester, due_date AS DueDate, tags AS Tags, " +
             "created_at AS CreatedAt, updated_at AS UpdatedAt, completed_at AS CompletedAt, kind AS Kind";
+
+        private const string Columns = ColumnsWithoutDescription + ", description AS Description";
+        private const string SelectAllWithoutDescription = "SELECT " + ColumnsWithoutDescription + " FROM tasks ";
+
+        private const string CountByTopic = "SELECT topic_id AS TopicId, status AS Status, COUNT(*) AS Items FROM tasks GROUP BY topic_id, status";
+
+        private static readonly string[] ClosedStatuses =
+            [.. Enum.GetValues<TaskItemStatus>().Where(status => status.IsClosed()).Select(RowMapper.FromEnum)];
 
         private const string Insert =
             "INSERT INTO tasks (id, topic_id, title, description, status, priority, requester, due_date, tags, " +
@@ -220,6 +233,21 @@ public sealed class SqlWorkTrackerStore : IWorkTrackerStore
             "UPDATE tasks SET topic_id = @TopicId, title = @Title, description = @Description, status = @Status, " +
             "priority = @Priority, requester = @Requester, due_date = @DueDate, tags = @Tags, " +
             "created_at = @CreatedAt, updated_at = @UpdatedAt, completed_at = @CompletedAt, kind = @Kind WHERE id = @Id";
+
+        public Task<IReadOnlyList<TaskItem>> GetByTopicAsync(Guid topicId, CancellationToken cancellationToken = default)
+            => GetByParentAsync("topic_id", topicId, cancellationToken);
+
+        public Task<IReadOnlyList<TaskItem>> GetWithoutDescriptionAsync(bool includeClosed, CancellationToken cancellationToken = default)
+            => includeClosed
+                ? QueryAsync<TaskItemRow, TaskItem>(SelectAllWithoutDescription + CreationOrder, null, ToDomain, cancellationToken)
+                : QueryAsync<TaskItemRow, TaskItem>(SelectAllWithoutDescription + "WHERE status NOT IN @ClosedStatuses " + CreationOrder, new { ClosedStatuses }, ToDomain, cancellationToken);
+
+        public Task<IReadOnlyList<TaskCount>> CountByTopicAsync(CancellationToken cancellationToken = default)
+            => QueryAsync<TopicCountRow, TaskCount>(
+                CountByTopic,
+                null,
+                row => new TaskCount(RowMapper.ToGuid(row.TopicId), RowMapper.ToEnum<TaskItemStatus>(row.Status ?? string.Empty), row.Items),
+                cancellationToken);
 
         public Task<int> DeleteByTopicAsync(Guid topicId, CancellationToken cancellationToken = default)
             => DeleteByParentAsync("topic_id", topicId, cancellationToken);
@@ -238,6 +266,8 @@ public sealed class SqlWorkTrackerStore : IWorkTrackerStore
             "id AS Id, topic_id AS TopicId, occurred_at AS OccurredAt, date_precision AS Precision, title AS Title, " +
             "description AS Description, created_at AS CreatedAt, updated_at AS UpdatedAt, kind AS Kind";
 
+        private const string CountByTopic = "SELECT topic_id AS TopicId, COUNT(*) AS Items FROM follow_ups GROUP BY topic_id";
+
         private const string Insert =
             "INSERT INTO follow_ups (id, topic_id, occurred_at, date_precision, title, description, created_at, updated_at, kind) " +
             "VALUES (@Id, @TopicId, @OccurredAt, @Precision, @Title, @Description, @CreatedAt, @UpdatedAt, @Kind)";
@@ -245,6 +275,19 @@ public sealed class SqlWorkTrackerStore : IWorkTrackerStore
         private const string Update =
             "UPDATE follow_ups SET topic_id = @TopicId, occurred_at = @OccurredAt, date_precision = @Precision, title = @Title, " +
             "description = @Description, created_at = @CreatedAt, updated_at = @UpdatedAt, kind = @Kind WHERE id = @Id";
+
+        public Task<IReadOnlyList<FollowUp>> GetByTopicAsync(Guid topicId, CancellationToken cancellationToken = default)
+            => GetByParentAsync("topic_id", topicId, cancellationToken);
+
+        public async Task<IReadOnlyDictionary<Guid, int>> CountByTopicAsync(CancellationToken cancellationToken = default)
+        {
+            IReadOnlyList<KeyValuePair<Guid, int>> counts = await QueryAsync<TopicCountRow, KeyValuePair<Guid, int>>(
+                CountByTopic,
+                null,
+                row => new KeyValuePair<Guid, int>(RowMapper.ToGuid(row.TopicId), row.Items),
+                cancellationToken).ConfigureAwait(false);
+            return counts.ToDictionary();
+        }
 
         public Task<int> DeleteByTopicAsync(Guid topicId, CancellationToken cancellationToken = default)
             => DeleteByParentAsync("topic_id", topicId, cancellationToken);

@@ -59,23 +59,35 @@ internal sealed class UnavailableWorkTrackerStore : IWorkTrackerStore
 
         public Task<IReadOnlySet<Guid>> DeleteManyAsync(IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken = default) => Task.FromException<IReadOnlySet<Guid>>(owner.Fail());
 
-        protected Task<int> DeleteWhereAsync() => Task.FromException<int>(owner.Fail());
+        protected Task<TResult> FailAsync<TResult>() => Task.FromException<TResult>(owner.Fail());
     }
 
     private sealed class ProjectRepository(UnavailableWorkTrackerStore owner) : Repository<Project>(owner), IProjectRepository;
 
     private sealed class TopicRepository(UnavailableWorkTrackerStore owner) : Repository<Topic>(owner), ITopicRepository
     {
-        public Task<int> DeleteByProjectAsync(Guid projectId, CancellationToken cancellationToken = default) => DeleteWhereAsync();
+        public Task<IReadOnlyList<Topic>> GetByProjectAsync(Guid projectId, CancellationToken cancellationToken = default) => FailAsync<IReadOnlyList<Topic>>();
+
+        public Task<int> DeleteByProjectAsync(Guid projectId, CancellationToken cancellationToken = default) => FailAsync<int>();
     }
 
     private sealed class TaskRepository(UnavailableWorkTrackerStore owner) : Repository<TaskItem>(owner), ITaskRepository
     {
-        public Task<int> DeleteByTopicAsync(Guid topicId, CancellationToken cancellationToken = default) => DeleteWhereAsync();
+        public Task<IReadOnlyList<TaskItem>> GetByTopicAsync(Guid topicId, CancellationToken cancellationToken = default) => FailAsync<IReadOnlyList<TaskItem>>();
+
+        public Task<IReadOnlyList<TaskItem>> GetWithoutDescriptionAsync(bool includeClosed, CancellationToken cancellationToken = default) => FailAsync<IReadOnlyList<TaskItem>>();
+
+        public Task<IReadOnlyList<TaskCount>> CountByTopicAsync(CancellationToken cancellationToken = default) => FailAsync<IReadOnlyList<TaskCount>>();
+
+        public Task<int> DeleteByTopicAsync(Guid topicId, CancellationToken cancellationToken = default) => FailAsync<int>();
     }
 
     private sealed class FollowUpRepository(UnavailableWorkTrackerStore owner) : Repository<FollowUp>(owner), IFollowUpRepository
     {
-        public Task<int> DeleteByTopicAsync(Guid topicId, CancellationToken cancellationToken = default) => DeleteWhereAsync();
+        public Task<IReadOnlyList<FollowUp>> GetByTopicAsync(Guid topicId, CancellationToken cancellationToken = default) => FailAsync<IReadOnlyList<FollowUp>>();
+
+        public Task<IReadOnlyDictionary<Guid, int>> CountByTopicAsync(CancellationToken cancellationToken = default) => FailAsync<IReadOnlyDictionary<Guid, int>>();
+
+        public Task<int> DeleteByTopicAsync(Guid topicId, CancellationToken cancellationToken = default) => FailAsync<int>();
     }
 }

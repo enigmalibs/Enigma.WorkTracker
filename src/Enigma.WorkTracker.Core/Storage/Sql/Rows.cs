@@ -88,3 +88,13 @@ internal sealed class FollowUpRow
 
     public string? Kind { get; set; }
 }
+
+/// <summary>A row of the counts per topic; no status for the follow-ups, which have none.</summary>
+internal sealed class TopicCountRow
+{
+    public string TopicId { get; set; } = string.Empty;
+
+    public string? Status { get; set; }
+
+    public int Items { get; set; }
+}

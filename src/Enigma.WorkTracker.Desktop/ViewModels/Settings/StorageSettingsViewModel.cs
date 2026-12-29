@@ -53,7 +53,7 @@ public sealed class StorageSettingsViewModel : ObservableObject, ISettingsSectio
         new(StorageProviderKind.Json, "JSON files", string.Empty),
         new(StorageProviderKind.Sqlite, "SQLite", WorkTrackerStoreFactory.DefaultSqliteConnectionString),
         new(StorageProviderKind.PostgreSql, "PostgreSQL", "Host=localhost;Database=worktracker;Username=me;Password=…"),
-        new(StorageProviderKind.SqlServer, "SQL Server", "Server=localhost;Database=worktracker;Trusted_Connection=True;TrustServerCertificate=True"),
+        new(StorageProviderKind.SqlServer, "SQL Server", "Server=localhost;Database=worktracker;Trusted_Connection=True"),
         new(StorageProviderKind.MySql, "MySQL / MariaDB", "Server=localhost;Database=worktracker;User ID=me;Password=…"),
     ];
 
@@ -88,6 +88,7 @@ public sealed class StorageSettingsViewModel : ObservableObject, ISettingsSectio
     {
         _ when IsSavedProvider => "Leave empty to keep the saved connection string.",
         StorageProviderKind.Sqlite => "Leave empty to use worktracker.db in the application's data folder.",
+        StorageProviderKind.SqlServer => "The database must exist. WorkTracker creates its tables. Only for a test server on this computer, add TrustServerCertificate=True if its certificate is refused: it turns the check of the server's identity off.",
         _ => "The database must exist. WorkTracker creates its tables.",
     };
 

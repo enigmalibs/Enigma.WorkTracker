@@ -139,7 +139,7 @@ Choose where the data is kept in Settings › Storage.
 | JSON files (the default) | None: a folder, `data/` by default |
 | SQLite | `Data Source=worktracker.db` |
 | PostgreSQL | `Host=localhost;Database=worktracker;Username=me;Password=…` |
-| SQL Server | `Server=localhost;Database=worktracker;Trusted_Connection=True;TrustServerCertificate=True` |
+| SQL Server | `Server=localhost;Database=worktracker;Trusted_Connection=True` |
 | MySQL / MariaDB | `Server=localhost;Database=worktracker;User ID=me;Password=…` |
 
 - **SQLite**:
@@ -147,6 +147,7 @@ Choose where the data is kept in Settings › Storage.
   - a relative file is resolved against the `data/` folder;
   - the folder of an absolute file is created if it is missing.
 - **PostgreSQL, SQL Server and MySQL**: the database must exist. Enigma Work Tracker creates its tables. A database created by an earlier version is upgraded when the app starts.
+- **SQL Server, on your own computer only**: if the server's certificate is refused, add `TrustServerCertificate=True`. It turns the check of the server's identity off: leave it out for any other server.
 - **The connection string** is saved in `settings.json`:
   - on Windows, encrypted for the current Windows user (DPAPI);
   - elsewhere, in plain text, in a file only your account can open.

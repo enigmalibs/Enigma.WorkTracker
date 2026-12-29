@@ -1,6 +1,6 @@
 # CODE-REVIEW-78B0 — [Low] Two misleading security texts
 
-**Status:** TODO
+**Status:** DONE
 **Type:** CODE-REVIEW
 **Branch:** `review/code-review-78b0-security-texts`
 **Run:** review/2026-12-29-solution-review-fixes

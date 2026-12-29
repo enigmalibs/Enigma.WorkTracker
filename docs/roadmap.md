@@ -139,7 +139,7 @@
 | CODE-REVIEW-02AD | [Low] Hand-written backing field         | DONE   | docs/plan/CODE-REVIEW-02AD.md |
 | CODE-REVIEW-3EEB | [Low] Lock tests wait 50 ms              | DONE   | docs/plan/CODE-REVIEW-3EEB.md |
 | CODE-REVIEW-9733 | [Low] Blocking test constructors         | DONE   | docs/plan/CODE-REVIEW-9733.md |
-| CODE-REVIEW-78B0 | [Low] Two misleading security texts      | TODO   | docs/plan/CODE-REVIEW-78B0.md |
+| CODE-REVIEW-78B0 | [Low] Two misleading security texts      | DONE   | docs/plan/CODE-REVIEW-78B0.md |
 | CODE-REVIEW-C88B | [Low] Lists rebuilt on each reload       | TODO   | docs/plan/CODE-REVIEW-C88B.md |
 | CODE-REVIEW-94C9 | [Low] Settings saved per keystroke       | TODO   | docs/plan/CODE-REVIEW-94C9.md |
 | CODE-REVIEW-0952 | [Low] Chat text rebuilt per delta        | TODO   | docs/plan/CODE-REVIEW-0952.md |

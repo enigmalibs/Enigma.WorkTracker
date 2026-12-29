@@ -37,6 +37,20 @@ public sealed class StorageSettingsViewModelTests : IDisposable
         => section.SelectedProvider = section.Providers.Single(option => option.Kind == kind);
 
     [Fact]
+    public void NoExample_TurnsTheCheckOfTheServersIdentityOff_ButSqlServersNoteSaysWhenToDoIt()
+    {
+        StorageSettingsViewModel section = Open();
+
+        Assert.All(section.Providers, provider => Assert.DoesNotContain("TrustServerCertificate", provider.Watermark, StringComparison.OrdinalIgnoreCase));
+        foreach (StorageProviderOption provider in section.Providers)
+        {
+            section.SelectedProvider = provider;
+            Assert.Equal(provider.Kind == StorageProviderKind.SqlServer, section.ConnectionStringCaption.Contains("Only for a test server on this computer", StringComparison.Ordinal));
+        }
+
+    }
+
+    [Fact]
     public async Task TheSavedConnectionString_IsNeverShown()
     {
         StorageSettings saved = new() { Provider = StorageProviderKind.PostgreSql, ConnectionString = "plain:Password=secret" };

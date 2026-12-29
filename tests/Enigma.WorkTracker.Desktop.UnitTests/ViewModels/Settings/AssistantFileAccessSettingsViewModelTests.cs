@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.IO;
@@ -47,6 +48,7 @@ public sealed class AssistantFileAccessSettingsViewModelTests
         Choose(AssistantFileAccess.Unlimited);
 
         Assert.Equal([AssistantFileAccessSettingsViewModel.UnlimitedTitle], _feedback.Confirmations);
+        Assert.DoesNotContain("Windows", AssistantFileAccessSettingsViewModel.UnlimitedMessage, StringComparison.Ordinal);
         Assert.Equal(AssistantFileAccess.Unlimited, Saved);
         Assert.True(_section.IsUnlimited);
     }

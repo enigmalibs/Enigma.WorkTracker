@@ -16,5 +16,8 @@
   <ItemGroup>
     <!-- The fakes of the Core tests, shared as source: one definition, no third project. -->
     <Compile Include="../Enigma.WorkTracker.Core.UnitTests/Fakes/Entities.cs" Link="Fakes/Core/Entities.cs" />
+    <Compile Include="../Enigma.WorkTracker.Core.UnitTests/Fakes/FakeAppSettingsStore.cs" Link="Fakes/Core/FakeAppSettingsStore.cs" />
+    <Compile Include="../Enigma.WorkTracker.Core.UnitTests/Fakes/FixedTimeProvider.cs" Link="Fakes/Core/FixedTimeProvider.cs" />
+    <Compile Include="../Enigma.WorkTracker.Core.UnitTests/Fakes/InMemoryWorkTrackerStore.cs" Link="Fakes/Core/InMemoryWorkTrackerStore.cs" />
   </ItemGroup>
 </Project>

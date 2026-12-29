@@ -15,6 +15,12 @@ public sealed class FakeAppSettingsStore : IAppSettingsStore
 
     public AppSettings Current { get; private set; }
 
+    /// <summary>How many times the settings were saved.</summary>
+    public int Saves { get; private set; }
+
+    /// <summary>Thrown by the next saves, in place of saving.</summary>
+    public Exception? SaveFailure { get; set; }
+
     public event EventHandler? Changed;
 
     public void Load()
@@ -23,7 +29,13 @@ public sealed class FakeAppSettingsStore : IAppSettingsStore
 
     public Task SaveAsync(AppSettings settings, CancellationToken cancellationToken = default)
     {
+        if (SaveFailure is { } failure)
+        {
+            return Task.FromException(failure);
+        }
+
         Current = settings;
+        Saves++;
         Changed?.Invoke(this, EventArgs.Empty);
         return Task.CompletedTask;
     }

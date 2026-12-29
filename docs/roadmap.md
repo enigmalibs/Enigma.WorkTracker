@@ -88,7 +88,7 @@
 | CODE-REVIEW-9502 | [High] Secrets readable off Windows      | DONE        | docs/plan/CODE-REVIEW-9502.md |
 | CODE-REVIEW-948A | [High] Desktop project has no tests      | IN PROGRESS | docs/plan/CODE-REVIEW-948A.md |
 | - PHASE01        | Test project and the pure functions      | DONE        | (in CODE-REVIEW-948A.md)      |
-| - PHASE02        | Forms and settings ViewModels            | TODO        | (in CODE-REVIEW-948A.md)      |
+| - PHASE02        | Forms and settings ViewModels            | DONE        | (in CODE-REVIEW-948A.md)      |
 | - PHASE03        | Headless load test of the views          | TODO        | (in CODE-REVIEW-948A.md)      |
 | CODE-REVIEW-EC96 | [High] No last-resort error handler      | TODO        | docs/plan/CODE-REVIEW-EC96.md |
 | CODE-REVIEW-268D | [High] Fire-and-forget loads hide errors | TODO        | docs/plan/CODE-REVIEW-268D.md |

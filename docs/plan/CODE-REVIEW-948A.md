@@ -66,7 +66,7 @@ Line numbers are those of the review (`develop @ 58fb80e`); earlier items of thi
 
 ## PHASE02 — Forms and settings ViewModels
 
-**Status:** TODO
+**Status:** DONE
 
 ### Steps
 

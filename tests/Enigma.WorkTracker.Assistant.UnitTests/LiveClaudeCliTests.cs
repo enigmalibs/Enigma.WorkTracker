@@ -80,6 +80,9 @@ public sealed class LiveClaudeCliTests
         Assert.Equal("ANTHROPIC_API_KEY", Assert.Single(events.OfType<SessionInitialized>()).ApiKeySource);
         TurnCompleted completed = Assert.Single(events.OfType<TurnCompleted>());
         Assert.True(completed.IsError);
+        Assert.Equal(401, completed.ApiErrorStatus);
+        Assert.Equal(ClaudeCliAssistantClient.RefusedApiKeyMessage, completed.ResultText);
+        Assert.DoesNotContain(events, assistantEvent => assistantEvent is TurnFailed);
     }
 
     [Fact]

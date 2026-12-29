@@ -217,6 +217,47 @@ public sealed class ClaudeCliAssistantClientTests : IDisposable
     }
 
     [Fact]
+    public async Task AKeyAnthropicRefuses_IsSaidInWordsThatNameSettings()
+    {
+        _runner.Enqueue([Fixtures.InitWithApiKey, Fixtures.ResultRefusedKey], exitCode: 1);
+
+        List<AssistantEvent> events = await CollectAsync(Create(signIn: StubSignInService.WithKey(Key)).RunTurnAsync("Hi", Options, Ct));
+
+        Assert.Equal(
+            new TurnCompleted("Anthropic refused the API key. Check it in Settings > Assistant sign-in, or choose your Claude subscription there.", true, "success", 312, 1, 401),
+            events[^1]);
+        Assert.DoesNotContain(events, assistantEvent => assistantEvent is TurnFailed);
+        Assert.Equal(["Anthropic refused the saved API key for this turn (HTTP 401)."], Warnings);
+    }
+
+    [Fact]
+    public async Task A401_UnderTheSubscription_KeepsClaudeCodesOwnText()
+    {
+        _runner.Enqueue([Fixtures.Init, Fixtures.ResultRefusedKey], exitCode: 1);
+
+        List<AssistantEvent> events = await CollectAsync(Create().RunTurnAsync("Hi", Options, Ct));
+
+        Assert.Equal(new TurnCompleted("Invalid API key · Fix external API key", true, "success", 312, 1, 401), events[^1]);
+        Assert.Empty(Warnings);
+    }
+
+    [Theory]
+    [InlineData("\"is_error\":true,\"api_error_status\":429,")]
+    [InlineData("\"is_error\":true,\"api_error_status\":500,")]
+    [InlineData("\"is_error\":true,")]
+    [InlineData("\"is_error\":false,\"api_error_status\":401,")]
+    public async Task AnyOtherResult_UnderAnApiKey_IsLeftAsItIs(string properties)
+    {
+        string result = "{\"type\":\"result\",\"subtype\":\"success\"," + properties + "\"result\":\"As Claude Code said it\",\"num_turns\":1,\"duration_ms\":5}";
+        _runner.Enqueue([Fixtures.InitWithApiKey, result]);
+
+        List<AssistantEvent> events = await CollectAsync(Create(signIn: StubSignInService.WithKey(Key)).RunTurnAsync("Hi", Options, Ct));
+
+        Assert.Equal("As Claude Code said it", Assert.IsType<TurnCompleted>(events[^1]).ResultText);
+        Assert.Empty(Warnings);
+    }
+
+    [Fact]
     public async Task ExitWithoutResult_FailsWithStderr()
     {
         _runner.Enqueue([Fixtures.Init], error: "  Error: Invalid API key · Please run /login  \n", exitCode: 1);

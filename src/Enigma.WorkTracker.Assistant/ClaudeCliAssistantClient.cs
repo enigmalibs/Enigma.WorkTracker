@@ -30,9 +30,13 @@ public sealed partial class ClaudeCliAssistantClient : IAssistantClient
 {
     internal const string NotFoundMessage = "Claude Code was not found. Install it, or set its path in Settings > Assistant.";
     internal const string TimeoutMessage = "The assistant did not answer within 10 minutes.";
+    internal const string RefusedApiKeyMessage = "Anthropic refused the API key. Check it in Settings > Assistant sign-in, or choose your Claude subscription there.";
 
     /// <summary>What Claude Code reports as its key source when it uses its own login.</summary>
     private const string NoApiKeySource = "none";
+
+    /// <summary>The HTTP status of an API key Anthropic does not accept.</summary>
+    private const int UnauthorizedStatus = 401;
 
     private const int MaxErrorLength = 2000;
     private static readonly TimeSpan DefaultTurnTimeout = TimeSpan.FromMinutes(10);
@@ -131,6 +135,14 @@ public sealed partial class ClaudeCliAssistantClient : IAssistantClient
                         }
 
                         completed |= assistantEvent is TurnCompleted;
+                        if (assistantEvent is TurnCompleted { IsError: true, ApiErrorStatus: UnauthorizedStatus } refused && signIn.Authentication == AssistantAuthentication.ApiKey)
+                        {
+                            // Claude Code's own text ("Fix external API key") names nothing the user can open.
+                            LogApiKeyRefused();
+                            yield return refused with { ResultText = RefusedApiKeyMessage };
+                            continue;
+                        }
+
                         yield return assistantEvent;
                     }
                 }
@@ -185,6 +197,9 @@ public sealed partial class ClaudeCliAssistantClient : IAssistantClient
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Claude Code did not sign in as chosen in the settings for this turn (chosen: {Authentication}, apiKeySource: {ApiKeySource}).")]
     private partial void LogUnexpectedSignIn(AssistantAuthentication authentication, string apiKeySource);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Anthropic refused the saved API key for this turn (HTTP 401).")]
+    private partial void LogApiKeyRefused();
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Assistant turn starting with file access {FileAccess}, signed in with {Authentication}.")]
     private partial void LogTurnStarting(AssistantFileAccess fileAccess, AssistantAuthentication authentication);

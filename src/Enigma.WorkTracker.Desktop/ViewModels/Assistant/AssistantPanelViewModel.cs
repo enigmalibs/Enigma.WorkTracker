@@ -24,12 +24,16 @@ namespace Enigma.WorkTracker.Desktop.ViewModels.Assistant;
 public sealed class AssistantPanelViewModel : ObservableObject
 {
     internal const string NoDataNotice = $"The assistant cannot reach your {ProductInformation.DisplayName} data right now; it can only chat.";
-    internal const string LimitReachedNotice = "Your Claude subscription's usage limit is reached. The assistant can answer again once it resets.";
-    internal const string LimitCloseNotice = "Your Claude subscription's usage limit is close.";
+    internal const string SubscriptionLimitReachedNotice = "Your Claude subscription's usage limit is reached. The assistant can answer again once it resets.";
+    internal const string SubscriptionLimitCloseNotice = "Your Claude subscription's usage limit is close.";
+    internal const string ApiKeyLimitReachedNotice = "Your API key's rate limit is reached. The assistant can answer again once it resets.";
+    internal const string ApiKeyLimitCloseNotice = "Your API key's rate limit is close.";
     internal const string StoppedNotice = "Stopped.";
     internal const string DefaultPlaceholder = "Ask about your projects, tasks and follow-ups…";
     internal const string AnswerPlaceholder = "Click an option above, or type your own answer…";
-    private const string DefaultStatus = "Uses your Claude Code subscription.";
+    internal const string SubscriptionStatus = "Uses your Claude subscription.";
+    internal const string ApiKeyStatus = "Uses your Anthropic API key.";
+    internal const string NoApiKeyStatus = "Add your Anthropic API key in Settings to use the assistant.";
 
     private readonly IAssistantConversation _conversation;
     private readonly IUserFeedback _feedback;
@@ -40,6 +44,9 @@ public sealed class AssistantPanelViewModel : ObservableObject
     private string? _model;
     private double? _fiveHourUtilization;
 
+    // Which account the last turn was billed to, as Claude Code reported it; null before the first turn.
+    private bool? _usedApiKey;
+
     public AssistantPanelViewModel(IAssistantConversation conversation, IUserFeedback feedback, IAppSettingsStore settings, IAssistantAppContext appContext)
     {
         _conversation = conversation;
@@ -47,6 +54,7 @@ public sealed class AssistantPanelViewModel : ObservableObject
         _settings = settings;
         _appContext = appContext;
         FileAccess = settings.Current.Assistant.FileAccess;
+        StatusText = DescribeSignIn(settings.Current.Assistant);
         settings.Changed += OnSettingsChanged;
 
         SendCommand = new AsyncRelayCommand(OnSendAsync, CanSend);
@@ -130,7 +138,8 @@ public sealed class AssistantPanelViewModel : ObservableObject
     /// <summary>The message box's hint: the suggested prompt when one is offered, else an invitation to answer while a question card is open.</summary>
     public string InputPlaceholder => SuggestedPrompt ?? (OpenQuestions().Any() ? AnswerPlaceholder : DefaultPlaceholder);
 
-    public string StatusText { get; private set => SetProperty(ref field, value); } = DefaultStatus;
+    /// <summary>Before the first message, the account the assistant will use; then the model and the account of the last answer.</summary>
+    public string StatusText { get; private set => SetProperty(ref field, value); }
 
     /// <summary>The file access level of the next message, as saved in Settings.</summary>
     public AssistantFileAccess FileAccess
@@ -273,6 +282,9 @@ public sealed class AssistantPanelViewModel : ObservableObject
                 {
                     case SessionInitialized init:
                         _model = init.Model;
+                        _usedApiKey = init.ApiKeySource is { } source
+                            ? !string.Equals(source, "none", StringComparison.OrdinalIgnoreCase)
+                            : _settings.Current.Assistant.Authentication == AssistantAuthentication.ApiKey;
                         UpdateStatus();
                         if (!init.McpServers.Any(server => server.Name == ClaudeCliArguments.McpServerName && server.Status == "connected"))
                         {
@@ -305,7 +317,7 @@ public sealed class AssistantPanelViewModel : ObservableObject
                         if (!limitNoticeShown && limit.Status is { } status && status != "allowed")
                         {
                             limitNoticeShown = true;
-                            AddNoticeBefore(reply, status == "rejected" ? LimitReachedNotice : LimitCloseNotice);
+                            AddNoticeBefore(reply, LimitNotice(_usedApiKey == true, reached: status == "rejected"));
                         }
 
                         break;
@@ -377,8 +389,7 @@ public sealed class AssistantPanelViewModel : ObservableObject
         SuggestedPrompt = null;
         OnPropertyChanged(nameof(InputPlaceholder));
         _conversation.Reset();
-        _model = null;
-        _fiveHourUtilization = null;
+        ForgetLastTurn();
         UpdateStatus();
     }
 
@@ -390,18 +401,45 @@ public sealed class AssistantPanelViewModel : ObservableObject
         Messages.Insert(index < 0 ? Messages.Count : index, new ChatMessageViewModel(ChatRole.Notice, text));
     }
 
-    private void UpdateStatus()
+    internal static string LimitNotice(bool usedApiKey, bool reached) => (usedApiKey, reached) switch
     {
-        if (_model is null)
+        (true, true) => ApiKeyLimitReachedNotice,
+        (true, false) => ApiKeyLimitCloseNotice,
+        (false, true) => SubscriptionLimitReachedNotice,
+        (false, false) => SubscriptionLimitCloseNotice,
+    };
+
+    /// <summary>The account the next message is billed to, as saved in Settings.</summary>
+    internal static string DescribeSignIn(AssistantSettings settings) => settings.Authentication switch
+    {
+        AssistantAuthentication.Subscription => SubscriptionStatus,
+        _ => string.IsNullOrWhiteSpace(settings.ApiKey) ? NoApiKeyStatus : ApiKeyStatus,
+    };
+
+    /// <summary>The model and the account of the last answer; the 5-hour window is the subscription's.</summary>
+    internal static string DescribeLastTurn(string model, bool usedApiKey, double? fiveHourUtilization)
+    {
+        if (usedApiKey)
         {
-            StatusText = DefaultStatus;
-            return;
+            return $"{model} · API key";
         }
 
-        StatusText = _fiveHourUtilization is { } used
-            ? string.Create(CultureInfo.InvariantCulture, $"{_model} · 5-hour limit: {Math.Round(used * 100):0} % used")
-            : _model;
+        return fiveHourUtilization is { } used
+            ? string.Create(CultureInfo.InvariantCulture, $"{model} · 5-hour limit: {Math.Round(used * 100):0} % used")
+            : model;
     }
+
+    private void ForgetLastTurn()
+    {
+        _model = null;
+        _usedApiKey = null;
+        _fiveHourUtilization = null;
+    }
+
+    private void UpdateStatus()
+        => StatusText = _model is null
+            ? DescribeSignIn(_settings.Current.Assistant)
+            : DescribeLastTurn(_model, _usedApiKey == true, _fiveHourUtilization);
 
     private void OnMessagesChanged(object? sender, NotifyCollectionChangedEventArgs e) => OnPropertyChanged(nameof(IsEmpty));
 
@@ -409,6 +447,18 @@ public sealed class AssistantPanelViewModel : ObservableObject
         => Messages.Select(message => message.Question).OfType<QuestionViewModel>().Where(question => question.IsOpen);
 
     // The store raises Changed on the thread that saved.
-    private void OnSettingsChanged(object? sender, EventArgs e)
-        => Dispatcher.UIThread.Post(() => FileAccess = _settings.Current.Assistant.FileAccess);
+    private void OnSettingsChanged(object? sender, EventArgs e) => Dispatcher.UIThread.Post(OnSettingsSaved);
+
+    private void OnSettingsSaved()
+    {
+        AssistantSettings assistant = _settings.Current.Assistant;
+        FileAccess = assistant.FileAccess;
+        if (_usedApiKey is { } usedApiKey && usedApiKey != (assistant.Authentication == AssistantAuthentication.ApiKey))
+        {
+            // The next message is billed to another account: the last answer's model and limits say nothing of it.
+            ForgetLastTurn();
+        }
+
+        UpdateStatus();
+    }
 }

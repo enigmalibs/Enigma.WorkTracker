@@ -25,4 +25,7 @@ internal static class Fixtures
     public const string RateLimit = """{"type":"rate_limit_event","rate_limit_info":{"status":"allowed","rateLimitType":"five_hour","unifiedWindows":{"five_hour":{"utilization":0.02,"status":"allowed"},"seven_day":{"utilization":0.13,"status":"allowed"}}}}""";
 
     public const string Result = """{"type":"result","subtype":"success","is_error":false,"result":"done","session_id":"a2ea0000-0000-0000-0000-000000000001","num_turns":2,"duration_ms":1717,"permission_denials":[]}""";
+
+    /// <summary>The <c>result</c> line of a turn whose API key Anthropic refused, as Claude Code 2.1.358 writes it.</summary>
+    public const string ResultRefusedKey = """{"type":"result","subtype":"success","is_error":true,"api_error_status":401,"duration_ms":312,"duration_api_ms":0,"num_turns":1,"result":"Invalid API key · Fix external API key","session_id":"a2ea0000-0000-0000-0000-000000000001","total_cost_usd":0,"permission_denials":[]}""";
 }

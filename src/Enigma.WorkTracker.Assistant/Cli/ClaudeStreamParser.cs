@@ -245,7 +245,8 @@ public sealed class ClaudeStreamParser
         bool isError = root.TryGetProperty("is_error", out JsonElement error) && error.ValueKind == JsonValueKind.True;
         long duration = root.TryGetProperty("duration_ms", out JsonElement ms) && ms.ValueKind == JsonValueKind.Number && ms.TryGetInt64(out long d) ? d : 0;
         int turns = root.TryGetProperty("num_turns", out JsonElement n) && n.ValueKind == JsonValueKind.Number && n.TryGetInt32(out int t) ? t : 0;
-        return new TurnCompleted(String(root, "result") ?? string.Empty, isError, String(root, "subtype"), duration, turns);
+        int? apiErrorStatus = root.TryGetProperty("api_error_status", out JsonElement status) && status.ValueKind == JsonValueKind.Number && status.TryGetInt32(out int code) ? code : null;
+        return new TurnCompleted(String(root, "result") ?? string.Empty, isError, String(root, "subtype"), duration, turns, apiErrorStatus);
     }
 
     private static IEnumerable<JsonElement> ContentBlocks(JsonElement root)

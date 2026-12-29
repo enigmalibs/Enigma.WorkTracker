@@ -1,6 +1,6 @@
 # Enigma.WorkTracker
 
-Enigma Work Tracker is a desktop application to track your work by project and topic. Each topic holds its tasks and a timeline of follow-ups: calls, meetings, decisions, notes. A Dashboard shows what needs attention, and an AI assistant reads and changes your data through your own Claude subscription.
+Enigma Work Tracker is a desktop application to track your work by project and topic. Each topic holds its tasks and a timeline of follow-ups: calls, meetings, decisions, notes. A Dashboard shows what needs attention, and an AI assistant reads and changes your data, with your own Anthropic API key or Claude subscription.
 
 > **What's new in 2.0** — export your projects, topics, tasks and timeline to one file and import them again, matched by id. See RELEASENOTES.md.
 
@@ -34,9 +34,10 @@ The Dashboard lists the tasks that need attention: overdue, due today, due soon 
 - The .NET 10 SDK, to build.
 - The .NET 10 and ASP.NET Core 10 runtimes, to run. The ASP.NET Core runtime is needed because the assistant hosts a small local server.
 - Windows is the main platform. Linux is expected to work but was not tested; macOS is untested.
-- For the assistant only: Claude Code installed and signed in.
+- For the assistant only: Claude Code installed, and an Anthropic API key or a Claude subscription.
   - Use the native installation: `claude.exe` on Windows, `claude` on Linux.
-  - Sign in with a Claude subscription: run `claude`, then `/login`.
+  - With an API key: enter it in Settings › Assistant sign-in. Claude Code does not need to be signed in.
+  - With a Claude subscription: run `claude`, then `/login`, and choose "Claude subscription" in Settings › Assistant sign-in.
   - Everything else works without it.
 
 ## Build, test, run
@@ -121,7 +122,7 @@ To use another folder, set `ENIGMA_WORKTRACKER_HOME`.
 
 | Path | Holds |
 |------|-------|
-| `settings.json` | The settings: storage, reminders, appearance, assistant. It is written the first time a setting is changed; until then the defaults apply. |
+| `settings.json` | The settings: storage, reminders, appearance, assistant, with the assistant's API key when one is saved. It is written the first time a setting is changed; until then the defaults apply. |
 | `data/` | The JSON files (`projects.json`, `topics.json`, `tasks.json`, `follow-ups.json`) and the default SQLite database, `worktracker.db`. |
 | `assistant/` | The assistant's working folder, with `mcp-config.json`, rewritten at each start. |
 | `files/` | The files the assistant creates, unless told to save them elsewhere. |
@@ -195,9 +196,24 @@ A dash means the item is selected but not everything under it, such as a topic w
 
 ## Assistant
 
-**How it works.** The assistant runs Claude Code on your computer, with your Claude subscription. The app hosts a local MCP server, through which Claude Code reads and changes your data. The server listens on `127.0.0.1` only, on a random port, and requires a token renewed at each start.
+**How it works.** The assistant runs Claude Code on your computer, with your Anthropic API key or your Claude subscription. The app hosts a local MCP server, through which Claude Code reads and changes your data. The server listens on `127.0.0.1` only, on a random port, and requires a token renewed at each start.
 
 Open it with the button on the right edge of the window or `Ctrl+Shift+A`, or with "Ask the assistant" on the Dashboard. With each message, the app sends the current date and time and, when a topic's page is open, that topic. So "log a follow-up here" goes to the topic in front of you.
+
+**Sign-in.** Settings › Assistant sign-in chooses the account the assistant's messages are billed to:
+- **Anthropic API key** (the choice of a first use): each message is billed to your Anthropic API account, at the model's price per token. Create a key in the Claude Console (platform.claude.com), enter it and press **Save**. Until a key is saved, the assistant does not answer.
+- **Claude subscription**: the assistant uses the subscription Claude Code is signed in with. Its usage counts against your plan's limits.
+
+The choice is used from the next message. Claude Code is needed in both cases. About the key:
+- It is saved in `settings.json`:
+  - on Windows, encrypted for the current Windows user (DPAPI);
+  - elsewhere, in plain text.
+- It is never shown again. Enter another one to replace it, or press **Remove**.
+- It is given to Claude Code as the `ANTHROPIC_API_KEY` variable of that process only. It is never on a command line or in the log.
+- Only the key entered in Settings is used. An `ANTHROPIC_API_KEY` in your own environment is ignored, and so are `ANTHROPIC_AUTH_TOKEN`, `ANTHROPIC_BASE_URL` and the Bedrock, Vertex and Foundry switches.
+- It is not checked when you save it: a key Anthropic refuses is reported when you send a message.
+
+An installation updated from 2.0 or earlier keeps the Claude subscription when it has a `settings.json`. If no setting was ever changed there is no such file: the assistant then starts on the API key, as on a first use, and you choose the subscription again in Settings.
 
 **What it can do:**
 - list, create, rename, describe, archive, move and delete projects and topics;
@@ -217,10 +233,10 @@ Every deletion it makes is written to the log.
 
 **File access.** Settings › Assistant file access has three levels:
 - **Off** (the default): the assistant works on your data only.
-- **App folder**: it can read, create and edit files in the home folder, but not the app's data, settings, logs or assistant files. It has no shell.
-- **Unlimited**: it can run commands and change any file your account can reach, without asking. Choosing it asks for a confirmation.
+- **App folder**: it can read, create and edit files in the home folder. It cannot change the app's data, settings, logs or assistant files, and it cannot read `settings.json`, which may hold your API key. It has no shell.
+- **Unlimited**: it can run commands and read or change any file your account can reach, without asking, `settings.json` and the API key included. Choosing it asks for a confirmation.
 
-**Model.** The default model is Opus. Change it in Settings › Assistant, where you can also check Claude Code's state and set the path of its executable (auto-detected by default).
+**Model.** The default model is Opus. Change it in Settings › Assistant, where you can also check Claude Code's state and set the path of its executable (auto-detected by default). With an API key, the model sets the price of each message: Opus costs more than Sonnet or Haiku.
 
 **Conversation.** A conversation lasts for one run of the app: closing the app ends it, and "New conversation" starts a new one.
 
@@ -245,7 +261,8 @@ These tests are skipped unless their environment variable is set:
 | `WORKTRACKER_TEST_POSTGRES` | A PostgreSQL connection string | The storage contract on PostgreSQL | A database the tests may fill and empty |
 | `WORKTRACKER_TEST_SQLSERVER` | A SQL Server connection string | The storage contract on SQL Server | The same |
 | `WORKTRACKER_TEST_MYSQL` | A MySQL or MariaDB connection string | The storage contract on MySQL / MariaDB | The same |
-| `WORKTRACKER_TEST_CLAUDE` | `1` | Three real Claude Code turns, which count against your subscription | Claude Code installed and signed in |
+| `WORKTRACKER_TEST_CLAUDE` | `1` | Three real Claude Code turns, which count against your Claude subscription, and one with a key Anthropic refuses, which costs nothing | Claude Code installed and signed in with a subscription |
+| `WORKTRACKER_TEST_CLAUDE_API_KEY` | An Anthropic API key | One real Claude Code turn, billed to that key | Claude Code installed |
 | `WORKTRACKER_TEST_BROWSER` | `1` | A real HTML-to-PDF print | Edge, Chrome or Chromium installed |
 
 The database tests drop their tables after each test: never point them at a database that holds real data.

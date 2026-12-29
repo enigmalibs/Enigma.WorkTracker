@@ -1,6 +1,6 @@
 # FEATURE-74D7 — Assistant: API key or subscription
 
-**Status:** IN PROGRESS
+**Status:** DONE
 **Type:** FEATURE
 **Branch:** one per phase — `feature/feature-74d7-phase01-sign-in-setting`, `feature/feature-74d7-phase02-launch-with-sign-in`, `feature/feature-74d7-phase03-sign-in-card`, `feature/feature-74d7-phase04-panel-and-readme`
 **Run:** feature/2026-12-29-assistant-api-key
@@ -276,7 +276,7 @@ set to the API key; the user switches to the subscription if they want it.
 
 ## PHASE04 — Panel texts, refused key, README
 
-**Status:** TODO
+**Status:** DONE
 **Branch:** `feature/feature-74d7-phase04-panel-and-readme`
 
 ### Steps

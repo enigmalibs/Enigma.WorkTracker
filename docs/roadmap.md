@@ -132,7 +132,7 @@
 | CODE-REVIEW-73A7 | [Low] System clock read directly         | DONE   | docs/plan/CODE-REVIEW-73A7.md |
 | CODE-REVIEW-1990 | [Low] Pluralisation duplicated           | DONE   | docs/plan/CODE-REVIEW-1990.md |
 | CODE-REVIEW-6432 | [Low] Literals and no-op attributes      | DONE   | docs/plan/CODE-REVIEW-6432.md |
-| CODE-REVIEW-1F06 | [Low] Silent stream and schema probes    | TODO   | docs/plan/CODE-REVIEW-1F06.md |
+| CODE-REVIEW-1F06 | [Low] Silent stream and schema probes    | DONE   | docs/plan/CODE-REVIEW-1F06.md |
 | CODE-REVIEW-1BB7 | [Low] Start log lacks configuration      | TODO   | docs/plan/CODE-REVIEW-1BB7.md |
 | CODE-REVIEW-B113 | [Low] Raw exception text shown           | TODO   | docs/plan/CODE-REVIEW-B113.md |
 | CODE-REVIEW-52F4 | [Low] Desktop async without a token      | TODO   | docs/plan/CODE-REVIEW-52F4.md |

@@ -6,6 +6,9 @@ using System.Threading.Tasks;
 using Dapper;
 using Enigma.WorkTracker.Core.Storage;
 using Enigma.WorkTracker.Core.Storage.Sql;
+using Enigma.WorkTracker.Core.UnitTests.Fakes;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
 
 namespace Enigma.WorkTracker.Core.UnitTests.Storage.Sql;
@@ -36,7 +39,7 @@ public sealed class SchemaMigratorTests : IDisposable
     public async Task FreshDatabase_ReachesTheLatestVersion()
     {
         await using DbConnection connection = await OpenAsync();
-        SchemaMigrator migrator = new(_dialect);
+        SchemaMigrator migrator = new(_dialect, NullLogger.Instance);
 
         int version = await migrator.MigrateAsync(connection, Ct);
 
@@ -53,7 +56,7 @@ public sealed class SchemaMigratorTests : IDisposable
     public async Task SecondRun_ChangesNothing()
     {
         await using DbConnection connection = await OpenAsync();
-        SchemaMigrator migrator = new(_dialect);
+        SchemaMigrator migrator = new(_dialect, NullLogger.Instance);
         await migrator.MigrateAsync(connection, Ct);
         string schemaBefore = await SchemaTextAsync(connection);
 
@@ -74,7 +77,7 @@ public sealed class SchemaMigratorTests : IDisposable
             await connection.ExecuteAsync(new CommandDefinition(_dialect.CreateTableStatement(table), cancellationToken: Ct));
         }
 
-        int version = await new SchemaMigrator(_dialect).MigrateAsync(connection, Ct);
+        int version = await new SchemaMigrator(_dialect, NullLogger.Instance).MigrateAsync(connection, Ct);
 
         Assert.Equal(2, version);
     }
@@ -89,7 +92,7 @@ public sealed class SchemaMigratorTests : IDisposable
             "VALUES ('6f1c2d3e-0000-0000-0000-000000000001', '6f1c2d3e-0000-0000-0000-000000000002', 'Old task', NULL, 'Todo', 'Normal', " +
             "NULL, NULL, '[]', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z', NULL)");
 
-        int version = await new SchemaMigrator(_dialect).MigrateAsync(connection, Ct);
+        int version = await new SchemaMigrator(_dialect, NullLogger.Instance).MigrateAsync(connection, Ct);
 
         Assert.Equal(2, version);
         Assert.Equal(1L, await KindColumnCountAsync(connection, "tasks"));
@@ -103,9 +106,15 @@ public sealed class SchemaMigratorTests : IDisposable
         await using DbConnection connection = await OpenAsync();
         await CreateVersion1Async(connection);
         await ExecuteAsync(connection, "ALTER TABLE tasks ADD COLUMN kind TEXT NULL");
+        RecordingLogger<SchemaMigrator> log = new();
 
-        int version = await new SchemaMigrator(_dialect).MigrateAsync(connection, Ct);
+        int version = await new SchemaMigrator(_dialect, log).MigrateAsync(connection, Ct);
 
+        // Only the probe that failed is logged, with the reason: it may be another than a missing column.
+        (LogLevel level, string message, Exception? exception) = Assert.Single(log.Entries);
+        Assert.Equal(LogLevel.Debug, level);
+        Assert.Contains("follow_ups.kind", message, StringComparison.Ordinal);
+        Assert.IsType<DbException>(exception, exactMatch: false);
         Assert.Equal(2, version);
         Assert.Equal(1L, await KindColumnCountAsync(connection, "tasks"));
         Assert.Equal(1L, await KindColumnCountAsync(connection, "follow_ups"));
@@ -115,10 +124,10 @@ public sealed class SchemaMigratorTests : IDisposable
     public async Task NewerDatabase_Throws()
     {
         await using DbConnection connection = await OpenAsync();
-        await new SchemaMigrator(_dialect).MigrateAsync(connection, Ct);
+        await new SchemaMigrator(_dialect, NullLogger.Instance).MigrateAsync(connection, Ct);
         await connection.ExecuteAsync(new CommandDefinition("INSERT INTO schema_version (version) VALUES (99)", cancellationToken: Ct));
 
-        StorageException error = await Assert.ThrowsAsync<StorageException>(() => new SchemaMigrator(_dialect).MigrateAsync(connection, Ct));
+        StorageException error = await Assert.ThrowsAsync<StorageException>(() => new SchemaMigrator(_dialect, NullLogger.Instance).MigrateAsync(connection, Ct));
 
         Assert.Contains("newer version of Enigma Work Tracker", error.Message, StringComparison.Ordinal);
     }
@@ -127,7 +136,7 @@ public sealed class SchemaMigratorTests : IDisposable
     public async Task FailingMigration_IsRolledBack()
     {
         await using DbConnection connection = await OpenAsync();
-        SchemaMigrator broken = new(_dialect, [new SchemaMigration(1, _ => ["CREATE TABLE probe (id TEXT NOT NULL)", "THIS IS NOT SQL"])]);
+        SchemaMigrator broken = new(_dialect, [new SchemaMigration(1, _ => ["CREATE TABLE probe (id TEXT NOT NULL)", "THIS IS NOT SQL"])], NullLogger.Instance);
 
         await Assert.ThrowsAnyAsync<DbException>(() => broken.MigrateAsync(connection, Ct));
 

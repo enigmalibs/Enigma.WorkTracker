@@ -63,7 +63,7 @@ public sealed class SqlWorkTrackerStore : IWorkTrackerStore
             }
 
             int version = await RunAsync(
-                connection => new SchemaMigrator(_dialect).MigrateAsync(connection, cancellationToken),
+                connection => new SchemaMigrator(_dialect, _logger).MigrateAsync(connection, cancellationToken),
                 cancellationToken).ConfigureAwait(false);
             _logger.LogInformation("The {Provider} database schema is at version {Version}.", _dialect.Name, version);
             _initialized = true;

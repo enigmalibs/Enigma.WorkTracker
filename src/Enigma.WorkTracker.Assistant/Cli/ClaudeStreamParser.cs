@@ -25,6 +25,12 @@ public sealed class ClaudeStreamParser
     private int _messageIndex = -1;
     private int _lastTextMessageIndex = -1;
 
+    /// <summary>
+    /// The lines that were not the JSON expected of them, so nothing was read from them. A line of an unknown type is
+    /// not one: Claude Code writes many this application has no use for.
+    /// </summary>
+    public int SkippedLines { get; private set; }
+
     public IReadOnlyList<AssistantEvent> Parse(string line)
     {
         if (string.IsNullOrWhiteSpace(line))
@@ -38,7 +44,7 @@ public sealed class ClaudeStreamParser
             JsonElement root = document.RootElement;
             if (root.ValueKind != JsonValueKind.Object)
             {
-                return None;
+                return Skip();
             }
 
             return String(root, "type") switch
@@ -54,12 +60,18 @@ public sealed class ClaudeStreamParser
         }
         catch (JsonException)
         {
-            return None;
+            return Skip();
         }
         catch (InvalidOperationException)
         {
-            return None;   // A value of an unexpected JSON type.
+            return Skip();   // A value of an unexpected JSON type.
         }
+    }
+
+    private IReadOnlyList<AssistantEvent> Skip()
+    {
+        SkippedLines++;
+        return None;
     }
 
     private static SessionInitialized ParseInit(JsonElement root)

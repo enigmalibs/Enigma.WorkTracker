@@ -1,6 +1,6 @@
 # CODE-REVIEW-1F06 — [Low] Silent stream and schema probes
 
-**Status:** TODO
+**Status:** DONE
 **Type:** CODE-REVIEW
 **Branch:** `review/code-review-1f06-debug-traces`
 **Run:** review/2026-12-29-solution-review-fixes

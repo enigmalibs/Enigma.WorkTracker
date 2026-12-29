@@ -20,7 +20,7 @@ public sealed class PathPickerTests
         SaveDialog dialog = new();
         PathPicker picker = new(dialog, new FolderDialogService(), time);
 
-        await picker.PickExportTargetAsync();
+        await picker.PickExportTargetAsync(TestContext.Current.CancellationToken);
 
         Assert.Equal("enigma-work-tracker-2026-12-30", dialog.Options?.SuggestedFileName);
     }

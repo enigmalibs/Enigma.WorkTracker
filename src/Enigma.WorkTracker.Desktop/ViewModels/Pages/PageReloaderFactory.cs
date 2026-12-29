@@ -1,4 +1,5 @@
 using System;
+using System.Threading;
 using System.Threading.Tasks;
 using Enigma.WorkTracker.Core.Services;
 using Enigma.WorkTracker.Desktop.Services;
@@ -28,7 +29,7 @@ public sealed class PageReloaderFactory
     /// <param name="load">Loads the page once; a text says why it has nothing to show, <see langword="null"/> that it has.</param>
     /// <param name="headline">What to say when a load fails: "The projects could not be loaded".</param>
     /// <param name="followsChanges">Whether a data change reloads the page now; always when left out.</param>
-    public PageReloader Create(Func<Task<string?>> load, string headline, Func<bool>? followsChanges = null)
+    public PageReloader Create(Func<CancellationToken, Task<string?>> load, string headline, Func<bool>? followsChanges = null)
     {
         PageReloader reloader = new(load, headline, _feedback, _logger);
         UiTimer settled = _timers.Create(() =>

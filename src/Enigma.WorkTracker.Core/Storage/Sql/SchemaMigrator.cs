@@ -102,7 +102,7 @@ public sealed class SchemaMigrator
             await connection.ExecuteAsync(new CommandDefinition(probe, cancellationToken: cancellationToken)).ConfigureAwait(false);
             return true;
         }
-        catch (DbException exception)
+        catch (DbException exception) when (!cancellationToken.IsCancellationRequested)
         {
             _logger.LogDebug(exception, "The column {Table}.{Column} could not be read; it is taken as missing and will be added.", addition.Table, addition.Column.Name);
             return false;

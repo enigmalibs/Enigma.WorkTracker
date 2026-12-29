@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using System.Threading;
 using Enigma.WorkTracker.Core.Domain;
 using Enigma.WorkTracker.Desktop.Services;
 
@@ -20,7 +21,7 @@ public sealed class FakeFormDialog : IFormDialogService
     /// <summary>What the user does in a form before pressing the button.</summary>
     public Action<IDialogForm>? Fill { get; set; }
 
-    public async Task<bool> ShowAsync(IDialogForm form, string title, string submitText, Func<Task<bool>> submit)
+    public async Task<bool> ShowAsync(IDialogForm form, string title, string submitText, Func<Task<bool>> submit, CancellationToken cancellationToken = default)
     {
         Titles.Add(title);
         Form = form;

@@ -107,6 +107,24 @@ public sealed class DashboardPageViewModelTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task LeavingThePage_StopsItsLoad_WithoutAWord_AndTheListStays()
+    {
+        FailingReminders reminders = new(new ReminderService(_data.Store, _settings, _data.Time));
+        DashboardPageViewModel page = Create(reminders);
+        await page.OnAppearingAsync();
+
+        reminders.Waits = true;
+        Task reloading = page.RefreshCommand.ExecuteAsync(null);
+        Assert.False(reloading.IsCompleted);
+        await page.OnDisappearingAsync();
+        await reloading;
+        await page.OnDisappearingAsync();
+
+        Assert.Empty(_feedback.Shown);
+        Assert.Equal(["Blocked", "Late", "Today"], Titles(page));
+    }
+
+    [Fact]
     public async Task ALoadThatFails_IsShown_AndTheListStays()
     {
         FailingReminders reminders = new(new ReminderService(_data.Store, _settings, _data.Time));
@@ -187,7 +205,17 @@ public sealed class DashboardPageViewModelTests : IAsyncLifetime
     {
         public Exception? Failure { get; set; }
 
-        public Task<IReadOnlyList<Reminder>> GetRemindersAsync(ReminderFilter? filter = null, CancellationToken cancellationToken = default)
-            => Failure is { } failure ? Task.FromException<IReadOnlyList<Reminder>>(failure) : inner.GetRemindersAsync(filter, cancellationToken);
+        /// <summary>Whether a load waits until it is cancelled.</summary>
+        public bool Waits { get; set; }
+
+        public async Task<IReadOnlyList<Reminder>> GetRemindersAsync(ReminderFilter? filter = null, CancellationToken cancellationToken = default)
+        {
+            if (Waits)
+            {
+                await Task.Delay(Timeout.Infinite, cancellationToken);
+            }
+
+            return Failure is { } failure ? throw failure : await inner.GetRemindersAsync(filter, cancellationToken);
+        }
     }
 }

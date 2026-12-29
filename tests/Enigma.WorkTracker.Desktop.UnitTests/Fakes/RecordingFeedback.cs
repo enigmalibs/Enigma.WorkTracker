@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using System.Threading;
 using Enigma.WorkTracker.Desktop.Presentation;
 using Enigma.WorkTracker.Desktop.Services;
 
@@ -35,11 +36,11 @@ public sealed class RecordingFeedback : IUserFeedback
         Exceptions.Add(exception);
     }
 
-    public Task<bool> ConfirmAsync(string title, string message, string confirmText)
+    public Task<bool> ConfirmAsync(string title, string message, string confirmText, CancellationToken cancellationToken = default)
     {
         Confirmations.Add(title);
         return Task.FromResult(Confirms);
     }
 
-    public Task<T> RunBusyAsync<T>(string message, Func<Task<T>> work) => work();
+    public Task<T> RunBusyAsync<T>(string message, Func<Task<T>> work, CancellationToken cancellationToken = default) => work();
 }

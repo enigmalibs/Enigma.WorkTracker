@@ -131,7 +131,8 @@ public sealed class WorkspaceExchangeService : IWorkspaceExchangeService
         string tmp = filePath + ".tmp";
         try
         {
-            await using (FileStream stream = new(tmp, FileMode.Create, FileAccess.Write, FileShare.None, 4096, useAsync: true))
+            FileStream stream = new(tmp, FileMode.Create, FileAccess.Write, FileShare.None, 4096, useAsync: true);
+            await using (stream.ConfigureAwait(false))
             {
                 await JsonSerializer.SerializeAsync(stream, document, ExchangeFormat.SerializerOptions, CancellationToken.None).ConfigureAwait(false);
             }
@@ -383,8 +384,11 @@ public sealed class WorkspaceExchangeService : IWorkspaceExchangeService
         ExchangeDocument? document;
         try
         {
-            await using FileStream stream = new(filePath, FileMode.Open, FileAccess.Read, FileShare.Read, 4096, useAsync: true);
-            document = await JsonSerializer.DeserializeAsync<ExchangeDocument>(stream, ExchangeFormat.SerializerOptions, cancellationToken).ConfigureAwait(false);
+            FileStream stream = new(filePath, FileMode.Open, FileAccess.Read, FileShare.Read, 4096, useAsync: true);
+            await using (stream.ConfigureAwait(false))
+            {
+                document = await JsonSerializer.DeserializeAsync<ExchangeDocument>(stream, ExchangeFormat.SerializerOptions, cancellationToken).ConfigureAwait(false);
+            }
         }
         catch (JsonException exception)
         {

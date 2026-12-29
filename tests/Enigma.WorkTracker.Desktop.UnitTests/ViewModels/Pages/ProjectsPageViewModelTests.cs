@@ -36,6 +36,21 @@ public sealed class ProjectsPageViewModelTests : IDisposable
             new PageReloaderFactory(_data.Notifier, new UiTimerFactory(_time, _dispatcher), _feedback, _log));
 
     [Fact]
+    public async Task LeavingThePage_StopsItsLoad_WithoutAWord()
+    {
+        ProjectsPageViewModel page = Create(new WaitingWorkspace());
+        Task opening = page.OnAppearingAsync();
+        Assert.True(page.Reload.IsLoading);
+
+        Assert.True(await page.OnDisappearingAsync());
+        await opening;
+
+        Assert.Equal((false, false), (page.Reload.IsLoading, page.Reload.HasLoadError));
+        Assert.Empty(_feedback.Shown);
+        Assert.Empty(_log.Entries);
+    }
+
+    [Fact]
     public void AReloadNobodyAwaits_ShowsAnUnexpectedFailure()
     {
         InvalidOperationException failure = new("bad state");

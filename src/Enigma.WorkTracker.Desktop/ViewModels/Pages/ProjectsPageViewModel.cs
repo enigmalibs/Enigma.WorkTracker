@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -76,12 +77,16 @@ public sealed class ProjectsPageViewModel : ObservableObject, INavigationViewMod
 
     public Task OnAppearingAsync(object? parameter = null) => Reload.ReloadAsync();
 
-    public Task<bool> OnDisappearingAsync() => Task.FromResult(true);
+    public Task<bool> OnDisappearingAsync()
+    {
+        Reload.Cancel();
+        return Task.FromResult(true);
+    }
 
-    private async Task<string?> LoadAsync()
+    private async Task<string?> LoadAsync(CancellationToken cancellationToken)
     {
         // Archived nodes are always read: a project's delete confirmation counts its archived topics.
-        Rebuild(await _workspace.GetOverviewAsync(includeArchived: true));
+        Rebuild(await _workspace.GetOverviewAsync(includeArchived: true, cancellationToken));
         return null;
     }
 

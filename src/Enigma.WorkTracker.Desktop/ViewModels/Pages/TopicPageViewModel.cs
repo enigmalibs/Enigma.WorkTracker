@@ -1,4 +1,5 @@
 using System;
+using System.Threading;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -78,25 +79,26 @@ public sealed class TopicPageViewModel : ObservableObject, INavigationViewModel,
     {
         // The page never refuses to be left, so it is no longer visible from here on.
         _topic.IsShown = false;
+        Reload.Cancel();
         return Task.FromResult(true);
     }
 
     // Never navigates: a missing topic shows its message and the Back button.
-    private async Task<string?> LoadAsync()
+    private async Task<string?> LoadAsync(CancellationToken cancellationToken)
     {
         if (_topic.Id is null)
         {
             return null;
         }
 
-        if (await _topic.FindAsync() is not { } found)
+        if (await _topic.FindAsync(cancellationToken) is not { } found)
         {
             HasTopic = false;
             return "This topic no longer exists.";
         }
 
         HasTopic = true;
-        await Pane.ShowAsync(found);
+        await Pane.ShowAsync(found, cancellationToken);
         return null;
     }
 }

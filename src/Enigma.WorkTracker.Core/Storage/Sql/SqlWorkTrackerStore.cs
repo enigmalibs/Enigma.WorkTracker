@@ -114,6 +114,11 @@ public sealed class SqlWorkTrackerStore : IWorkTrackerStore
                 return await action(connection).ConfigureAwait(false);
             }
         }
+        catch (DbException exception) when (cancellationToken.IsCancellationRequested)
+        {
+            // Some providers report the command they were asked to stop as a failure of the database.
+            throw new OperationCanceledException("The database command was cancelled.", exception, cancellationToken);
+        }
         catch (DbException exception)
         {
             throw new StorageException($"The {_dialect.Name} database reported an error: {exception.Message}", exception);

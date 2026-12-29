@@ -118,16 +118,16 @@ public sealed class ViewLoadTests(HeadlessSession session)
         Ct);
 
     [Fact]
-    public Task ProjectDialog() => session.RunAsync(shell => ShowsInADialogAsync<ProjectEditorView>(shell, shell.Get<IWorkspaceEditor>().CreateProjectAsync), Ct);
+    public Task ProjectDialog() => session.RunAsync(shell => ShowsInADialogAsync<ProjectEditorView>(shell, () => shell.Get<IWorkspaceEditor>().CreateProjectAsync(Ct)), Ct);
 
     [Fact]
     public Task TopicDialog() => session.RunAsync(shell => ShowsInADialogAsync<TopicEditorView>(shell, () => shell.Get<IWorkspaceEditor>().EditTopicAsync(shell.TopicId)), Ct);
 
     [Fact]
-    public Task ExportDialog() => session.RunAsync(shell => ShowsInADialogAsync<ExchangeDialogView>(shell, shell.Get<IWorkspaceExchanger>().ExportAsync), Ct);
+    public Task ExportDialog() => session.RunAsync(shell => ShowsInADialogAsync<ExchangeDialogView>(shell, () => shell.Get<IWorkspaceExchanger>().ExportAsync(Ct)), Ct);
 
     [Fact]
-    public Task AboutDialog() => session.RunAsync(shell => ShowsInADialogAsync<AboutView>(shell, shell.Get<IAboutDialogService>().ShowAsync), Ct);
+    public Task AboutDialog() => session.RunAsync(shell => ShowsInADialogAsync<AboutView>(shell, () => shell.Get<IAboutDialogService>().ShowAsync(Ct)), Ct);
 
     [Fact]
     public Task BusyCard() => session.RunAsync(

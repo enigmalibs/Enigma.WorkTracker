@@ -49,6 +49,19 @@ public sealed class SystemProcessRunnerTests : IDisposable
         Assert.Equal($"[from-the-spec][{Unset(_added)}]", await EchoAsync(removed: [_inherited], set: new() { [_inherited] = "from-the-spec" }));
     }
 
+    [Fact]
+    public async Task ReadingTheErrors_OfAChildThatGoesOn_CanBeStopped()
+    {
+        ProcessSpec spec = OperatingSystem.IsWindows()
+            ? new ProcessSpec("cmd.exe", ["/d", "/c", "ping -n 30 127.0.0.1"], Path.GetTempPath(), [], StandardInput: null)
+            : new ProcessSpec("/bin/sh", ["-c", "sleep 30"], Path.GetTempPath(), [], StandardInput: null);
+        await using IRunningProcess process = new SystemProcessRunner().Start(spec);
+        using CancellationTokenSource stop = new(TimeSpan.FromMilliseconds(50));
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => process.ReadErrorAsync(stop.Token));
+        process.Kill();
+    }
+
     // cmd.exe leaves the name of an undefined variable as it is; a POSIX shell expands it to nothing.
     private static string Unset(string variable) => OperatingSystem.IsWindows() ? $"%{variable}%" : string.Empty;
 

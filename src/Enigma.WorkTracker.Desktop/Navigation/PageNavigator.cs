@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using System.Threading;
 using Enigma.Avalonia.Desktop.Controls.Navigation;
 using Enigma.Avalonia.Desktop.Services;
 using Enigma.WorkTracker.Desktop.Services;
@@ -60,19 +61,19 @@ public sealed class PageNavigator : IPageNavigator
     public void OpenTopic(Guid topicId)
         => _navigation.NavigateToAsync(_pages.CreateTopic(), topicId).Observe(_feedback, "The topic could not be opened");
 
-    public async Task OpenTaskEditorAsync(TaskEditorRequest request)
+    public async Task OpenTaskEditorAsync(TaskEditorRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
-        if (await _pages.CreateTaskEditorAsync(request) is { } page)
+        if (await _pages.CreateTaskEditorAsync(request, cancellationToken) is { } page)
         {
             await _navigation.NavigateToAsync(page);
         }
     }
 
-    public async Task OpenFollowUpEditorAsync(FollowUpEditorRequest request)
+    public async Task OpenFollowUpEditorAsync(FollowUpEditorRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
-        if (await _pages.CreateFollowUpEditorAsync(request) is { } page)
+        if (await _pages.CreateFollowUpEditorAsync(request, cancellationToken) is { } page)
         {
             await _navigation.NavigateToAsync(page);
         }

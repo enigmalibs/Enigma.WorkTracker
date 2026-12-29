@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -113,7 +114,7 @@ public sealed class TopicTimelineViewModel : ObservableObject
     /// Lists the follow-ups of <paramref name="topicId"/>; a newer load started meanwhile wins. Reloading the
     /// same topic keeps the expanded cards expanded.
     /// </summary>
-    public async Task LoadAsync(Guid topicId)
+    public async Task LoadAsync(Guid topicId, CancellationToken cancellationToken = default)
     {
         int version = ++_loadVersion;
         HashSet<Guid> expanded = TopicId == topicId ? [.. Cards.Where(card => card.IsExpanded).Select(card => card.Id)] : [];
@@ -126,7 +127,7 @@ public sealed class TopicTimelineViewModel : ObservableObject
         IReadOnlyList<FollowUp> followUps;
         try
         {
-            followUps = await _followUps.GetAllAsync(new FollowUpQuery { TopicId = topicId });
+            followUps = await _followUps.GetAllAsync(new FollowUpQuery { TopicId = topicId }, cancellationToken);
         }
         catch (StorageException exception)
         {

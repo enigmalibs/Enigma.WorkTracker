@@ -1,6 +1,7 @@
 using System;
 using System.ComponentModel;
 using System.Threading.Tasks;
+using System.Threading;
 using Avalonia.Controls;
 using Enigma.Avalonia.Desktop.Controls.ContentDialog;
 using Enigma.Avalonia.Desktop.Services;
@@ -20,13 +21,14 @@ public sealed class FormDialogService : IFormDialogService
         _views = views;
     }
 
-    public async Task<bool> ShowAsync(IDialogForm form, string title, string submitText, Func<Task<bool>> submit)
+    public async Task<bool> ShowAsync(IDialogForm form, string title, string submitText, Func<Task<bool>> submit, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(form);
         ArgumentNullException.ThrowIfNull(submit);
 
         // The dialog closes on its primary button whatever happens next, so each attempt shows it again: the same
         // view, which keeps what the user expanded or scrolled to.
+        cancellationToken.ThrowIfCancellationRequested();
         Control view = _views.Create(form);
         while (await ShowOnceAsync(form, view, title, submitText) == DialogResult.Primary)
         {
@@ -41,6 +43,8 @@ public sealed class FormDialogService : IFormDialogService
             {
                 form.Error = string.Join(Environment.NewLine, exception.Errors);
             }
+
+            cancellationToken.ThrowIfCancellationRequested();
         }
 
         return false;

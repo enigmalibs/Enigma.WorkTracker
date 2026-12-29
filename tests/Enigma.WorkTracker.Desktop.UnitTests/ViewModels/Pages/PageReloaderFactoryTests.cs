@@ -1,4 +1,5 @@
 using System;
+using System.Threading;
 using System.Threading.Tasks;
 using Enigma.WorkTracker.Core.Services;
 using Enigma.WorkTracker.Core.UnitTests.Fakes;
@@ -64,7 +65,7 @@ public sealed class PageReloaderFactoryTests
         _dispatcher.Run();
     }
 
-    private Task<string?> LoadAsync()
+    private Task<string?> LoadAsync(CancellationToken cancellationToken)
     {
         _loads++;
         return Task.FromResult<string?>(null);

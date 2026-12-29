@@ -90,6 +90,21 @@ public sealed class TopicPageViewModelTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task LeavingThePage_StopsItsLoad_WithoutAWord()
+    {
+        TopicPageViewModel page = Create(new WaitingWorkspace());
+        Task opening = page.OnAppearingAsync(_topicId);
+        Assert.True(page.Reload.IsLoading);
+
+        Assert.True(await page.OnDisappearingAsync());
+        await opening;
+
+        Assert.Equal((false, false), (page.Reload.IsLoading, page.Reload.HasLoadError));
+        Assert.Empty(_feedback.Shown);
+        Assert.Empty(_log.Entries);
+    }
+
+    [Fact]
     public async Task ADataChange_ReloadsThePage_OnlyWhileItIsShown()
     {
         TopicPageViewModel page = Create();

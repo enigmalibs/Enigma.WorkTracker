@@ -1,4 +1,5 @@
 using System.Threading.Tasks;
+using System.Threading;
 
 namespace Enigma.WorkTracker.Desktop.Services;
 
@@ -8,11 +9,11 @@ namespace Enigma.WorkTracker.Desktop.Services;
 /// </summary>
 public interface IWorkspaceExchanger
 {
-    Task ExportAsync();
+    Task ExportAsync(CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Imports the items the user picks from a file; <see langword="true"/> when the store may have changed, so the
     /// caller reloads.
     /// </summary>
-    Task<bool> ImportAsync();
+    Task<bool> ImportAsync(CancellationToken cancellationToken = default);
 }

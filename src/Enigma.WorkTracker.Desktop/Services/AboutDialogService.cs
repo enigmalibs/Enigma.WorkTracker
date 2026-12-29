@@ -1,4 +1,5 @@
 using System.Threading.Tasks;
+using System.Threading;
 using Avalonia.Controls;
 using Enigma.Avalonia.Desktop.Controls.ContentDialog;
 using Enigma.Avalonia.Desktop.Services;
@@ -18,8 +19,9 @@ public sealed class AboutDialogService : IAboutDialogService
         _views = views;
     }
 
-    public async Task ShowAsync()
+    public async Task ShowAsync(CancellationToken cancellationToken = default)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         Control view = _views.Create(new AboutViewModel());
 
         await _dialogs.ShowAsync(dialog =>

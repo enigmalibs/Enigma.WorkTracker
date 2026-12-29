@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using System.Threading;
 using Enigma.WorkTracker.Desktop.Navigation;
 
 namespace Enigma.WorkTracker.Desktop.UnitTests.Fakes;
@@ -19,13 +20,13 @@ public sealed class FakePageNavigator : IPageNavigator
 
     public void OpenTopic(Guid topicId) => Visited.Add("Topic");
 
-    public Task OpenTaskEditorAsync(TaskEditorRequest request)
+    public Task OpenTaskEditorAsync(TaskEditorRequest request, CancellationToken cancellationToken = default)
     {
         Visited.Add("TaskEditor");
         return Task.CompletedTask;
     }
 
-    public Task OpenFollowUpEditorAsync(FollowUpEditorRequest request)
+    public Task OpenFollowUpEditorAsync(FollowUpEditorRequest request, CancellationToken cancellationToken = default)
     {
         Visited.Add("FollowUpEditor");
         return Task.CompletedTask;

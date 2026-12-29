@@ -1,5 +1,6 @@
 using System;
 using System.Threading.Tasks;
+using System.Threading;
 using Avalonia.Controls;
 using Enigma.WorkTracker.Desktop.Navigation;
 using Enigma.WorkTracker.Desktop.ViewModels.Pages;
@@ -28,16 +29,16 @@ public sealed class PageFactory : IPageFactory
 
     public Control CreateTopic() => Create<TopicPageView>(_services.GetRequiredService<TopicPageViewModel>());
 
-    public async Task<Control?> CreateTaskEditorAsync(TaskEditorRequest request)
+    public async Task<Control?> CreateTaskEditorAsync(TaskEditorRequest request, CancellationToken cancellationToken = default)
     {
         TaskEditorPageViewModel viewModel = _services.GetRequiredService<TaskEditorPageViewModel>();
-        return await viewModel.LoadAsync(request) ? Create<TaskEditorPageView>(viewModel) : null;
+        return await viewModel.LoadAsync(request, cancellationToken) ? Create<TaskEditorPageView>(viewModel) : null;
     }
 
-    public async Task<Control?> CreateFollowUpEditorAsync(FollowUpEditorRequest request)
+    public async Task<Control?> CreateFollowUpEditorAsync(FollowUpEditorRequest request, CancellationToken cancellationToken = default)
     {
         FollowUpEditorPageViewModel viewModel = _services.GetRequiredService<FollowUpEditorPageViewModel>();
-        return await viewModel.LoadAsync(request) ? Create<FollowUpEditorPageView>(viewModel) : null;
+        return await viewModel.LoadAsync(request, cancellationToken) ? Create<FollowUpEditorPageView>(viewModel) : null;
     }
 
     private TView Create<TView>(object viewModel)

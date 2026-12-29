@@ -1,5 +1,6 @@
 using System;
 using System.Threading.Tasks;
+using System.Threading;
 
 namespace Enigma.WorkTracker.Desktop.Services;
 
@@ -27,9 +28,12 @@ public interface IUserFeedback
     /// <param name="advice">A last sentence: what the user can do about it.</param>
     void Error(string headline, Exception exception, string? advice = null);
 
-    /// <summary>Asks for a confirmation; <see langword="true"/> only when the confirm button was pressed.</summary>
-    Task<bool> ConfirmAsync(string title, string message, string confirmText);
+    /// <summary>
+    /// Asks for a confirmation; <see langword="true"/> only when the confirm button was pressed. Once open, the dialog
+    /// waits for the user: a cancellation only keeps it from opening.
+    /// </summary>
+    Task<bool> ConfirmAsync(string title, string message, string confirmText, CancellationToken cancellationToken = default);
 
     /// <summary>Runs <paramref name="work"/> behind a card showing <paramref name="message"/> over the whole window.</summary>
-    Task<T> RunBusyAsync<T>(string message, Func<Task<T>> work);
+    Task<T> RunBusyAsync<T>(string message, Func<Task<T>> work, CancellationToken cancellationToken = default);
 }

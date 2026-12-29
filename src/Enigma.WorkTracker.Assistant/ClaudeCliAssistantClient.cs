@@ -171,7 +171,7 @@ public sealed partial class ClaudeCliAssistantClient : IAssistantClient
             int? exitCode = await WaitForExitAsync(process, cancellationToken).ConfigureAwait(false);
             if (!completed)
             {
-                string error = (await process.ReadErrorAsync().ConfigureAwait(false)).Trim();
+                string error = (await process.ReadErrorAsync(cancellationToken).ConfigureAwait(false)).Trim();
                 yield return new TurnFailed(error.Length > 0
                     ? error[..Math.Min(error.Length, MaxErrorLength)]
                     : $"Claude Code exited with code {exitCode?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "unknown"}.");

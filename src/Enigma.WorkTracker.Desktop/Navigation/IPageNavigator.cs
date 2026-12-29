@@ -1,5 +1,6 @@
 using System;
 using System.Threading.Tasks;
+using System.Threading;
 
 namespace Enigma.WorkTracker.Desktop.Navigation;
 
@@ -16,10 +17,10 @@ public interface IPageNavigator
     void OpenTopic(Guid topicId);
 
     /// <summary>Loads the task editor and shows its page; reports an error and stays when the task cannot be opened.</summary>
-    Task OpenTaskEditorAsync(TaskEditorRequest request);
+    Task OpenTaskEditorAsync(TaskEditorRequest request, CancellationToken cancellationToken = default);
 
     /// <summary>Loads the follow-up editor and shows its page; reports an error and stays when the follow-up cannot be opened.</summary>
-    Task OpenFollowUpEditorAsync(FollowUpEditorRequest request);
+    Task OpenFollowUpEditorAsync(FollowUpEditorRequest request, CancellationToken cancellationToken = default);
 
     /// <summary>Leaves an editor page: back to the Dashboard, or to the page of <paramref name="topicId"/>.</summary>
     void ReturnFromEditor(EditorOrigin origin, Guid topicId);

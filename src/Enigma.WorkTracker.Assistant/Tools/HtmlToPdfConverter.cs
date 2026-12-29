@@ -125,7 +125,7 @@ public sealed partial class HeadlessBrowserPdfConverter : IHtmlToPdfConverter
             int exitCode = await process.WaitForExitAsync(timeout.Token).ConfigureAwait(false);
             if (exitCode != 0)
             {
-                LogBrowserExit(exitCode, Excerpt(await process.ReadErrorAsync().ConfigureAwait(false)));
+                LogBrowserExit(exitCode, Excerpt(await process.ReadErrorAsync(timeout.Token).ConfigureAwait(false)));
             }
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)

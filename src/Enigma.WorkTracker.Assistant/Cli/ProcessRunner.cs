@@ -41,7 +41,7 @@ public interface IRunningProcess : IAsyncDisposable
     IAsyncEnumerable<string> ReadLinesAsync(CancellationToken cancellationToken = default);
 
     /// <summary>The whole of stderr, read concurrently from the start.</summary>
-    Task<string> ReadErrorAsync();
+    Task<string> ReadErrorAsync(CancellationToken cancellationToken = default);
 
     Task<int> WaitForExitAsync(CancellationToken cancellationToken = default);
 
@@ -112,7 +112,7 @@ public sealed class SystemProcessRunner : IProcessRunner
             }
         }
 
-        public Task<string> ReadErrorAsync() => _error;
+        public Task<string> ReadErrorAsync(CancellationToken cancellationToken = default) => _error.WaitAsync(cancellationToken);
 
         public async Task<int> WaitForExitAsync(CancellationToken cancellationToken = default)
         {

@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Threading.Tasks;
+using System.Threading;
 using Enigma.WorkTracker.Core.Domain;
 using Enigma.WorkTracker.Core.Exchange;
 using Enigma.WorkTracker.Core.Storage;
@@ -28,11 +29,11 @@ public sealed class WorkspaceExchanger : IWorkspaceExchanger
         _feedback = feedback;
     }
 
-    public async Task ExportAsync()
+    public async Task ExportAsync(CancellationToken cancellationToken = default)
     {
         try
         {
-            WorkspaceData workspace = await _exchange.ReadWorkspaceAsync();
+            WorkspaceData workspace = await _exchange.ReadWorkspaceAsync(cancellationToken);
             if (workspace.Count == 0)
             {
                 _feedback.Info("There is nothing to export.");
@@ -41,7 +42,7 @@ public sealed class WorkspaceExchanger : IWorkspaceExchanger
 
             ExchangeTree tree = ExchangeTree.Build(workspace);
             ExchangeDialogViewModel form = new(tree);
-            await _dialogs.ShowAsync(form, "Export", "Export", () => ExportSelectedAsync(tree));
+            await _dialogs.ShowAsync(form, "Export", "Export", () => ExportSelectedAsync(tree, cancellationToken), cancellationToken);
         }
         catch (Exception exception) when (exception is ExchangeFileException or StorageException)
         {
@@ -49,16 +50,16 @@ public sealed class WorkspaceExchanger : IWorkspaceExchanger
         }
     }
 
-    public async Task<bool> ImportAsync()
+    public async Task<bool> ImportAsync(CancellationToken cancellationToken = default)
     {
         try
         {
-            if (await _picker.PickImportFileAsync() is not { } path)
+            if (await _picker.PickImportFileAsync(cancellationToken) is not { } path)
             {
                 return false;
             }
 
-            ImportFile file = await _exchange.ReadFileAsync(path);
+            ImportFile file = await _exchange.ReadFileAsync(path, cancellationToken);
             if (file.Data.Count == 0)
             {
                 _feedback.Warning("The file holds nothing to import.");
@@ -67,7 +68,7 @@ public sealed class WorkspaceExchanger : IWorkspaceExchanger
 
             ExchangeTree tree = ExchangeTree.Build(file.Data, file.ExistingIds);
             ExchangeDialogViewModel form = new(tree);
-            return await _dialogs.ShowAsync(form, "Import", "Import", () => ImportSelectedAsync(tree));
+            return await _dialogs.ShowAsync(form, "Import", "Import", () => ImportSelectedAsync(tree, cancellationToken), cancellationToken);
         }
         catch (ExchangeFileException exception)
         {
@@ -83,16 +84,16 @@ public sealed class WorkspaceExchanger : IWorkspaceExchanger
     }
 
     /// <summary>False when the picker was cancelled: the dialog shows again, the selection kept.</summary>
-    private async Task<bool> ExportSelectedAsync(ExchangeTree tree)
+    private async Task<bool> ExportSelectedAsync(ExchangeTree tree, CancellationToken cancellationToken)
     {
-        if (await _picker.PickExportTargetAsync() is not { } path)
+        if (await _picker.PickExportTargetAsync(cancellationToken) is not { } path)
         {
             return false;
         }
 
         try
         {
-            await _exchange.ExportAsync(path, tree.Selected());
+            await _exchange.ExportAsync(path, tree.Selected(), cancellationToken);
         }
         catch (DomainValidationException exception)
         {
@@ -111,16 +112,16 @@ public sealed class WorkspaceExchanger : IWorkspaceExchanger
     /// False when the confirmation was declined: the dialog shows again, the selection kept. A refusal (a name
     /// already used, say) is thrown before anything is written, and shows above the tree.
     /// </summary>
-    private async Task<bool> ImportSelectedAsync(ExchangeTree tree)
+    private async Task<bool> ImportSelectedAsync(ExchangeTree tree, CancellationToken cancellationToken)
     {
         ExchangeCounts existing = tree.CountSelectedExisting();
-        if (existing.Total > 0 && !await _feedback.ConfirmAsync("Update existing items", UpdateMessage(existing), "Update"))
+        if (existing.Total > 0 && !await _feedback.ConfirmAsync("Update existing items", UpdateMessage(existing), "Update", cancellationToken))
         {
             return false;
         }
 
         WorkspaceData selected = tree.Selected();
-        ImportResult result = await _feedback.RunBusyAsync("Importing…", () => _exchange.ImportAsync(selected));
+        ImportResult result = await _feedback.RunBusyAsync("Importing…", () => _exchange.ImportAsync(selected, cancellationToken), cancellationToken);
         _feedback.Success($"Imported {ExchangeText.Describe(tree.CountSelected())}: {result.Created.Total} created, {result.Updated.Total} updated.");
         return true;
     }

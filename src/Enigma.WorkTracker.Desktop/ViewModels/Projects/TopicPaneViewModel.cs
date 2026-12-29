@@ -1,5 +1,6 @@
 using System;
 using System.Globalization;
+using System.Threading;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Enigma.WorkTracker.Core.Services;
@@ -47,7 +48,7 @@ public sealed class TopicPaneViewModel : ObservableObject
     public TopicLayoutViewModel Layout { get; }
 
     /// <summary>Shows the topic of <paramref name="found"/> and loads its tasks and timeline.</summary>
-    public Task ShowAsync(TopicInProject found)
+    public Task ShowAsync(TopicInProject found, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(found);
         TopicOverview topic = found.Topic;
@@ -56,6 +57,6 @@ public sealed class TopicPaneViewModel : ObservableObject
         CountsText = string.Create(
             CultureInfo.CurrentCulture,
             $"{Quantity.Of(topic.OpenTasks, "open task")} · {topic.ClosedTasks} closed · {Quantity.Of(topic.FollowUps, "follow-up")}");
-        return Task.WhenAll(Tasks.LoadAsync(topic.Topic.Id), Timeline.LoadAsync(topic.Topic.Id));
+        return Task.WhenAll(Tasks.LoadAsync(topic.Topic.Id, cancellationToken), Timeline.LoadAsync(topic.Topic.Id, cancellationToken));
     }
 }

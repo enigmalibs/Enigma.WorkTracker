@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using System.Threading;
 using Enigma.WorkTracker.Core.Domain;
 using Enigma.WorkTracker.Core.Services;
 using Enigma.WorkTracker.Core.Storage;
@@ -26,7 +27,7 @@ public sealed class WorkspaceEditor : IWorkspaceEditor
         _feedback = feedback;
     }
 
-    public async Task<Guid?> CreateProjectAsync()
+    public async Task<Guid?> CreateProjectAsync(CancellationToken cancellationToken = default)
     {
         try
         {
@@ -39,9 +40,10 @@ public sealed class WorkspaceEditor : IWorkspaceEditor
                 "Create",
                 async () =>
                 {
-                    created = (await _projects.CreateAsync(form.ToDraft(isArchived: false))).Id;
+                    created = (await _projects.CreateAsync(form.ToDraft(isArchived: false), cancellationToken)).Id;
                     return true;
-                });
+                },
+                cancellationToken);
             return created;
         }
         catch (Exception exception) when (IsReported(exception))
@@ -51,11 +53,11 @@ public sealed class WorkspaceEditor : IWorkspaceEditor
         }
     }
 
-    public async Task<bool> EditProjectAsync(Guid projectId)
+    public async Task<bool> EditProjectAsync(Guid projectId, CancellationToken cancellationToken = default)
     {
         try
         {
-            if (await _projects.GetAsync(projectId) is not { } project)
+            if (await _projects.GetAsync(projectId, cancellationToken) is not { } project)
             {
                 _feedback.Error("The project no longer exists.");
                 return false;
@@ -69,9 +71,10 @@ public sealed class WorkspaceEditor : IWorkspaceEditor
                 "Save",
                 async () =>
                 {
-                    await _projects.UpdateAsync(projectId, form.ToDraft(project.IsArchived));
+                    await _projects.UpdateAsync(projectId, form.ToDraft(project.IsArchived), cancellationToken);
                     return true;
-                });
+                },
+                cancellationToken);
         }
         catch (Exception exception) when (IsReported(exception))
         {
@@ -80,17 +83,17 @@ public sealed class WorkspaceEditor : IWorkspaceEditor
         }
     }
 
-    public async Task<bool> SetProjectArchivedAsync(Guid projectId, bool isArchived)
+    public async Task<bool> SetProjectArchivedAsync(Guid projectId, bool isArchived, CancellationToken cancellationToken = default)
     {
         try
         {
-            if (await _projects.GetAsync(projectId) is not { } project)
+            if (await _projects.GetAsync(projectId, cancellationToken) is not { } project)
             {
                 _feedback.Error("The project no longer exists.");
                 return false;
             }
 
-            await _projects.UpdateAsync(projectId, new ProjectDraft { Name = project.Name, Description = project.Description, IsArchived = isArchived });
+            await _projects.UpdateAsync(projectId, new ProjectDraft { Name = project.Name, Description = project.Description, IsArchived = isArchived }, cancellationToken);
             return true;
         }
         catch (Exception exception) when (IsReported(exception))
@@ -100,11 +103,11 @@ public sealed class WorkspaceEditor : IWorkspaceEditor
         }
     }
 
-    public async Task<bool> MoveProjectAsync(Guid projectId, int offset)
+    public async Task<bool> MoveProjectAsync(Guid projectId, int offset, CancellationToken cancellationToken = default)
     {
         try
         {
-            await _projects.MoveAsync(projectId, offset);
+            await _projects.MoveAsync(projectId, offset, cancellationToken);
             return true;
         }
         catch (Exception exception) when (IsReported(exception))
@@ -114,7 +117,7 @@ public sealed class WorkspaceEditor : IWorkspaceEditor
         }
     }
 
-    public async Task<bool> DeleteProjectAsync(ProjectOverview project)
+    public async Task<bool> DeleteProjectAsync(ProjectOverview project, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(project);
         try
@@ -123,12 +126,12 @@ public sealed class WorkspaceEditor : IWorkspaceEditor
                 project.Topics.Count,
                 project.Topics.Sum(topic => topic.OpenTasks + topic.ClosedTasks),
                 project.Topics.Sum(topic => topic.FollowUps));
-            if (!await _feedback.ConfirmAsync("Delete project", $"Delete project \"{project.Project.Name}\"?{goesWith} This cannot be undone.", "Delete"))
+            if (!await _feedback.ConfirmAsync("Delete project", $"Delete project \"{project.Project.Name}\"?{goesWith} This cannot be undone.", "Delete", cancellationToken))
             {
                 return false;
             }
 
-            await _projects.DeleteAsync(project.Project.Id);
+            await _projects.DeleteAsync(project.Project.Id, cancellationToken);
             return true;
         }
         catch (Exception exception) when (IsReported(exception))
@@ -138,12 +141,12 @@ public sealed class WorkspaceEditor : IWorkspaceEditor
         }
     }
 
-    public async Task<Guid?> CreateTopicAsync(Guid projectId)
+    public async Task<Guid?> CreateTopicAsync(Guid projectId, CancellationToken cancellationToken = default)
     {
         try
         {
             TopicEditorViewModel form = new();
-            form.Load(await _projects.GetAllAsync(includeArchived: true), null, projectId);
+            form.Load(await _projects.GetAllAsync(includeArchived: true, cancellationToken), null, projectId);
             Guid? created = null;
             await _dialogs.ShowAsync(
                 form,
@@ -151,9 +154,10 @@ public sealed class WorkspaceEditor : IWorkspaceEditor
                 "Create",
                 async () =>
                 {
-                    created = (await _topics.CreateAsync(form.ToDraft(isArchived: false))).Id;
+                    created = (await _topics.CreateAsync(form.ToDraft(isArchived: false), cancellationToken)).Id;
                     return true;
-                });
+                },
+                cancellationToken);
             return created;
         }
         catch (Exception exception) when (IsReported(exception))
@@ -163,27 +167,28 @@ public sealed class WorkspaceEditor : IWorkspaceEditor
         }
     }
 
-    public async Task<bool> EditTopicAsync(Guid topicId)
+    public async Task<bool> EditTopicAsync(Guid topicId, CancellationToken cancellationToken = default)
     {
         try
         {
-            if (await _topics.GetAsync(topicId) is not { } topic)
+            if (await _topics.GetAsync(topicId, cancellationToken) is not { } topic)
             {
                 _feedback.Error("The topic no longer exists.");
                 return false;
             }
 
             TopicEditorViewModel form = new();
-            form.Load(await _projects.GetAllAsync(includeArchived: true), topic, topic.ProjectId);
+            form.Load(await _projects.GetAllAsync(includeArchived: true, cancellationToken), topic, topic.ProjectId);
             return await _dialogs.ShowAsync(
                 form,
                 "Edit topic",
                 "Save",
                 async () =>
                 {
-                    await _topics.UpdateAsync(topicId, form.ToDraft(topic.IsArchived));
+                    await _topics.UpdateAsync(topicId, form.ToDraft(topic.IsArchived), cancellationToken);
                     return true;
-                });
+                },
+                cancellationToken);
         }
         catch (Exception exception) when (IsReported(exception))
         {
@@ -192,11 +197,11 @@ public sealed class WorkspaceEditor : IWorkspaceEditor
         }
     }
 
-    public async Task<bool> SetTopicArchivedAsync(Guid topicId, bool isArchived)
+    public async Task<bool> SetTopicArchivedAsync(Guid topicId, bool isArchived, CancellationToken cancellationToken = default)
     {
         try
         {
-            if (await _topics.GetAsync(topicId) is not { } topic)
+            if (await _topics.GetAsync(topicId, cancellationToken) is not { } topic)
             {
                 _feedback.Error("The topic no longer exists.");
                 return false;
@@ -204,7 +209,8 @@ public sealed class WorkspaceEditor : IWorkspaceEditor
 
             await _topics.UpdateAsync(
                 topicId,
-                new TopicDraft { ProjectId = topic.ProjectId, Name = topic.Name, Description = topic.Description, IsArchived = isArchived });
+                new TopicDraft { ProjectId = topic.ProjectId, Name = topic.Name, Description = topic.Description, IsArchived = isArchived },
+                cancellationToken);
             return true;
         }
         catch (Exception exception) when (IsReported(exception))
@@ -214,11 +220,11 @@ public sealed class WorkspaceEditor : IWorkspaceEditor
         }
     }
 
-    public async Task<bool> MoveTopicAsync(Guid topicId, int offset)
+    public async Task<bool> MoveTopicAsync(Guid topicId, int offset, CancellationToken cancellationToken = default)
     {
         try
         {
-            await _topics.MoveAsync(topicId, offset);
+            await _topics.MoveAsync(topicId, offset, cancellationToken);
             return true;
         }
         catch (Exception exception) when (IsReported(exception))
@@ -228,18 +234,18 @@ public sealed class WorkspaceEditor : IWorkspaceEditor
         }
     }
 
-    public async Task<bool> DeleteTopicAsync(TopicOverview topic)
+    public async Task<bool> DeleteTopicAsync(TopicOverview topic, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(topic);
         try
         {
             string goesWith = GoesWith(0, topic.OpenTasks + topic.ClosedTasks, topic.FollowUps);
-            if (!await _feedback.ConfirmAsync("Delete topic", $"Delete topic \"{topic.Topic.Name}\"?{goesWith} This cannot be undone.", "Delete"))
+            if (!await _feedback.ConfirmAsync("Delete topic", $"Delete topic \"{topic.Topic.Name}\"?{goesWith} This cannot be undone.", "Delete", cancellationToken))
             {
                 return false;
             }
 
-            await _topics.DeleteAsync(topic.Topic.Id);
+            await _topics.DeleteAsync(topic.Topic.Id, cancellationToken);
             return true;
         }
         catch (Exception exception) when (IsReported(exception))

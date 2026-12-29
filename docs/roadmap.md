@@ -135,7 +135,7 @@
 | CODE-REVIEW-1F06 | [Low] Silent stream and schema probes    | DONE   | docs/plan/CODE-REVIEW-1F06.md |
 | CODE-REVIEW-1BB7 | [Low] Start log lacks configuration      | DONE   | docs/plan/CODE-REVIEW-1BB7.md |
 | CODE-REVIEW-B113 | [Low] Raw exception text shown           | DONE   | docs/plan/CODE-REVIEW-B113.md |
-| CODE-REVIEW-52F4 | [Low] Desktop async without a token      | TODO   | docs/plan/CODE-REVIEW-52F4.md |
+| CODE-REVIEW-52F4 | [Low] Desktop async without a token      | DONE   | docs/plan/CODE-REVIEW-52F4.md |
 | CODE-REVIEW-02AD | [Low] Hand-written backing field         | TODO   | docs/plan/CODE-REVIEW-02AD.md |
 | CODE-REVIEW-3EEB | [Low] Lock tests wait 50 ms              | TODO   | docs/plan/CODE-REVIEW-3EEB.md |
 | CODE-REVIEW-9733 | [Low] Blocking test constructors         | TODO   | docs/plan/CODE-REVIEW-9733.md |

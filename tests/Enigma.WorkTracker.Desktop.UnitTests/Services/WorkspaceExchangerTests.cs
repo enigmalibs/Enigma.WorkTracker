@@ -23,10 +23,12 @@ public sealed class WorkspaceExchangerTests
 
     public WorkspaceExchangerTests() => _exchanger = new WorkspaceExchanger(_exchange, _dialogs, _picker, _feedback);
 
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
     [Fact]
     public async Task AnExport_WritesTheSelectionToTheChosenFile()
     {
-        await _exchanger.ExportAsync();
+        await _exchanger.ExportAsync(Ct);
 
         Assert.Equal(["Export"], _dialogs.Titles);
         Assert.Equal([("/data/work.export", 1)], _exchange.Exports);
@@ -39,7 +41,7 @@ public sealed class WorkspaceExchangerTests
         _picker.Choice = null;
         _dialogs.Presses = 2;
 
-        await _exchanger.ExportAsync();
+        await _exchanger.ExportAsync(Ct);
 
         Assert.Empty(_exchange.Exports);
         Assert.Empty(_feedback.Shown);
@@ -50,7 +52,7 @@ public sealed class WorkspaceExchangerTests
     {
         _exchange.Data = WorkspaceData.Empty;
 
-        await _exchanger.ExportAsync();
+        await _exchanger.ExportAsync(Ct);
 
         Assert.Empty(_dialogs.Titles);
         Assert.Equal([("Info", "There is nothing to export.")], _feedback.Shown);
@@ -62,7 +64,7 @@ public sealed class WorkspaceExchangerTests
         _exchange.Failure = new DomainValidationException("A name is too long.");
         _dialogs.Presses = 2;
 
-        await _exchanger.ExportAsync();
+        await _exchanger.ExportAsync(Ct);
 
         Assert.Equal([("Error", "The export failed: A name is too long.")], _feedback.Shown);
         Assert.Null(_dialogs.Form?.Error);
@@ -76,7 +78,7 @@ public sealed class WorkspaceExchangerTests
         _exchange.Existing = [.. _exchange.Data.Projects.Select(project => project.Id)];
         _feedback.Confirms = confirms;
 
-        Assert.Equal(confirms, await _exchanger.ImportAsync());
+        Assert.Equal(confirms, await _exchanger.ImportAsync(Ct));
 
         Assert.Equal(["Update existing items"], _feedback.Confirmations);
         Assert.Equal(confirms ? 1 : 0, _exchange.Imports);
@@ -87,7 +89,7 @@ public sealed class WorkspaceExchangerTests
     {
         _exchange.Failure = new DomainValidationException("The name is already used.");
 
-        Assert.False(await _exchanger.ImportAsync());
+        Assert.False(await _exchanger.ImportAsync(Ct));
 
         Assert.Equal("The name is already used.", _dialogs.Form?.Error);
         Assert.Empty(_feedback.Shown);
@@ -98,7 +100,7 @@ public sealed class WorkspaceExchangerTests
     {
         _exchange.Failure = new StorageException("disk full");
 
-        Assert.True(await _exchanger.ImportAsync());
+        Assert.True(await _exchanger.ImportAsync(Ct));
 
         Assert.Equal([("Error", "The import stopped: disk full. Import the file again to finish it.")], _feedback.Shown);
     }
@@ -108,7 +110,7 @@ public sealed class WorkspaceExchangerTests
     {
         _exchange.ReadFailure = new ExchangeFileException("not an export");
 
-        Assert.False(await _exchanger.ImportAsync());
+        Assert.False(await _exchanger.ImportAsync(Ct));
 
         Assert.Empty(_dialogs.Titles);
         Assert.Equal([("Error", "The file could not be imported: not an export")], _feedback.Shown);

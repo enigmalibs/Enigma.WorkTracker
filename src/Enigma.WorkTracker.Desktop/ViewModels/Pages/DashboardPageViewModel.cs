@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -26,6 +27,7 @@ public sealed class DashboardPageViewModel : ObservableObject, INavigationViewMo
     private readonly IUserFeedback _feedback;
     private IReadOnlyList<Reminder> _unfiltered = [];
     private bool _isVisible;
+    private CancellationTokenSource? _loading;
     private bool _updatingOptions;
 
     public DashboardPageViewModel(ReminderFeed feed, IPageNavigator navigator, AssistantLauncher assistant, IUserFeedback feedback)
@@ -156,20 +158,37 @@ public sealed class DashboardPageViewModel : ObservableObject, INavigationViewMo
     public Task<bool> OnDisappearingAsync()
     {
         _isVisible = false;
+        _loading?.Cancel();
         return Task.FromResult(true);
     }
 
+    /// <summary>Loads the reminders; it stops when the page is left, or when a newer load starts.</summary>
     private async Task ReloadAsync()
     {
+        _loading?.Cancel();
+        using CancellationTokenSource loading = new();
+        _loading = loading;
         IReadOnlyList<Reminder> reminders;
         try
         {
-            reminders = await _feed.LoadAsync();
+            reminders = await _feed.LoadAsync(loading.Token);
+            loading.Token.ThrowIfCancellationRequested();
+        }
+        catch (OperationCanceledException) when (loading.IsCancellationRequested)
+        {
+            return;
         }
         catch (Exception exception)
         {
             _feedback.Error("The reminders could not be loaded", exception);
             return;
+        }
+        finally
+        {
+            if (ReferenceEquals(_loading, loading))
+            {
+                _loading = null;
+            }
         }
 
         TodayText = _feed.Today.ToString("D", CultureInfo.CurrentCulture);

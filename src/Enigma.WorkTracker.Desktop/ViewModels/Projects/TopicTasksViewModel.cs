@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
+using System.Threading;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -115,7 +116,7 @@ public sealed class TopicTasksViewModel : ObservableObject
     public AsyncRelayCommand NewTaskCommand { get; }
 
     /// <summary>Lists the tasks of <paramref name="topicId"/>; a newer load started meanwhile wins.</summary>
-    public async Task LoadAsync(Guid topicId)
+    public async Task LoadAsync(Guid topicId, CancellationToken cancellationToken = default)
     {
         int version = ++_loadVersion;
         if (TopicId != topicId)
@@ -127,7 +128,7 @@ public sealed class TopicTasksViewModel : ObservableObject
         IReadOnlyList<TaskItem> tasks;
         try
         {
-            tasks = await _tasks.GetAllAsync(new TaskQuery { TopicId = topicId, IncludeClosed = true });
+            tasks = await _tasks.GetAllAsync(new TaskQuery { TopicId = topicId, IncludeClosed = true }, cancellationToken);
         }
         catch (StorageException exception)
         {

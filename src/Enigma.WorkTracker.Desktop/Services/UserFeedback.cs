@@ -1,5 +1,6 @@
 using System;
 using System.Threading.Tasks;
+using System.Threading;
 using Avalonia.Controls;
 using Avalonia.Media;
 using Enigma.Avalonia.Desktop.Controls.ContentDialog;
@@ -51,8 +52,9 @@ public sealed class UserFeedback : IUserFeedback
 
     private void ShowError(string message) => _messages.Show("Error", message, InfoBarSeverity.Error, null);
 
-    public async Task<bool> ConfirmAsync(string title, string message, string confirmText)
+    public async Task<bool> ConfirmAsync(string title, string message, string confirmText, CancellationToken cancellationToken = default)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         DialogResult result = await _dialogs.ShowAsync(dialog =>
         {
             dialog.Title = title;
@@ -64,9 +66,10 @@ public sealed class UserFeedback : IUserFeedback
         return result == DialogResult.Primary;
     }
 
-    public async Task<T> RunBusyAsync<T>(string message, Func<Task<T>> work)
+    public async Task<T> RunBusyAsync<T>(string message, Func<Task<T>> work, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(work);
+        cancellationToken.ThrowIfCancellationRequested();
         await _overlay.ShowAsync(new LoadingCard { Message = message });
         try
         {

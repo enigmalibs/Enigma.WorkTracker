@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Enigma.WorkTracker.Core.Domain;
+using Enigma.WorkTracker.Desktop.Services;
 
 namespace Enigma.WorkTracker.Desktop.ViewModels.Projects;
 
@@ -8,7 +9,7 @@ namespace Enigma.WorkTracker.Desktop.ViewModels.Projects;
 /// The fields a project and a topic share: a name and a markdown description, validated as they are typed,
 /// plus the error the service gave when it refused the last save.
 /// </summary>
-public abstract class NamedEditorViewModel : ObservableValidator
+public abstract class NamedEditorViewModel : ObservableValidator, IDialogForm
 {
     [Required(ErrorMessage = "The name is required.")]
     [MaxLength(DomainLimits.NameMaxLength, ErrorMessage = "The name must be at most {1:N0} characters.")]
@@ -54,6 +55,8 @@ public abstract class NamedEditorViewModel : ObservableValidator
 
     /// <summary>No validation error and a non-blank name.</summary>
     public virtual bool IsValid => !HasErrors && !string.IsNullOrWhiteSpace(Name);
+
+    bool IDialogForm.CanSubmit => IsValid;
 
     /// <summary>Copies the stored values; an empty name is left unset so that a new form opens without an error.</summary>
     protected void LoadValues(string name, string? description)

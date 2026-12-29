@@ -5,11 +5,12 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Enigma.WorkTracker.Core.Exchange;
 using Enigma.WorkTracker.Desktop.Presentation;
+using Enigma.WorkTracker.Desktop.Services;
 
 namespace Enigma.WorkTracker.Desktop.ViewModels.Exchange;
 
 /// <summary>The export or import dialog: the checkbox tree, a summary of the selection, and the last refusal.</summary>
-public sealed class ExchangeDialogViewModel : ObservableObject
+public sealed class ExchangeDialogViewModel : ObservableObject, IDialogForm
 {
     public ExchangeDialogViewModel(ExchangeTree tree)
     {
@@ -42,6 +43,8 @@ public sealed class ExchangeDialogViewModel : ObservableObject
 
     /// <summary>At least one item is selected.</summary>
     public bool HasSelection => Tree.CountSelected().Total > 0;
+
+    bool IDialogForm.CanSubmit => HasSelection;
 
     /// <summary>Why the last attempt was refused; shown above the tree when the dialog opens again.</summary>
     public string? Error

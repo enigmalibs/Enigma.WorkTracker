@@ -102,7 +102,7 @@
 | CODE-REVIEW-E85A | [Medium] Statics with state or process   | DONE        | docs/plan/CODE-REVIEW-E85A.md |
 | CODE-REVIEW-0252 | [Medium] Copy-pasted pages and dialogs   | IN PROGRESS | docs/plan/CODE-REVIEW-0252.md |
 | - PHASE01        | One debounced reloader                   | DONE        | (in CODE-REVIEW-0252.md)      |
-| - PHASE02        | One form-dialog helper                   | TODO        | (in CODE-REVIEW-0252.md)      |
+| - PHASE02        | One form-dialog helper                   | DONE        | (in CODE-REVIEW-0252.md)      |
 | - PHASE03        | One editor-page base                     | TODO        | (in CODE-REVIEW-0252.md)      |
 | CODE-REVIEW-4290 | [Medium] Failed page load not logged     | TODO        | docs/plan/CODE-REVIEW-4290.md |
 | CODE-REVIEW-AA03 | [Medium] ViewModels tied to Avalonia     | TODO        | docs/plan/CODE-REVIEW-AA03.md |

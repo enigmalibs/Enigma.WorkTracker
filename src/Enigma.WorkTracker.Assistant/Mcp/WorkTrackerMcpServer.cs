@@ -107,9 +107,14 @@ public sealed partial class WorkTrackerMcpServer : IHostedService, IAssistantEnd
             port = new Uri(app.Urls.First()).Port;
             Uri endpoint = new($"http://127.0.0.1:{port}{McpPath}");
 
-            Directory.CreateDirectory(_paths.AssistantDirectory);
+            // The file holds the token that opens the user's data: nobody else may read it, not even briefly.
+            OwnerOnly.CreateDirectory(_paths.AssistantDirectory);
             string configPath = Path.Combine(_paths.AssistantDirectory, ConfigFileName);
-            await File.WriteAllBytesAsync(configPath, BuildConfig(endpoint, token), cancellationToken).ConfigureAwait(false);
+            FileStream config = OwnerOnly.CreateFile(configPath);
+            await using (config.ConfigureAwait(false))
+            {
+                await config.WriteAsync(BuildConfig(endpoint, token), cancellationToken).ConfigureAwait(false);
+            }
 
             _app = app;
             Endpoint = endpoint;

@@ -53,6 +53,44 @@ public sealed class JsonAppSettingsStoreTests : IDisposable
     }
 
     [Fact]
+    public async Task Save_WritesAFile_OnlyTheOwnerCanOpen()
+    {
+        Assert.SkipWhen(OperatingSystem.IsWindows(), "Windows has no Unix file modes.");
+        WriteShared(_paths.SettingsFilePath, "{}");
+        WriteShared(_paths.SettingsFilePath + ".tmp", "left over by a crash");
+
+        await CreateStore().SaveAsync(new AppSettings(), TestContext.Current.CancellationToken);
+
+        Assert.Equal(OwnerFile, ModeOf(_paths.SettingsFilePath));
+    }
+
+    [Theory]
+    [InlineData("{}")]
+    [InlineData("{ this is not json")]
+    public void Load_ClosesAnExistingFile_ToOtherUsers(string content)
+    {
+        Assert.SkipWhen(OperatingSystem.IsWindows(), "Windows has no Unix file modes.");
+        WriteShared(_paths.SettingsFilePath, content);
+
+        CreateStore().Load();
+
+        Assert.Equal(OwnerFile, ModeOf(Assert.Single(Directory.GetFiles(_paths.RootDirectory, "settings.json*"))));
+    }
+
+    private const UnixFileMode OwnerFile = UnixFileMode.UserRead | UnixFileMode.UserWrite;
+
+    private static UnixFileMode ModeOf(string path) => OperatingSystem.IsWindows() ? UnixFileMode.None : File.GetUnixFileMode(path);
+
+    private static void WriteShared(string path, string content)
+    {
+        File.WriteAllText(path, content);
+        if (!OperatingSystem.IsWindows())
+        {
+            File.SetUnixFileMode(path, OwnerFile | UnixFileMode.GroupRead | UnixFileMode.OtherRead);
+        }
+    }
+
+    [Fact]
     public void Load_InvalidFile_IsRenamed_AndDefaultsAreUsed()
     {
         File.WriteAllText(_paths.SettingsFilePath, "{ this is not json");

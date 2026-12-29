@@ -1,6 +1,6 @@
 # CODE-REVIEW-9502 — [High] Secrets readable off Windows
 
-**Status:** TODO
+**Status:** DONE
 **Type:** CODE-REVIEW
 **Branch:** `review/code-review-9502-owner-only-files`
 **Run:** review/2026-12-29-solution-review-fixes

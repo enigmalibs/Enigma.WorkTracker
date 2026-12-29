@@ -72,6 +72,19 @@ public sealed class WorkTrackerMcpServerTests : IAsyncLifetime
     private static string TextOf(CallToolResult result) => Assert.IsType<TextContentBlock>(Assert.Single(result.Content)).Text;
 
     [Fact]
+    public async Task Start_WritesTheToken_WhereOnlyTheOwnerCanReadIt()
+    {
+        Assert.SkipWhen(OperatingSystem.IsWindows(), "Windows has no Unix file modes.");
+        string config = _server.McpConfigPath!;
+        await _server.StopAsync(Ct);
+        await File.WriteAllTextAsync(config, "left over by a crash", Ct);
+
+        await _server.StartAsync(Ct);
+
+        Assert.Equal(UnixFileMode.UserRead | UnixFileMode.UserWrite, OperatingSystem.IsWindows() ? UnixFileMode.None : File.GetUnixFileMode(config));
+    }
+
+    [Fact]
     public void Start_ListensOnLoopback_AndWritesTheConfigFile()
     {
         Assert.NotNull(_server.Endpoint);

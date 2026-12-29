@@ -24,7 +24,9 @@ public interface IAppPaths
     /// <summary><c>&lt;root&gt;/logs</c>.</summary>
     string LogsDirectory { get; }
 
-    /// <summary>Creates the root directory and its sub-directories when they are missing.</summary>
+    /// <summary>
+    /// Creates the root directory and its sub-directories when they are missing, for the current user only.
+    /// </summary>
     void EnsureCreated();
 }
 
@@ -34,7 +36,19 @@ public sealed class AppPaths : IAppPaths
     /// <summary>The environment variable that overrides the application home directory.</summary>
     public const string HomeEnvironmentVariable = "ENIGMA_WORKTRACKER_HOME";
 
+    private readonly bool _isDefaultRoot;
+
     public AppPaths(string rootDirectory)
+        : this(rootDirectory, isDefaultRoot: false)
+    {
+    }
+
+    /// <param name="rootDirectory">The application home directory.</param>
+    /// <param name="isDefaultRoot">
+    /// The application chose the root, so an existing one is closed to other users too. A root the user chose
+    /// may be shared on purpose and keeps its mode.
+    /// </param>
+    internal AppPaths(string rootDirectory, bool isDefaultRoot)
     {
         if (string.IsNullOrWhiteSpace(rootDirectory))
         {
@@ -42,6 +56,7 @@ public sealed class AppPaths : IAppPaths
         }
 
         RootDirectory = Path.GetFullPath(rootDirectory);
+        _isDefaultRoot = isDefaultRoot;
     }
 
     public string RootDirectory { get; }
@@ -69,15 +84,36 @@ public sealed class AppPaths : IAppPaths
         }
 
         string appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-        return new AppPaths(Path.Combine(appData, "Enigma.WorkTracker"));
+        return new AppPaths(Path.Combine(appData, "Enigma.WorkTracker"), isDefaultRoot: true);
     }
 
     public void EnsureCreated()
     {
-        Directory.CreateDirectory(RootDirectory);
-        Directory.CreateDirectory(DefaultDataDirectory);
-        Directory.CreateDirectory(AssistantDirectory);
-        Directory.CreateDirectory(FilesDirectory);
-        Directory.CreateDirectory(LogsDirectory);
+        foreach (string directory in (string[])[RootDirectory, DefaultDataDirectory, AssistantDirectory, FilesDirectory, LogsDirectory])
+        {
+            OwnerOnly.CreateDirectory(directory);
+            if (_isDefaultRoot)
+            {
+                TryRestrict(directory);
+            }
+        }
+    }
+
+    // Not reported: the log is one of these folders and is not open yet. The files that hold secrets are
+    // restricted one by one, and that is logged.
+    private static void TryRestrict(string directory)
+    {
+        try
+        {
+            OwnerOnly.RestrictDirectory(directory);
+        }
+        catch (IOException)
+        {
+            // A file system without modes.
+        }
+        catch (UnauthorizedAccessException)
+        {
+            // The folder belongs to another user.
+        }
     }
 }

@@ -149,7 +149,7 @@ Choose where the data is kept in Settings › Storage.
 - **PostgreSQL, SQL Server and MySQL**: the database must exist. Enigma Work Tracker creates its tables. A database created by an earlier version is upgraded when the app starts.
 - **The connection string** is saved in `settings.json`:
   - on Windows, encrypted for the current Windows user (DPAPI);
-  - elsewhere, in plain text.
+  - elsewhere, in plain text, in a file only your account can open.
 
   An encrypted value cannot be read by another user or on another system: enter it again there.
 - **Switching storage**:
@@ -207,7 +207,7 @@ Open it with the button on the right edge of the window or `Ctrl+Shift+A`, or wi
 The choice is used from the next message. Claude Code is needed in both cases. About the key:
 - It is saved in `settings.json`:
   - on Windows, encrypted for the current Windows user (DPAPI);
-  - elsewhere, in plain text.
+  - elsewhere, in plain text, in a file only your account can open.
 - It is never shown again. Enter another one to replace it, or press **Remove**.
 - It is given to Claude Code as the `ANTHROPIC_API_KEY` variable of that process only. It is never on a command line or in the log.
 - Only the key entered in Settings is used. An `ANTHROPIC_API_KEY` in your own environment is ignored, and so are `ANTHROPIC_AUTH_TOKEN`, `ANTHROPIC_BASE_URL` and the Bedrock, Vertex and Foundry switches.

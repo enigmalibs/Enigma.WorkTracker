@@ -65,7 +65,8 @@ public sealed partial class HeadlessBrowserPdfConverter : IHtmlToPdfConverter
         Directory.CreateDirectory(profile);
         try
         {
-            await using (HtmlPageServer server = new(htmlPath))
+            HtmlPageServer server = new(htmlPath);
+            await using (server.ConfigureAwait(false))
             {
                 Uri page = await server.StartAsync(cancellationToken).ConfigureAwait(false);
                 ProcessSpec spec = new(browser, BuildArguments(page, partial, profile), profile, [], StandardInput: null);

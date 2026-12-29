@@ -85,7 +85,7 @@
 | - PHASE04        | Panel texts, refused key, README         | DONE   | (in FEATURE-74D7.md)          |
 | FEATURE-6294     | Release 2.1.0                            | DONE   | docs/plan/FEATURE-6294.md     |
 | CODE-REVIEW-6203 | [High] PDF tool reads files and network  | DONE   | docs/plan/CODE-REVIEW-6203.md |
-| CODE-REVIEW-9502 | [High] Secrets readable off Windows      | TODO   | docs/plan/CODE-REVIEW-9502.md |
+| CODE-REVIEW-9502 | [High] Secrets readable off Windows      | DONE   | docs/plan/CODE-REVIEW-9502.md |
 | CODE-REVIEW-948A | [High] Desktop project has no tests      | TODO   | docs/plan/CODE-REVIEW-948A.md |
 | - PHASE01        | Test project and the pure functions      | TODO   | (in CODE-REVIEW-948A.md)      |
 | - PHASE02        | Forms and settings ViewModels            | TODO   | (in CODE-REVIEW-948A.md)      |

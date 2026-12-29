@@ -84,13 +84,13 @@ public static class ServiceCollectionExtensions
             services.AddTransient<SettingsPageView>();
             services.AddSingleton<SettingsPageViewModel>();
 
-            services.AddSingleton<AppearanceSettingsViewModel>();
-            services.AddSingleton<StorageSettingsViewModel>();
-            services.AddSingleton<ReminderSettingsViewModel>();
-            services.AddSingleton<AssistantSettingsViewModel>();
-            services.AddSingleton<AssistantSignInSettingsViewModel>();
-            services.AddSingleton<AssistantFileAccessSettingsViewModel>();
-            services.AddSingleton<SettingsSections>();
+            // The order of the cards on the Settings page.
+            services.AddSingleton<ISettingsSection, AppearanceSettingsViewModel>();
+            services.AddSingleton<ISettingsSection, StorageSettingsViewModel>();
+            services.AddSingleton<ISettingsSection, ReminderSettingsViewModel>();
+            services.AddSingleton<ISettingsSection, AssistantSettingsViewModel>();
+            services.AddSingleton<ISettingsSection, AssistantSignInSettingsViewModel>();
+            services.AddSingleton<ISettingsSection, AssistantFileAccessSettingsViewModel>();
             return services;
         }
     }

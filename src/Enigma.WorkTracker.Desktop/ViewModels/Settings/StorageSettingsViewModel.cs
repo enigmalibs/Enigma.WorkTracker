@@ -21,7 +21,7 @@ public sealed record StorageProviderOption(StorageProviderKind Kind, string Labe
 /// The Storage section of the Settings page: choose, test and apply a storage for the next start. The saved
 /// connection string never travels back to the view: the box holds only what the user types.
 /// </summary>
-public sealed class StorageSettingsViewModel : ObservableObject
+public sealed class StorageSettingsViewModel : ObservableObject, ISettingsSection
 {
     private const string EnterConnectionString = "Enter a connection string.";
 

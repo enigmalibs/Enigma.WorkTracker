@@ -8,7 +8,7 @@ using Enigma.WorkTracker.Desktop.Services;
 namespace Enigma.WorkTracker.Desktop.ViewModels.Settings;
 
 /// <summary>The Appearance section of the Settings page: the theme, applied and saved at once.</summary>
-public sealed class AppearanceSettingsViewModel : ObservableObject
+public sealed class AppearanceSettingsViewModel : ObservableObject, ISettingsSection
 {
     private readonly IAppSettingsStore _settings;
     private readonly IThemeService _theme;

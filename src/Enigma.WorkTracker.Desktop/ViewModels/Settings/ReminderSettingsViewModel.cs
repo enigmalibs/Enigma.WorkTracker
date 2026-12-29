@@ -8,7 +8,7 @@ using Enigma.WorkTracker.Desktop.Services;
 namespace Enigma.WorkTracker.Desktop.ViewModels.Settings;
 
 /// <summary>The reminder thresholds. A valid change is saved at once; the Dashboard uses it at its next load.</summary>
-public sealed class ReminderSettingsViewModel : ObservableValidator
+public sealed class ReminderSettingsViewModel : ObservableValidator, ISettingsSection
 {
     private readonly IAppSettingsStore _settings;
     private readonly IUserFeedback _feedback;

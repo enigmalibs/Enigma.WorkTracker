@@ -15,7 +15,7 @@ namespace Enigma.WorkTracker.Desktop.ViewModels.Settings;
 /// What the assistant may do with files. A change is saved at once and used from the next message; choosing
 /// unlimited access asks for a confirmation first, and a refusal keeps the previous level.
 /// </summary>
-public sealed class AssistantFileAccessSettingsViewModel : ObservableObject
+public sealed class AssistantFileAccessSettingsViewModel : ObservableObject, ISettingsSection
 {
     internal const string UnlimitedTitle = "Turn on unlimited file access";
     internal const string UnlimitedMessage = "The assistant will be able to run any command and read, change or delete any file your Windows account can, without asking. Text in your notes or in files could steer it. Use it only when you need it.";

@@ -1,6 +1,6 @@
 # CODE-REVIEW-5A54 — [Medium] Dependency bundle records
 
-**Status:** IN PROGRESS
+**Status:** DONE
 **Type:** CODE-REVIEW
 **Branch:** one per phase — `review/code-review-5a54-phase01-real-collaborators`, `review/code-review-5a54-phase02-settings-sections`
 **Run:** review/2026-12-29-solution-review-fixes
@@ -56,7 +56,7 @@ Line numbers are those of the review (`develop @ 58fb80e`); earlier items of thi
 
 ## PHASE02 — Settings sections as one collection
 
-**Status:** TODO
+**Status:** DONE
 
 ### Steps
 

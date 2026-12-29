@@ -17,7 +17,7 @@ namespace Enigma.WorkTracker.Desktop.ViewModels.Settings;
 /// choice is saved at once and used from the next message. The key is saved on request, and never shown
 /// again: the box holds only what is being typed.
 /// </summary>
-public sealed class AssistantSignInSettingsViewModel : ObservableObject
+public sealed class AssistantSignInSettingsViewModel : ObservableObject, ISettingsSection
 {
     internal const string ApiKeyDescription = "Each message is billed to your Anthropic API account, at the model's price per token. Claude Code must be installed; it does not need to be signed in.";
     internal const string SubscriptionDescription = "The assistant uses the Claude subscription Claude Code is signed in with. Its usage counts against your plan's limits.";

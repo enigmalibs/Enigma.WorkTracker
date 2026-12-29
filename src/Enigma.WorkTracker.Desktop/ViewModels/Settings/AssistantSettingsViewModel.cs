@@ -16,7 +16,7 @@ namespace Enigma.WorkTracker.Desktop.ViewModels.Settings;
 /// Claude Code's state for the chosen sign-in, the model and the executable. Changes are saved at once and
 /// used from the next message.
 /// </summary>
-public sealed class AssistantSettingsViewModel : ObservableObject
+public sealed class AssistantSettingsViewModel : ObservableObject, ISettingsSection
 {
     internal const string NotInstalledText = "Claude Code was not found. Install it, then press Refresh.";
     internal const string SignedOutText = "Claude Code is installed but not signed in. Open a terminal, run \"claude\", then \"/login\" and choose your Claude subscription. Or choose the API key under Assistant sign-in.";

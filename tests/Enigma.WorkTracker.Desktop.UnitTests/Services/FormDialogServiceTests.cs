@@ -9,7 +9,6 @@ using Enigma.WorkTracker.Core.Domain;
 using Enigma.WorkTracker.Desktop.Services;
 using Enigma.WorkTracker.Desktop.UnitTests.Headless;
 using Enigma.WorkTracker.Desktop.ViewModels.Projects;
-using Enigma.WorkTracker.Desktop.Views.Projects;
 using Xunit;
 
 namespace Enigma.WorkTracker.Desktop.UnitTests.Services;
@@ -86,7 +85,7 @@ public sealed class FormDialogServiceTests
     private Task<bool> Show(HeadlessShell shell, Func<Task<bool>> submit)
     {
         _form.Load(null);
-        return new FormDialogService(shell.Get<IContentDialogService>()).ShowAsync(_form, new ProjectEditorView { DataContext = _form }, "New project", "Create", submit);
+        return new FormDialogService(shell.Get<IContentDialogService>(), new DialogViewFactory()).ShowAsync(_form, "New project", "Create", submit);
     }
 
     private static async Task PressAsync(HeadlessShell shell, string text)

@@ -10,4 +10,13 @@ public interface IPathPicker
 
     /// <summary>The SQLite database: an existing one, or the name of a new one.</summary>
     Task<string?> PickSqliteFileAsync();
+
+    /// <summary>The Claude Code executable.</summary>
+    Task<string?> PickClaudeExecutableAsync();
+
+    /// <summary>Where to write an export, <paramref name="suggestedName"/> (without extension) offered as its name.</summary>
+    Task<string?> PickExportTargetAsync(string suggestedName);
+
+    /// <summary>An export file to import.</summary>
+    Task<string?> PickImportFileAsync();
 }

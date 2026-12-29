@@ -49,6 +49,7 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<StartupService>();
             services.AddSingleton<ReminderInvalidation>();
             services.AddSingleton<ReminderFeed>();
+            services.AddSingleton<IDialogViewFactory, DialogViewFactory>();
             services.AddSingleton<IFormDialogService, FormDialogService>();
             services.AddSingleton<IWorkspaceEditor, WorkspaceEditor>();
             services.AddSingleton<IWorkspaceExchanger, WorkspaceExchanger>();

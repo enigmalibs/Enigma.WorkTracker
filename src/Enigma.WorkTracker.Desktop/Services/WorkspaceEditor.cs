@@ -7,7 +7,6 @@ using Enigma.WorkTracker.Core.Domain;
 using Enigma.WorkTracker.Core.Services;
 using Enigma.WorkTracker.Core.Storage;
 using Enigma.WorkTracker.Desktop.ViewModels.Projects;
-using Enigma.WorkTracker.Desktop.Views.Projects;
 
 namespace Enigma.WorkTracker.Desktop.Services;
 
@@ -36,7 +35,6 @@ public sealed class WorkspaceEditor : IWorkspaceEditor
             Guid? created = null;
             await _dialogs.ShowAsync(
                 form,
-                new ProjectEditorView { DataContext = form },
                 "New project",
                 "Create",
                 async () =>
@@ -67,7 +65,6 @@ public sealed class WorkspaceEditor : IWorkspaceEditor
             form.Load(project);
             return await _dialogs.ShowAsync(
                 form,
-                new ProjectEditorView { DataContext = form },
                 "Edit project",
                 "Save",
                 async () =>
@@ -150,7 +147,6 @@ public sealed class WorkspaceEditor : IWorkspaceEditor
             Guid? created = null;
             await _dialogs.ShowAsync(
                 form,
-                new TopicEditorView { DataContext = form },
                 "New topic",
                 "Create",
                 async () =>
@@ -181,7 +177,6 @@ public sealed class WorkspaceEditor : IWorkspaceEditor
             form.Load(await _projects.GetAllAsync(includeArchived: true), topic, topic.ProjectId);
             return await _dialogs.ShowAsync(
                 form,
-                new TopicEditorView { DataContext = form },
                 "Edit topic",
                 "Save",
                 async () =>

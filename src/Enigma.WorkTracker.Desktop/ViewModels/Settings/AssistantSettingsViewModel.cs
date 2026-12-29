@@ -2,10 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Avalonia.Platform.Storage;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Enigma.Avalonia.Desktop.Services;
 using Enigma.WorkTracker.Assistant.Cli;
 using Enigma.WorkTracker.Core.Diagnostics;
 using Enigma.WorkTracker.Core.Settings;
@@ -27,17 +25,17 @@ public sealed class AssistantSettingsViewModel : ObservableObject
 
     private readonly IClaudeCliStatusService _status;
     private readonly UiSettings _settings;
-    private readonly IFileDialogService _files;
+    private readonly IPathPicker _picker;
     private readonly IUserFeedback _feedback;
     private bool _loading;
     private bool _refreshAgain;
     private (AssistantAuthentication Authentication, string? ApiKey) _signIn;
 
-    public AssistantSettingsViewModel(IClaudeCliStatusService status, UiSettings settings, IFileDialogService files, IUserFeedback feedback)
+    public AssistantSettingsViewModel(IClaudeCliStatusService status, UiSettings settings, IPathPicker picker, IUserFeedback feedback)
     {
         _status = status;
         _settings = settings;
-        _files = files;
+        _picker = picker;
         _feedback = feedback;
 
         AssistantSettings current = settings.Current.Assistant;
@@ -193,10 +191,7 @@ public sealed class AssistantSettingsViewModel : ObservableObject
 
     private async Task OnBrowseAsync()
     {
-        IEnumerable<string> picked = await _files.ShowOpenFileDialogAsync(
-            title: "Choose the Claude Code executable",
-            fileTypeFilter: OperatingSystem.IsWindows() ? [new FilePickerFileType("Programs") { Patterns = ["*.exe"] }] : null);
-        if (picked.FirstOrDefault() is { } path)
+        if (await _picker.PickClaudeExecutableAsync() is { } path)
         {
             ExecutablePath = path;
             await OnRefreshStatusAsync();

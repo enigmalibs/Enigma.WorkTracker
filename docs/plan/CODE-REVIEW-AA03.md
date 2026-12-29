@@ -70,7 +70,7 @@ Line numbers are those of the review (`develop @ 58fb80e`); earlier items of thi
 
 ## PHASE02 — Icons, file types and dialog views
 
-**Status:** TODO
+**Status:** DONE
 
 ### Steps
 

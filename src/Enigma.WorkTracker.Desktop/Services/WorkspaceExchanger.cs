@@ -1,16 +1,11 @@
 using System;
-using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using System.Threading.Tasks;
-using Avalonia.Platform.Storage;
-using Enigma.Avalonia.Desktop.Services;
 using Enigma.WorkTracker.Core.Domain;
 using Enigma.WorkTracker.Core.Exchange;
 using Enigma.WorkTracker.Core.Storage;
 using Enigma.WorkTracker.Desktop.Presentation;
 using Enigma.WorkTracker.Desktop.ViewModels.Exchange;
-using Enigma.WorkTracker.Desktop.Views.Exchange;
 
 namespace Enigma.WorkTracker.Desktop.Services;
 
@@ -20,18 +15,16 @@ namespace Enigma.WorkTracker.Desktop.Services;
 /// </summary>
 public sealed class WorkspaceExchanger : IWorkspaceExchanger
 {
-    private static readonly FilePickerFileType ExportFileType = new("Enigma Work Tracker export") { Patterns = ["*." + ExchangeFormat.FileExtension] };
-
     private readonly IWorkspaceExchangeService _exchange;
     private readonly IFormDialogService _dialogs;
-    private readonly IFileDialogService _files;
+    private readonly IPathPicker _picker;
     private readonly IUserFeedback _feedback;
 
-    public WorkspaceExchanger(IWorkspaceExchangeService exchange, IFormDialogService dialogs, IFileDialogService files, IUserFeedback feedback)
+    public WorkspaceExchanger(IWorkspaceExchangeService exchange, IFormDialogService dialogs, IPathPicker picker, IUserFeedback feedback)
     {
         _exchange = exchange;
         _dialogs = dialogs;
-        _files = files;
+        _picker = picker;
         _feedback = feedback;
     }
 
@@ -48,9 +41,7 @@ public sealed class WorkspaceExchanger : IWorkspaceExchanger
 
             ExchangeTree tree = ExchangeTree.Build(workspace);
             ExchangeDialogViewModel form = new(tree);
-            ExchangeDialogView view = new() { DataContext = form };
-
-            await _dialogs.ShowAsync(form, view, "Export", "Export", () => ExportSelectedAsync(tree));
+            await _dialogs.ShowAsync(form, "Export", "Export", () => ExportSelectedAsync(tree));
         }
         catch (Exception exception) when (exception is ExchangeFileException or StorageException)
         {
@@ -62,11 +53,7 @@ public sealed class WorkspaceExchanger : IWorkspaceExchanger
     {
         try
         {
-            IEnumerable<string> picked = await _files.ShowOpenFileDialogAsync(
-                title: "Import from",
-                fileTypeFilter: [ExportFileType, FilePickerFileTypes.All]);
-            string? path = picked.FirstOrDefault();
-            if (path is null)
+            if (await _picker.PickImportFileAsync() is not { } path)
             {
                 return false;
             }
@@ -80,9 +67,7 @@ public sealed class WorkspaceExchanger : IWorkspaceExchanger
 
             ExchangeTree tree = ExchangeTree.Build(file.Data, file.ExistingIds);
             ExchangeDialogViewModel form = new(tree);
-            ExchangeDialogView view = new() { DataContext = form };
-
-            return await _dialogs.ShowAsync(form, view, "Import", "Import", () => ImportSelectedAsync(tree));
+            return await _dialogs.ShowAsync(form, "Import", "Import", () => ImportSelectedAsync(tree));
         }
         catch (ExchangeFileException exception)
         {
@@ -100,12 +85,7 @@ public sealed class WorkspaceExchanger : IWorkspaceExchanger
     /// <summary>False when the picker was cancelled: the dialog shows again, the selection kept.</summary>
     private async Task<bool> ExportSelectedAsync(ExchangeTree tree)
     {
-        string? path = await _files.ShowSaveFileDialogAsync(
-            title: "Export to",
-            suggestedFileName: $"enigma-work-tracker-{DateTime.Today:yyyy-MM-dd}",
-            defaultExtension: ExchangeFormat.FileExtension,
-            fileTypeChoices: [ExportFileType]);
-        if (path is null)
+        if (await _picker.PickExportTargetAsync($"enigma-work-tracker-{DateTime.Today:yyyy-MM-dd}") is not { } path)
         {
             return false;
         }

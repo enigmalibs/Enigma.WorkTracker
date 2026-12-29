@@ -1,9 +1,9 @@
 using System;
 using System.Globalization;
 using System.Threading.Tasks;
-using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Enigma.Icons.Phosphor;
 using Enigma.WorkTracker.Core.Domain;
 using Enigma.WorkTracker.Desktop.Presentation;
 
@@ -28,7 +28,7 @@ public sealed class FollowUpCardViewModel : ObservableObject
         ArgumentNullException.ThrowIfNull(actions);
         Id = followUp.Id;
         Title = followUp.Title;
-        KindGeometry = KindIcons.GeometryOf(followUp.Kind);
+        KindIcon = KindIcons.IconOf(followUp.Kind);
         KindLabel = DisplayText.Label(followUp.Kind);
         DateText = FollowUpDate.Format(followUp.OccurredAt, followUp.Precision, CultureInfo.CurrentCulture);
         _description = followUp.Description;
@@ -45,8 +45,7 @@ public sealed class FollowUpCardViewModel : ObservableObject
 
     public string Title { get; }
 
-    /// <summary>The kind's icon, for the card's <c>IconData</c>.</summary>
-    public Geometry KindGeometry { get; }
+    public PhosphorIcon KindIcon { get; }
 
     public string KindLabel { get; }
 

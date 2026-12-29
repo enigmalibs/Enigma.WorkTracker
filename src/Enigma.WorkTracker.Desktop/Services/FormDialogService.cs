@@ -12,15 +12,22 @@ namespace Enigma.WorkTracker.Desktop.Services;
 public sealed class FormDialogService : IFormDialogService
 {
     private readonly IContentDialogService _dialogs;
+    private readonly IDialogViewFactory _views;
 
-    public FormDialogService(IContentDialogService dialogs) => _dialogs = dialogs;
+    public FormDialogService(IContentDialogService dialogs, IDialogViewFactory views)
+    {
+        _dialogs = dialogs;
+        _views = views;
+    }
 
-    public async Task<bool> ShowAsync(IDialogForm form, Control view, string title, string submitText, Func<Task<bool>> submit)
+    public async Task<bool> ShowAsync(IDialogForm form, string title, string submitText, Func<Task<bool>> submit)
     {
         ArgumentNullException.ThrowIfNull(form);
         ArgumentNullException.ThrowIfNull(submit);
 
-        // The dialog closes on its primary button whatever happens next, so each attempt shows it again.
+        // The dialog closes on its primary button whatever happens next, so each attempt shows it again: the same
+        // view, which keeps what the user expanded or scrolled to.
+        Control view = _views.Create(form);
         while (await ShowOnceAsync(form, view, title, submitText) == DialogResult.Primary)
         {
             try

@@ -1,8 +1,8 @@
 using System.Threading.Tasks;
+using Avalonia.Controls;
 using Enigma.Avalonia.Desktop.Controls.ContentDialog;
 using Enigma.Avalonia.Desktop.Services;
 using Enigma.WorkTracker.Desktop.ViewModels.Dialogs;
-using Enigma.WorkTracker.Desktop.Views.Dialogs;
 
 namespace Enigma.WorkTracker.Desktop.Services;
 
@@ -10,15 +10,17 @@ namespace Enigma.WorkTracker.Desktop.Services;
 public sealed class AboutDialogService : IAboutDialogService
 {
     private readonly IContentDialogService _dialogs;
+    private readonly IDialogViewFactory _views;
 
-    public AboutDialogService(IContentDialogService dialogs)
+    public AboutDialogService(IContentDialogService dialogs, IDialogViewFactory views)
     {
         _dialogs = dialogs;
+        _views = views;
     }
 
     public async Task ShowAsync()
     {
-        AboutView view = new() { DataContext = new AboutViewModel() };
+        Control view = _views.Create(new AboutViewModel());
 
         await _dialogs.ShowAsync(dialog =>
         {

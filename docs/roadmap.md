@@ -107,7 +107,7 @@
 | CODE-REVIEW-4290 | [Medium] Failed page load not logged     | DONE        | docs/plan/CODE-REVIEW-4290.md |
 | CODE-REVIEW-AA03 | [Medium] ViewModels tied to Avalonia     | IN PROGRESS | docs/plan/CODE-REVIEW-AA03.md |
 | - PHASE01        | UI dispatcher and timer abstractions     | DONE        | (in CODE-REVIEW-AA03.md)      |
-| - PHASE02        | Icons, file types and dialog views       | TODO        | (in CODE-REVIEW-AA03.md)      |
+| - PHASE02        | Icons, file types and dialog views       | DONE        | (in CODE-REVIEW-AA03.md)      |
 | - PHASE03        | Tests of the page ViewModels             | TODO        | (in CODE-REVIEW-AA03.md)      |
 | CODE-REVIEW-959F | [Medium] Services know page ViewModels   | TODO        | docs/plan/CODE-REVIEW-959F.md |
 | CODE-REVIEW-5A54 | [Medium] Dependency bundle records       | TODO        | docs/plan/CODE-REVIEW-5A54.md |

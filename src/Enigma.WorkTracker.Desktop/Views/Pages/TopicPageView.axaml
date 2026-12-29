@@ -103,7 +103,7 @@
                     <!-- A click anywhere opens the task; a right click, or the menu key, opens its menu. -->
                     <controls:WorkCard Margin="0,0,0,6"
                                        Header="{Binding Title}"
-                                       IconData="{Binding KindGeometry}"
+                                       IconData="{Binding KindIcon, Converter={StaticResource IconGeometry}}"
                                        Command="{Binding EditCommand}"
                                        Classes.muted="{Binding IsClosed}"
                                        AutomationProperties.Name="{Binding AutomationName}">
@@ -243,7 +243,7 @@
                     <enigma:SettingsCardExpander Margin="0,0,0,8"
                                                  Header="{Binding HeaderText}"
                                                  Description="{Binding PreviewText}"
-                                                 IconData="{Binding KindGeometry}"
+                                                 IconData="{Binding KindIcon, Converter={StaticResource IconGeometry}}"
                                                  IsExpanded="{Binding IsExpanded, Mode=TwoWay}"
                                                  AutomationProperties.Name="{Binding AutomationName}">
                       <enigma:SettingsCardExpander.ContextMenu>

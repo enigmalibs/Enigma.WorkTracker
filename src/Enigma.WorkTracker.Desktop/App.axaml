@@ -1,5 +1,6 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:presentation="using:Enigma.WorkTracker.Desktop.Presentation"
              x:Class="Enigma.WorkTracker.Desktop.App">
   <Application.Styles>
     <FluentTheme />
@@ -12,6 +13,7 @@
         <ResourceInclude Source="avares://Enigma.WorkTracker.Desktop/Styles/AppColors.axaml" />
         <ResourceInclude Source="avares://Enigma.WorkTracker.Desktop/Styles/WorkCard.axaml" />
       </ResourceDictionary.MergedDictionaries>
+      <presentation:IconGeometryConverter x:Key="IconGeometry" />
     </ResourceDictionary>
   </Application.Resources>
 </Application>

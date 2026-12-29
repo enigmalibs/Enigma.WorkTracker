@@ -32,7 +32,7 @@ public sealed class TaskEditorViewModel : ObservableValidator
     }
 
     [Required(ErrorMessage = "The title is required.")]
-    [MaxLength(200, ErrorMessage = "The title must be at most 200 characters.")]
+    [MaxLength(DomainLimits.TitleMaxLength, ErrorMessage = "The title must be at most {1:N0} characters.")]
     public string Title
     {
         get;

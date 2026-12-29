@@ -98,7 +98,7 @@
 | - PHASE01        | One exchange node class per kind         | DONE   | (in CODE-REVIEW-E98F.md)      |
 | - PHASE02        | Workspace nodes own their actions        | DONE   | (in CODE-REVIEW-E98F.md)      |
 | CODE-REVIEW-8060 | [Medium] Unexplained ! operators         | DONE   | docs/plan/CODE-REVIEW-8060.md |
-| CODE-REVIEW-B51A | [Medium] Length limits written 3 times   | TODO   | docs/plan/CODE-REVIEW-B51A.md |
+| CODE-REVIEW-B51A | [Medium] Length limits written 3 times   | DONE   | docs/plan/CODE-REVIEW-B51A.md |
 | CODE-REVIEW-E85A | [Medium] Statics with state or process   | TODO   | docs/plan/CODE-REVIEW-E85A.md |
 | CODE-REVIEW-0252 | [Medium] Copy-pasted pages and dialogs   | TODO   | docs/plan/CODE-REVIEW-0252.md |
 | - PHASE01        | One debounced reloader                   | TODO   | (in CODE-REVIEW-0252.md)      |

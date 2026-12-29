@@ -162,7 +162,7 @@ public sealed class FollowUpService : IFollowUpService
             string body = (existing.Description ?? string.Empty).TrimEnd('\r', '\n');
             string description = body.Length == 0 ? markdown : body + "\n\n" + markdown;
             List<string> errors = [];
-            DomainRules.RequireLength(errors, "The description", description, DomainRules.FollowUpDescriptionMaxLength, required: false);
+            DomainRules.RequireLength(errors, "The description", description, DomainLimits.FollowUpDescriptionMaxLength, required: false);
             if (errors.Count > 0)
             {
                 throw new DomainValidationException(errors);
@@ -255,8 +255,8 @@ public sealed class FollowUpService : IFollowUpService
         };
 
         List<string> errors = [];
-        DomainRules.RequireLength(errors, "The title", clean.Title, DomainRules.TitleMaxLength, required: true);
-        DomainRules.RequireLength(errors, "The description", clean.Description, DomainRules.FollowUpDescriptionMaxLength, required: false);
+        DomainRules.RequireLength(errors, "The title", clean.Title, DomainLimits.TitleMaxLength, required: true);
+        DomainRules.RequireLength(errors, "The description", clean.Description, DomainLimits.FollowUpDescriptionMaxLength, required: false);
         if (!Enum.IsDefined(clean.Precision))
         {
             errors.Add("The date precision is not valid.");
@@ -267,9 +267,9 @@ public sealed class FollowUpService : IFollowUpService
             errors.Add("The kind is not valid.");
         }
 
-        if (clean.OccurredAt.Year is < DomainRules.MinFollowUpYear or > DomainRules.MaxFollowUpYear)
+        if (clean.OccurredAt.Year is < DomainLimits.MinFollowUpYear or > DomainLimits.MaxFollowUpYear)
         {
-            errors.Add(string.Create(CultureInfo.InvariantCulture, $"The date must be between {DomainRules.MinFollowUpYear} and {DomainRules.MaxFollowUpYear}."));
+            errors.Add(string.Create(CultureInfo.InvariantCulture, $"The date must be between {DomainLimits.MinFollowUpYear} and {DomainLimits.MaxFollowUpYear}."));
         }
 
         if (await _store.Topics.GetAsync(clean.TopicId, cancellationToken).ConfigureAwait(false) is null)

@@ -195,8 +195,8 @@ public sealed class ProjectService : IProjectService
         string name = draft.Name?.Trim() ?? string.Empty;
         string? description = DomainRules.BlankToNull(draft.Description);
         List<string> errors = [];
-        DomainRules.RequireLength(errors, "The project name", name, DomainRules.NameMaxLength, required: true);
-        DomainRules.RequireLength(errors, "The description", description, DomainRules.DescriptionMaxLength, required: false);
+        DomainRules.RequireLength(errors, "The project name", name, DomainLimits.NameMaxLength, required: true);
+        DomainRules.RequireLength(errors, "The description", description, DomainLimits.DescriptionMaxLength, required: false);
         if (name.Length > 0
             && all.Any(p => p.Id != exceptId && string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase)))
         {

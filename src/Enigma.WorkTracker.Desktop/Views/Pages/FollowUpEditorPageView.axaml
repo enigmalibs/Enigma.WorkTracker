@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:domain="using:Enigma.WorkTracker.Core.Domain"
              xmlns:vm="using:Enigma.WorkTracker.Desktop.ViewModels.Pages"
              xmlns:controls="using:Enigma.WorkTracker.Desktop.Controls"
              xmlns:editors="using:Enigma.Avalonia.Desktop.Controls.Editors"
@@ -46,7 +47,7 @@
       <editors:TextEditor x:Name="TitleEditor"
                           Title="Title"
                           Text="{Binding Form.Title, Mode=TwoWay}"
-                          MaxLength="200"
+                          MaxLength="{x:Static domain:DomainLimits.TitleMaxLength}"
                           PlaceholderText="What happened?" />
       <StackPanel Spacing="4">
         <TextBlock Classes="caption" Text="Kind" />

@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using CommunityToolkit.Mvvm.ComponentModel;
+using Enigma.WorkTracker.Core.Domain;
 
 namespace Enigma.WorkTracker.Desktop.ViewModels.Projects;
 
@@ -10,7 +11,7 @@ namespace Enigma.WorkTracker.Desktop.ViewModels.Projects;
 public abstract class NamedEditorViewModel : ObservableValidator
 {
     [Required(ErrorMessage = "The name is required.")]
-    [MaxLength(100, ErrorMessage = "The name must be at most 100 characters.")]
+    [MaxLength(DomainLimits.NameMaxLength, ErrorMessage = "The name must be at most {1:N0} characters.")]
     public string Name
     {
         get;
@@ -23,7 +24,7 @@ public abstract class NamedEditorViewModel : ObservableValidator
         }
     } = string.Empty;
 
-    [MaxLength(20_000, ErrorMessage = "The description must be at most 20 000 characters.")]
+    [MaxLength(DomainLimits.DescriptionMaxLength, ErrorMessage = "The description must be at most {1:N0} characters.")]
     public string Description
     {
         get;

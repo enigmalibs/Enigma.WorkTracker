@@ -298,9 +298,9 @@ public sealed class TaskService : ITaskService
             Tags = DomainRules.NormalizeTags(draft.Tags, errors),
         };
 
-        DomainRules.RequireLength(errors, "The title", clean.Title, DomainRules.TitleMaxLength, required: true);
-        DomainRules.RequireLength(errors, "The description", clean.Description, DomainRules.DescriptionMaxLength, required: false);
-        DomainRules.RequireLength(errors, "The requester", clean.Requester, DomainRules.RequesterMaxLength, required: false);
+        DomainRules.RequireLength(errors, "The title", clean.Title, DomainLimits.TitleMaxLength, required: true);
+        DomainRules.RequireLength(errors, "The description", clean.Description, DomainLimits.DescriptionMaxLength, required: false);
+        DomainRules.RequireLength(errors, "The requester", clean.Requester, DomainLimits.RequesterMaxLength, required: false);
         if (!Enum.IsDefined(clean.Status))
         {
             errors.Add("The status is not valid.");

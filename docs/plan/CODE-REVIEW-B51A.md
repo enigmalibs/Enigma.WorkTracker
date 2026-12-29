@@ -1,6 +1,6 @@
 # CODE-REVIEW-B51A — [Medium] Length limits written 3 times
 
-**Status:** TODO
+**Status:** DONE
 **Type:** CODE-REVIEW
 **Branch:** `review/code-review-b51a-domain-limits`
 **Run:** review/2026-12-29-solution-review-fixes

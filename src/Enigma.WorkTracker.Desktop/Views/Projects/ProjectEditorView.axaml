@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:domain="using:Enigma.WorkTracker.Core.Domain"
              xmlns:vm="using:Enigma.WorkTracker.Desktop.ViewModels.Projects"
              xmlns:editors="using:Enigma.Avalonia.Desktop.Controls.Editors"
              x:Class="Enigma.WorkTracker.Desktop.Views.Projects.ProjectEditorView"
@@ -12,7 +13,7 @@
                Foreground="{DynamicResource EnigmaErrorBrush}" />
     <editors:TextEditor Title="Name"
                         Text="{Binding Name, Mode=TwoWay}"
-                        MaxLength="100"
+                        MaxLength="{x:Static domain:DomainLimits.NameMaxLength}"
                         PlaceholderText="What is the project called?" />
     <editors:MultiLineTextEditor Title="Description"
                                  Text="{Binding Description, Mode=TwoWay}"

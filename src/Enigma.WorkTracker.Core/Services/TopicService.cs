@@ -221,8 +221,8 @@ public sealed class TopicService : ITopicService
         string name = draft.Name?.Trim() ?? string.Empty;
         string? description = DomainRules.BlankToNull(draft.Description);
         List<string> errors = [];
-        DomainRules.RequireLength(errors, "The topic name", name, DomainRules.NameMaxLength, required: true);
-        DomainRules.RequireLength(errors, "The description", description, DomainRules.DescriptionMaxLength, required: false);
+        DomainRules.RequireLength(errors, "The topic name", name, DomainLimits.NameMaxLength, required: true);
+        DomainRules.RequireLength(errors, "The description", description, DomainLimits.DescriptionMaxLength, required: false);
         if (await _store.Projects.GetAsync(draft.ProjectId, cancellationToken).ConfigureAwait(false) is null)
         {
             errors.Add("The project does not exist.");

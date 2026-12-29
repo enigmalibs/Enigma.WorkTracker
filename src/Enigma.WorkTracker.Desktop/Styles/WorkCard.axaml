@@ -3,6 +3,9 @@
                     xmlns:controls="using:Enigma.WorkTracker.Desktop.Controls"
                     xmlns:ei="https://github.com/josueclement/Enigma.Icons">
 
+  <!-- The library draws its cards' chevron with this path and does not export it. -->
+  <StreamGeometry x:Key="WorkCardChevronGeometry">M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z</StreamGeometry>
+
   <!-- The look of Enigma.Avalonia.Desktop's SettingsCard (1.2.0, Themes/Controls/SettingsCard.axaml):
        the same surface, border, corner, padding, icon box, header, description and chevron, and the same
        hover and pressed brushes. Added: an optional grip on the left, a details line under the
@@ -65,7 +68,7 @@
                       Grid.Column="3"
                       Width="12" Height="12"
                       VerticalAlignment="Center"
-                      Data="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"
+                      Data="{StaticResource WorkCardChevronGeometry}"
                       Foreground="{DynamicResource EnigmaForegroundBrush}" />
           </Grid>
         </Border>

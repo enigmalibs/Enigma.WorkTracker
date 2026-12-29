@@ -7,6 +7,7 @@
              xmlns:controls="using:Enigma.WorkTracker.Desktop.Controls"
              xmlns:editors="using:Enigma.Avalonia.Desktop.Controls.Editors"
              xmlns:enigma="using:Enigma.Avalonia.Desktop.Controls"
+             xmlns:presentation="using:Enigma.WorkTracker.Desktop.Presentation"
              xmlns:domain="using:Enigma.WorkTracker.Core.Domain"
              xmlns:ei="https://github.com/josueclement/Enigma.Icons"
              x:Class="Enigma.WorkTracker.Desktop.Views.Pages.TopicPageView"
@@ -73,7 +74,7 @@
                              Markdown="{Binding Pane.Description}" />
       <!-- Its rows or columns are set by the code behind: side by side or stacked, as the layout says. -->
       <Grid x:Name="SplitGrid">
-        <DockPanel x:Name="TasksSection" DataContext="{Binding Pane.Tasks}" x:DataType="projects:TopicTasksViewModel" Margin="0">
+        <DockPanel x:Name="TasksSection" DataContext="{Binding Pane.Tasks}" x:DataType="projects:TopicTasksViewModel">
           <WrapPanel DockPanel.Dock="Top" Classes="section-toolbar">
             <TextBlock Classes="section-title" Text="Tasks" />
             <Button Classes="accent" Command="{Binding NewTaskCommand}">
@@ -97,6 +98,12 @@
                                        AutomationProperties.Name="{Binding AutomationName}">
                       <controls:WorkCard.ContextMenu>
                         <ContextMenu>
+                          <ContextMenu.Styles>
+                            <Style Selector="MenuItem.status" x:DataType="tasks:TaskRowViewModel">
+                              <Setter Property="Header" Value="{Binding $self.CommandParameter, Converter={x:Static presentation:LabelConverters.TaskStatus}}" />
+                              <Setter Property="Command" Value="{Binding SetStatusCommand}" />
+                            </Style>
+                          </ContextMenu.Styles>
                           <MenuItem Header="Mark done"
                                     IsVisible="{Binding !IsClosed}"
                                     Command="{Binding SetStatusCommand}"
@@ -111,14 +118,14 @@
                             </MenuItem.Icon>
                           </MenuItem>
                           <Separator />
-                          <MenuItem Header="Idea" Command="{Binding SetStatusCommand}" CommandParameter="{x:Static domain:TaskItemStatus.Idea}" />
-                          <MenuItem Header="To do" Command="{Binding SetStatusCommand}" CommandParameter="{x:Static domain:TaskItemStatus.Todo}" />
-                          <MenuItem Header="In progress" Command="{Binding SetStatusCommand}" CommandParameter="{x:Static domain:TaskItemStatus.InProgress}" />
-                          <MenuItem Header="Waiting" Command="{Binding SetStatusCommand}" CommandParameter="{x:Static domain:TaskItemStatus.Waiting}" />
-                          <MenuItem Header="Blocked" Command="{Binding SetStatusCommand}" CommandParameter="{x:Static domain:TaskItemStatus.Blocked}" />
-                          <MenuItem Header="To test" Command="{Binding SetStatusCommand}" CommandParameter="{x:Static domain:TaskItemStatus.ToTest}" />
-                          <MenuItem Header="Done" Command="{Binding SetStatusCommand}" CommandParameter="{x:Static domain:TaskItemStatus.Done}" />
-                          <MenuItem Header="Cancelled" Command="{Binding SetStatusCommand}" CommandParameter="{x:Static domain:TaskItemStatus.Cancelled}" />
+                          <MenuItem Classes="status" CommandParameter="{x:Static domain:TaskItemStatus.Idea}" />
+                          <MenuItem Classes="status" CommandParameter="{x:Static domain:TaskItemStatus.Todo}" />
+                          <MenuItem Classes="status" CommandParameter="{x:Static domain:TaskItemStatus.InProgress}" />
+                          <MenuItem Classes="status" CommandParameter="{x:Static domain:TaskItemStatus.Waiting}" />
+                          <MenuItem Classes="status" CommandParameter="{x:Static domain:TaskItemStatus.Blocked}" />
+                          <MenuItem Classes="status" CommandParameter="{x:Static domain:TaskItemStatus.ToTest}" />
+                          <MenuItem Classes="status" CommandParameter="{x:Static domain:TaskItemStatus.Done}" />
+                          <MenuItem Classes="status" CommandParameter="{x:Static domain:TaskItemStatus.Cancelled}" />
                           <Separator />
                           <MenuItem Header="Delete" Command="{Binding DeleteCommand}">
                             <MenuItem.Icon>
@@ -184,7 +191,7 @@
                       Classes="section-splitter"
                       AutomationProperties.Name="Resize the tasks and the timeline"
                       DragCompleted="OnSplitterDragCompleted" />
-        <DockPanel x:Name="TimelineSection" DataContext="{Binding Pane.Timeline}" x:DataType="projects:TopicTimelineViewModel" Margin="0">
+        <DockPanel x:Name="TimelineSection" DataContext="{Binding Pane.Timeline}" x:DataType="projects:TopicTimelineViewModel">
           <WrapPanel DockPanel.Dock="Top" Classes="section-toolbar">
             <TextBlock Classes="section-title" Text="Timeline" />
             <Button Classes="accent" Command="{Binding NewFollowUpCommand}">

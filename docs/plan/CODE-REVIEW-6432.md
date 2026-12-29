@@ -1,6 +1,6 @@
 # CODE-REVIEW-6432 — [Low] Literals and no-op attributes
 
-**Status:** TODO
+**Status:** DONE
 **Type:** CODE-REVIEW
 **Branch:** `review/code-review-6432-literals`
 **Run:** review/2026-12-29-solution-review-fixes

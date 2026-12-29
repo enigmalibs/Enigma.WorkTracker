@@ -31,10 +31,10 @@
       <Setter Property="IsVisible" Value="True" />
     </Style>
     <Style Selector="ItemsControl.ghost Border.project-tile">
-      <Setter Property="BoxShadow" Value="0 6 18 0 #50000000" />
+      <Setter Property="BoxShadow" Value="{DynamicResource WorkTrackerDragShadow}" />
     </Style>
     <Style Selector="ItemsControl.ghost controls|WorkCard.topic-card /template/ Border#PART_Root">
-      <Setter Property="BoxShadow" Value="0 6 18 0 #50000000" />
+      <Setter Property="BoxShadow" Value="{DynamicResource WorkTrackerDragShadow}" />
     </Style>
   </UserControl.Styles>
 
@@ -101,7 +101,6 @@
                  Kind="DotsSixVertical"
                  Size="16"
                  VerticalAlignment="Center"
-                 IsVisible="True"
                  Foreground="{DynamicResource EnigmaForegroundSecondaryBrush}" />
         <Button Grid.Column="1"
                 Classes="row-title"

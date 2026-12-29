@@ -1,6 +1,6 @@
 # FEATURE-6294 — Release 2.1.0
 
-**Status:** TODO
+**Status:** DONE
 **Type:** FEATURE
 **Branch:** `feature/feature-6294-release-2-1-0`
 **Run:** feature/2026-12-29-assistant-api-key

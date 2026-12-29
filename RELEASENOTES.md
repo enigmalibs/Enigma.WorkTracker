@@ -1,5 +1,72 @@
 # Release notes
 
+## 2.1.0 — 2026-12-29
+
+The assistant can now be paid for in two ways, chosen in Settings: an Anthropic API key, or the Claude
+subscription Claude Code is signed in with. Until now only the subscription worked.
+
+### The assistant's sign-in
+
+- Settings has a new card, **Assistant sign-in**, between "Assistant" and "Assistant file access". Its
+  "Sign in with" list offers **Anthropic API key** and **Claude subscription**. The choice is saved at
+  once and used from the next message.
+- **Anthropic API key** is the choice of a first use. Each message is billed to your Anthropic API
+  account, at the model's price per token. Create a key in the Claude Console (platform.claude.com),
+  type it in the "API key" box and press **Save**.
+- The key is never shown again: the box holds only what you type. Enter another key to replace it, or
+  press **Remove**, which asks first.
+- The key is saved in `settings.json`: on Windows, encrypted for the current Windows user (DPAPI);
+  elsewhere, in plain text, and the card says so.
+- The key is given to Claude Code as the `ANTHROPIC_API_KEY` variable of its process only, never on a
+  command line or in the log. Only the key entered in Settings is used: an `ANTHROPIC_API_KEY` in your
+  own environment is still ignored, as are `ANTHROPIC_AUTH_TOKEN`, `ANTHROPIC_BASE_URL` and the
+  Bedrock, Vertex and Foundry switches.
+- **Claude subscription** works as before: sign in once with `claude`, then `/login`. A key saved
+  earlier stays saved and unused, and the card says so.
+- Claude Code is needed in both cases. With an API key it does not need to be signed in.
+
+### What the assistant says
+
+- Without a saved key, the assistant starts nothing and answers: "No API key is saved. Enter your
+  Anthropic API key in Settings > Assistant sign-in, or choose your Claude subscription there."
+- A key is not checked when it is saved. A key Anthropic refuses is reported when you send a message:
+  "Anthropic refused the API key. Check it in Settings > Assistant sign-in, or choose your Claude
+  subscription there."
+- A key that cannot be read, because it was encrypted for another Windows user or on another system,
+  must be entered again. The card and the assistant say so.
+- The panel's status line names the account. Before the first message: "Uses your Anthropic API
+  key." or "Uses your Claude subscription." After an answer: the model, with "API key" or with the
+  subscription's 5-hour limit.
+- The Assistant card in Settings shows the state of the chosen sign-in, and checks it again by itself
+  when the sign-in or the key changes.
+
+### Upgrading from 2.0
+
+- An installation that has a `settings.json` keeps the Claude subscription: nothing changes.
+- An installation where no setting was ever changed has no `settings.json`. It starts on the API key,
+  as a first use does, and the assistant asks for a key. To keep the subscription, choose **Claude
+  subscription** in Settings › Assistant sign-in.
+
+### File access
+
+- With **App folder** access, the assistant can no longer read `settings.json`, which may hold your
+  API key. As before, it cannot change it.
+- With **Unlimited** access nothing is out of reach, `settings.json` and the key included.
+
+### Compatibility
+
+- Your data is untouched: no change to the JSON files, the databases or the export file.
+- `settings.json` gains two values under `assistant`: `authentication` and `apiKey`. An earlier
+  version ignores them, and drops them the next time it saves a setting.
+
+### Dependencies
+
+- No change. MySqlConnector 3.1.0 is out and was held back: its storage tests need a MySQL server,
+  which the build machine does not have. Still held back: the Avalonia set (12.1.4; 12.1.6 and 12.2.2
+  are out, to be moved as one), the .NET 11 majors of the `Microsoft.*` packages, Npgsql 11 and
+  Serilog.Extensions.Hosting 11, and ModelContextProtocol.AspNetCore 2.5.0, which asks for .NET 11
+  assemblies. No package has a known vulnerability.
+
 ## 2.0.0 — 2026-12-18
 
 Your work can now leave the application and come back: export projects, topics, tasks and timelines to

@@ -83,4 +83,4 @@
 | - PHASE02    | Claude Code started with the sign-in   | DONE   | (in FEATURE-74D7.md)      |
 | - PHASE03    | Sign-in card in Settings               | DONE   | (in FEATURE-74D7.md)      |
 | - PHASE04    | Panel texts, refused key, README       | DONE   | (in FEATURE-74D7.md)      |
-| FEATURE-6294 | Release 2.1.0                          | TODO   | docs/plan/FEATURE-6294.md |
+| FEATURE-6294 | Release 2.1.0                          | DONE   | docs/plan/FEATURE-6294.md |

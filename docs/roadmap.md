@@ -113,7 +113,7 @@
 | CODE-REVIEW-5A54 | [Medium] Dependency bundle records       | DONE   | docs/plan/CODE-REVIEW-5A54.md |
 | - PHASE01        | Reminder invalidation, exchange commands | DONE   | (in CODE-REVIEW-5A54.md)      |
 | - PHASE02        | Settings sections as one collection      | DONE   | (in CODE-REVIEW-5A54.md)      |
-| CODE-REVIEW-2661 | [Medium] Assistant panel class too big   | TODO   | docs/plan/CODE-REVIEW-2661.md |
+| CODE-REVIEW-2661 | [Medium] Assistant panel class too big   | DONE   | docs/plan/CODE-REVIEW-2661.md |
 | CODE-REVIEW-69FE | [Medium] Code-behind reads templates     | TODO   | docs/plan/CODE-REVIEW-69FE.md |
 | CODE-REVIEW-81F1 | [Medium] Repeated markup                 | TODO   | docs/plan/CODE-REVIEW-81F1.md |
 | - PHASE01        | Styles for the repeated groups           | TODO   | (in CODE-REVIEW-81F1.md)      |

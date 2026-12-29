@@ -1,6 +1,6 @@
 # CODE-REVIEW-2661 — [Medium] Assistant panel class too big
 
-**Status:** TODO
+**Status:** DONE
 **Type:** CODE-REVIEW
 **Branch:** `review/code-review-2661-turn-runner`
 **Run:** review/2026-12-29-solution-review-fixes

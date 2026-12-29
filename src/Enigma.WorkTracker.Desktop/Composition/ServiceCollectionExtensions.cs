@@ -65,6 +65,7 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<IAssistantAppContext, AssistantAppContext>();
             services.AddSingleton<IFolderLauncher, FolderLauncher>();
             services.AddSingleton<IAboutDialogService, AboutDialogService>();
+            services.AddSingleton<AssistantTurnRunner>();
             services.AddSingleton<AssistantPanelViewModel>();
 
             services.AddTransient<DashboardPageView>();

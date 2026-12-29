@@ -1,6 +1,6 @@
 # CODE-REVIEW-C717 — [Low] Several types per file
 
-**Status:** IN PROGRESS
+**Status:** DONE
 **Type:** CODE-REVIEW
 **Branch:** one per phase — `review/code-review-c717-phase01-split-core`, `review/code-review-c717-phase02-split-assistant`, `review/code-review-c717-phase03-split-desktop`
 **Run:** review/2026-12-29-solution-review-fixes
@@ -111,7 +111,7 @@ Line numbers are those of the review (`develop @ 58fb80e`); earlier items of thi
 
 ## PHASE03 — Split the Desktop files
 
-**Status:** TODO
+**Status:** DONE
 
 ### Steps
 

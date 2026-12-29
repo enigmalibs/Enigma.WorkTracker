@@ -1,6 +1,5 @@
 using System;
 using System.Globalization;
-using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Enigma.Icons.Phosphor;
@@ -8,9 +7,6 @@ using Enigma.WorkTracker.Core.Domain;
 using Enigma.WorkTracker.Desktop.Presentation;
 
 namespace Enigma.WorkTracker.Desktop.ViewModels.FollowUps;
-
-/// <summary>What a follow-up card asks its timeline to do.</summary>
-public sealed record FollowUpCardActions(Func<Guid, Task> Edit, Func<FollowUpCardViewModel, Task> Delete);
 
 /// <summary>
 /// One follow-up of a topic's timeline. Its markdown is handed to the view only while the card is expanded:

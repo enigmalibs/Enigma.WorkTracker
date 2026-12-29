@@ -11,12 +11,6 @@ using Enigma.WorkTracker.Desktop.Services;
 
 namespace Enigma.WorkTracker.Desktop.ViewModels.Settings;
 
-/// <summary>One entry of the provider list, with the connection-string example shown as a watermark.</summary>
-public sealed record StorageProviderOption(StorageProviderKind Kind, string Label, string Watermark)
-{
-    public override string ToString() => Label;
-}
-
 /// <summary>
 /// The Storage section of the Settings page: choose, test and apply a storage for the next start. The saved
 /// connection string never travels back to the view: the box holds only what the user types.

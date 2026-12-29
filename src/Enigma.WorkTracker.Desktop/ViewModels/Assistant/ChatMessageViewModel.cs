@@ -4,13 +4,6 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace Enigma.WorkTracker.Desktop.ViewModels.Assistant;
 
-public enum ChatRole
-{
-    User,
-    Assistant,
-    Notice,
-}
-
 /// <summary>One message of the chat: the user's, the assistant's (streamed), or a notice from the app.</summary>
 public sealed class ChatMessageViewModel : ObservableObject
 {

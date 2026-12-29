@@ -10,12 +10,6 @@ using Enigma.WorkTracker.Desktop.Presentation;
 
 namespace Enigma.WorkTracker.Desktop.ViewModels.Tasks;
 
-/// <summary>What a task row asks its list to do.</summary>
-public sealed record TaskRowActions(
-    Func<Guid, Task> Edit,
-    Func<Guid, TaskItemStatus, Task> SetStatus,
-    Func<TaskRowViewModel, Task> Delete);
-
 /// <summary>One row of the task list: display values and sort keys computed once from the task.</summary>
 public sealed class TaskRowViewModel : ObservableObject
 {

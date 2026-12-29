@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
-using System.Globalization;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -11,6 +10,7 @@ using Enigma.WorkTracker.Core.Domain;
 using Enigma.WorkTracker.Core.Services;
 using Enigma.WorkTracker.Core.Storage;
 using Enigma.WorkTracker.Desktop.Navigation;
+using Enigma.WorkTracker.Desktop.Presentation;
 using Enigma.WorkTracker.Desktop.Services;
 using Enigma.WorkTracker.Desktop.ViewModels.Tasks;
 
@@ -204,7 +204,7 @@ public sealed class TopicTasksViewModel : ObservableObject
     private void UpdateCounts()
     {
         int count = TasksView.View?.Count ?? 0;
-        CountText = count == 1 ? "1 task" : string.Create(CultureInfo.CurrentCulture, $"{count} tasks");
+        CountText = Quantity.Of(count, "task");
         IsEmpty = count == 0;
     }
 

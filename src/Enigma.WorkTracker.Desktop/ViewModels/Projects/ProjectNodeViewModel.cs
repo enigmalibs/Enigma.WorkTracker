@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.Input;
 using Enigma.WorkTracker.Core.Services;
+using Enigma.WorkTracker.Desktop.Presentation;
 using Enigma.WorkTracker.Desktop.Services;
 
 namespace Enigma.WorkTracker.Desktop.ViewModels.Projects;
@@ -52,9 +52,7 @@ public sealed class ProjectNodeViewModel : WorkspaceNodeViewModel
     public bool HasTopics => Topics.Count > 0;
 
     /// <summary>"4 topics · 12 open tasks": the shown topics and their open tasks.</summary>
-    public string SummaryText => string.Create(
-        CultureInfo.CurrentCulture,
-        $"{Topics.Count} {(Topics.Count == 1 ? "topic" : "topics")} · {OpenTasks} open {(OpenTasks == 1 ? "task" : "tasks")}");
+    public string SummaryText => $"{Quantity.Of(Topics.Count, "topic")} · {Quantity.Of(OpenTasks, "open task")}";
 
     /// <summary>Expands or collapses the tile.</summary>
     public RelayCommand ToggleExpandedCommand { get; }

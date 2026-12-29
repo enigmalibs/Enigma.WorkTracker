@@ -130,7 +130,7 @@
 | - PHASE02        | Services and topic page use them         | DONE   | (in CODE-REVIEW-12F9.md)      |
 | CODE-REVIEW-C2F6 | [Medium] Long lists not virtualised      | DONE   | docs/plan/CODE-REVIEW-C2F6.md |
 | CODE-REVIEW-73A7 | [Low] System clock read directly         | DONE   | docs/plan/CODE-REVIEW-73A7.md |
-| CODE-REVIEW-1990 | [Low] Pluralisation duplicated           | TODO   | docs/plan/CODE-REVIEW-1990.md |
+| CODE-REVIEW-1990 | [Low] Pluralisation duplicated           | DONE   | docs/plan/CODE-REVIEW-1990.md |
 | CODE-REVIEW-6432 | [Low] Literals and no-op attributes      | TODO   | docs/plan/CODE-REVIEW-6432.md |
 | CODE-REVIEW-1F06 | [Low] Silent stream and schema probes    | TODO   | docs/plan/CODE-REVIEW-1F06.md |
 | CODE-REVIEW-1BB7 | [Low] Start log lacks configuration      | TODO   | docs/plan/CODE-REVIEW-1BB7.md |

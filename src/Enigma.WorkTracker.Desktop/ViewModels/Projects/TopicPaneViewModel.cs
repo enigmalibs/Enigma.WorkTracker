@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Enigma.WorkTracker.Core.Services;
+using Enigma.WorkTracker.Desktop.Presentation;
 
 namespace Enigma.WorkTracker.Desktop.ViewModels.Projects;
 
@@ -54,9 +55,7 @@ public sealed class TopicPaneViewModel : ObservableObject
         Description = topic.Topic.Description;
         CountsText = string.Create(
             CultureInfo.CurrentCulture,
-            $"{topic.OpenTasks} open {Plural(topic.OpenTasks, "task")} · {topic.ClosedTasks} closed · {topic.FollowUps} {Plural(topic.FollowUps, "follow-up")}");
+            $"{Quantity.Of(topic.OpenTasks, "open task")} · {topic.ClosedTasks} closed · {Quantity.Of(topic.FollowUps, "follow-up")}");
         return Task.WhenAll(Tasks.LoadAsync(topic.Topic.Id), Timeline.LoadAsync(topic.Topic.Id));
     }
-
-    private static string Plural(int count, string noun) => count == 1 ? noun : noun + "s";
 }

@@ -1,6 +1,6 @@
 # CODE-REVIEW-1990 — [Low] Pluralisation duplicated
 
-**Status:** TODO
+**Status:** DONE
 **Type:** CODE-REVIEW
 **Branch:** `review/code-review-1990-count-helper`
 **Run:** review/2026-12-29-solution-review-fixes

@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using Enigma.WorkTracker.Core.Domain;
 using Enigma.WorkTracker.Core.Services;
 using Enigma.WorkTracker.Core.Storage;
+using Enigma.WorkTracker.Desktop.Presentation;
 using Enigma.WorkTracker.Desktop.ViewModels.Projects;
 
 namespace Enigma.WorkTracker.Desktop.Services;
@@ -256,15 +256,9 @@ public sealed class WorkspaceEditor : IWorkspaceEditor
     /// <summary>" Its 3 topics, 12 tasks and 5 follow-ups are deleted too.", leaving out the zero counts.</summary>
     private static string GoesWith(int topics, int tasks, int followUps)
     {
-        (int Count, string Noun)[] counts = [.. new[] { (topics, "topic"), (tasks, "task"), (followUps, "follow-up") }.Where(c => c.Item1 > 0)];
-        if (counts.Length == 0)
-        {
-            return string.Empty;
-        }
-
-        string[] parts = [.. counts.Select(c => string.Create(CultureInfo.CurrentCulture, $"{c.Count} {c.Noun}{(c.Count == 1 ? string.Empty : "s")}"))];
-        string list = parts.Length == 1 ? parts[0] : $"{string.Join(", ", parts[..^1])} and {parts[^1]}";
-        string verb = counts is [(1, _)] ? "is" : "are";
-        return $" Its {list} {verb} deleted too.";
+        int total = topics + tasks + followUps;
+        return total == 0
+            ? string.Empty
+            : $" Its {Quantity.List([(topics, "topic"), (tasks, "task"), (followUps, "follow-up")])} {(total == 1 ? "is" : "are")} deleted too.";
     }
 }

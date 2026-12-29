@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
-using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -12,6 +11,7 @@ using Enigma.WorkTracker.Core.Domain;
 using Enigma.WorkTracker.Core.Services;
 using Enigma.WorkTracker.Core.Storage;
 using Enigma.WorkTracker.Desktop.Navigation;
+using Enigma.WorkTracker.Desktop.Presentation;
 using Enigma.WorkTracker.Desktop.Services;
 using Enigma.WorkTracker.Desktop.ViewModels.FollowUps;
 
@@ -200,7 +200,7 @@ public sealed class TopicTimelineViewModel : ObservableObject
     private void UpdateCounts()
     {
         int count = CardsView.View?.Count ?? 0;
-        CountText = count == 1 ? "1 follow-up" : string.Create(CultureInfo.CurrentCulture, $"{count} follow-ups");
+        CountText = Quantity.Of(count, "follow-up");
         IsEmpty = count == 0;
     }
 

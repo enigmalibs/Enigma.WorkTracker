@@ -78,7 +78,7 @@ public sealed class ExchangeNodeViewModel : ObservableObject
 
     private static (string Label, string Caption, PhosphorIcon Icon) Describe(ExchangeNode node) => node switch
     {
-        ExchangeProjectNode { Project: { } project } => (Archived(project.Name, project.IsArchived), ExchangeText.Count(node.Children.Count, "topic"), PhosphorIcon.Folder),
+        ExchangeProjectNode { Project: { } project } => (Archived(project.Name, project.IsArchived), Quantity.Of(node.Children.Count, "topic"), PhosphorIcon.Folder),
         ExchangeTopicNode { Topic: { } topic } => (Archived(topic.Name, topic.IsArchived), Contents(node), PhosphorIcon.Notebook),
         ExchangeTaskGroupNode => ("Tasks", node.Children.Count.ToString(CultureInfo.CurrentCulture), PhosphorIcon.ListChecks),
         ExchangeFollowUpGroupNode => ("Timeline", node.Children.Count.ToString(CultureInfo.CurrentCulture), PhosphorIcon.ClockCounterClockwise),
@@ -97,9 +97,9 @@ public sealed class ExchangeNodeViewModel : ObservableObject
         return (tasks, followUps) switch
         {
             (0, 0) => "Empty",
-            (_, 0) => ExchangeText.Count(tasks, "task"),
-            (0, _) => ExchangeText.Count(followUps, "follow-up"),
-            _ => $"{ExchangeText.Count(tasks, "task")} · {ExchangeText.Count(followUps, "follow-up")}",
+            (_, 0) => Quantity.Of(tasks, "task"),
+            (0, _) => Quantity.Of(followUps, "follow-up"),
+            _ => $"{Quantity.Of(tasks, "task")} · {Quantity.Of(followUps, "follow-up")}",
         };
     }
 }

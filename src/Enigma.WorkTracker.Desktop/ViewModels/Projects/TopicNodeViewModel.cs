@@ -1,7 +1,7 @@
 using System;
-using System.Globalization;
 using System.Threading.Tasks;
 using Enigma.WorkTracker.Core.Services;
+using Enigma.WorkTracker.Desktop.Presentation;
 using Enigma.WorkTracker.Desktop.Services;
 
 namespace Enigma.WorkTracker.Desktop.ViewModels.Projects;
@@ -35,10 +35,10 @@ public sealed class TopicNodeViewModel : WorkspaceNodeViewModel
     public int FollowUps => Overview.FollowUps;
 
     /// <summary>"3 open tasks".</summary>
-    public string OpenTasksText => string.Create(CultureInfo.CurrentCulture, $"{OpenTasks} open {(OpenTasks == 1 ? "task" : "tasks")}");
+    public string OpenTasksText => Quantity.Of(OpenTasks, "open task");
 
     /// <summary>"5 follow-ups".</summary>
-    public string FollowUpsText => string.Create(CultureInfo.CurrentCulture, $"{FollowUps} {(FollowUps == 1 ? "follow-up" : "follow-ups")}");
+    public string FollowUpsText => Quantity.Of(FollowUps, "follow-up");
 
     /// <summary>"3 open tasks · 5 follow-ups", the topic card's description.</summary>
     public string SummaryText => $"{OpenTasksText} · {FollowUpsText}";

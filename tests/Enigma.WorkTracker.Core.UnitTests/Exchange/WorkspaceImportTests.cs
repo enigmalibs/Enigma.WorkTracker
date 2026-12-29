@@ -344,6 +344,12 @@ public sealed class WorkspaceImportTests : IDisposable
 
         public Task<bool> DeleteAsync(Guid id, CancellationToken cancellationToken = default) => inner.DeleteAsync(id, cancellationToken);
 
+        public Task InsertManyAsync(IReadOnlyCollection<TaskItem> items, CancellationToken cancellationToken = default) => inner.InsertManyAsync(items, cancellationToken);
+
+        public Task<IReadOnlySet<Guid>> SaveManyAsync(IReadOnlyCollection<TaskItem> items, CancellationToken cancellationToken = default) => inner.SaveManyAsync(items, cancellationToken);
+
+        public Task<IReadOnlySet<Guid>> DeleteManyAsync(IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken = default) => inner.DeleteManyAsync(ids, cancellationToken);
+
         public Task<int> DeleteByTopicAsync(Guid topicId, CancellationToken cancellationToken = default) => inner.DeleteByTopicAsync(topicId, cancellationToken);
     }
 }

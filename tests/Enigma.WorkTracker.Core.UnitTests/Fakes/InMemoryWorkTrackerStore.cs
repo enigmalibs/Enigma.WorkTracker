@@ -91,6 +91,58 @@ public sealed class InMemoryWorkTrackerStore : IWorkTrackerStore
             }
         }
 
+        public Task InsertManyAsync(IReadOnlyCollection<T> items, CancellationToken cancellationToken = default)
+        {
+            lock (_lock)
+            {
+                if (items.Any(item => _items.ContainsKey(IdOf(item))))
+                {
+                    throw new StorageException("Duplicate id.");
+                }
+
+                foreach (T item in items)
+                {
+                    _items.Add(IdOf(item), item);
+                    _order.Add(IdOf(item));
+                }
+            }
+
+            return Task.CompletedTask;
+        }
+
+        public Task<IReadOnlySet<Guid>> SaveManyAsync(IReadOnlyCollection<T> items, CancellationToken cancellationToken = default)
+        {
+            lock (_lock)
+            {
+                HashSet<Guid> inserted = [];
+                foreach (T item in items)
+                {
+                    Guid id = IdOf(item);
+                    if (_items.TryAdd(id, item))
+                    {
+                        _order.Add(id);
+                        inserted.Add(id);
+                    }
+                    else
+                    {
+                        _items[id] = item;
+                    }
+                }
+
+                return Task.FromResult<IReadOnlySet<Guid>>(inserted);
+            }
+        }
+
+        public Task<IReadOnlySet<Guid>> DeleteManyAsync(IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken = default)
+        {
+            lock (_lock)
+            {
+                HashSet<Guid> deleted = [.. ids.Where(_items.Remove)];
+                _order.RemoveAll(deleted.Contains);
+                return Task.FromResult<IReadOnlySet<Guid>>(deleted);
+            }
+        }
+
         protected Task<int> DeleteWhereAsync(Func<T, bool> predicate)
         {
             lock (_lock)

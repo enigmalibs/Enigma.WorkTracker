@@ -50,6 +50,12 @@ internal sealed class UnavailableWorkTrackerStore : IWorkTrackerStore
 
         public Task<bool> DeleteAsync(Guid id, CancellationToken cancellationToken = default) => Task.FromException<bool>(owner.Fail());
 
+        public Task InsertManyAsync(IReadOnlyCollection<T> items, CancellationToken cancellationToken = default) => Task.FromException(owner.Fail());
+
+        public Task<IReadOnlySet<Guid>> SaveManyAsync(IReadOnlyCollection<T> items, CancellationToken cancellationToken = default) => Task.FromException<IReadOnlySet<Guid>>(owner.Fail());
+
+        public Task<IReadOnlySet<Guid>> DeleteManyAsync(IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken = default) => Task.FromException<IReadOnlySet<Guid>>(owner.Fail());
+
         protected Task<int> DeleteWhereAsync() => Task.FromException<int>(owner.Fail());
     }
 

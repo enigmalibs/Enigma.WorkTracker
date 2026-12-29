@@ -282,6 +282,75 @@ public abstract class WorkTrackerStoreContractTests
         Assert.Equal("A", (await store.Projects.GetAsync(project.Id, Ct))!.Name);
     }
 
+    [Fact]
+    public async Task Batches_InsertSaveAndDelete_InEveryRepository()
+    {
+        await using (IWorkTrackerStore store = await OpenAsync())
+        {
+            await CheckBatchesAsync(store.Projects, i => MinimalProject() with { Name = $"P{i}", CreatedAt = Created.AddMinutes(i) }, item => item with { Description = "changed" }, item => item.Id);
+            await CheckBatchesAsync(store.Topics, i => MinimalTopic() with { Name = $"T{i}", CreatedAt = Created.AddMinutes(i) }, item => item with { Description = "changed" }, item => item.Id);
+            await CheckBatchesAsync(store.Tasks, i => MinimalTask() with { Title = $"Task {i}", Tags = NoTags, CreatedAt = Created.AddMinutes(i) }, item => item with { Description = "changed" }, item => item.Id);
+            await CheckBatchesAsync(store.FollowUps, i => MinimalFollowUp() with { Title = $"F{i}", CreatedAt = Created.AddMinutes(i) }, item => item with { Description = "changed" }, item => item.Id);
+        }
+
+        await using IWorkTrackerStore reopened = await ReopenStoreAsync();
+        await reopened.InitializeAsync(Ct);
+        Assert.Equal(["P1", "P3"], (await reopened.Projects.GetAllAsync(Ct)).Select(p => p.Name));
+        Assert.Equal(["F1", "F3"], (await reopened.FollowUps.GetAllAsync(Ct)).Select(f => f.Title));
+    }
+
+    private static async Task CheckBatchesAsync<T>(IRepository<T> repository, Func<int, T> create, Func<T, T> change, Func<T, Guid> idOf)
+        where T : class
+    {
+        T[] items = [.. Enumerable.Range(0, 4).Select(create)];
+
+        await repository.InsertManyAsync([items[0], items[1]], Ct);
+        Assert.Equal([idOf(items[0]), idOf(items[1])], (await repository.GetAllAsync(Ct)).Select(idOf));
+
+        IReadOnlySet<Guid> inserted = await repository.SaveManyAsync([items[2], change(items[1]), items[3]], Ct);
+        Assert.Equal([idOf(items[2]), idOf(items[3])], items.Select(idOf).Where(inserted.Contains));
+        Assert.Equal(2, inserted.Count);
+        Assert.Equal(items.Select(idOf), (await repository.GetAllAsync(Ct)).Select(idOf));
+
+        IReadOnlySet<Guid> deleted = await repository.DeleteManyAsync([idOf(items[2]), Guid.NewGuid(), idOf(items[0]), idOf(items[0])], Ct);
+        Assert.Equal([idOf(items[0]), idOf(items[2])], items.Select(idOf).Where(deleted.Contains));
+        Assert.Equal(2, deleted.Count);
+        Assert.Equal([idOf(items[1]), idOf(items[3])], (await repository.GetAllAsync(Ct)).Select(idOf));
+
+        await repository.InsertManyAsync([], Ct);
+        Assert.Empty(await repository.SaveManyAsync([], Ct));
+        Assert.Empty(await repository.DeleteManyAsync([], Ct));
+    }
+
+    [Fact]
+    public async Task ABatchThatFails_LeavesTheCollectionAsItWas()
+    {
+        await using IWorkTrackerStore store = await OpenAsync();
+        Project stored = MinimalProject() with { Name = "Stored" };
+        await store.Projects.InsertAsync(stored, Ct);
+
+        await Assert.ThrowsAsync<StorageException>(
+            () => store.Projects.InsertManyAsync([MinimalProject() with { Name = "New" }, stored with { Name = "Again" }], Ct));
+
+        Assert.Equal([stored], await store.Projects.GetAllAsync(Ct));
+    }
+
+    [Fact]
+    public async Task ACancelledBatch_LeavesTheCollectionAsItWas()
+    {
+        await using IWorkTrackerStore store = await OpenAsync();
+        Project stored = MinimalProject() with { Name = "Stored" };
+        await store.Projects.InsertAsync(stored, Ct);
+        using CancellationTokenSource cancelled = CancellationTokenSource.CreateLinkedTokenSource(Ct);
+        await cancelled.CancelAsync();
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => store.Projects.InsertManyAsync([MinimalProject()], cancelled.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => store.Projects.SaveManyAsync([stored with { Name = "Changed" }], cancelled.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => store.Projects.DeleteManyAsync([stored.Id], cancelled.Token));
+
+        Assert.Equal([stored], await store.Projects.GetAllAsync(Ct));
+    }
+
     /// <summary>
     /// Items are created in time order, as the services create them: a SQL table has no insertion order, so
     /// the SQL store lists by <c>created_at</c>, which then matches the order the JSON store keeps.

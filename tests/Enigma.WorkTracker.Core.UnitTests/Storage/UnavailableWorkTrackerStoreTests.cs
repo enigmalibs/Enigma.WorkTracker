@@ -26,6 +26,9 @@ public sealed class UnavailableWorkTrackerStoreTests
         await Assert.ThrowsAsync<StorageException>(() => store.Tasks.GetAllAsync(Ct));
         await Assert.ThrowsAsync<StorageException>(() => store.FollowUps.GetAsync(Guid.NewGuid(), Ct));
         await Assert.ThrowsAsync<StorageException>(() => store.FollowUps.DeleteAsync(Guid.NewGuid(), Ct));
+        await Assert.ThrowsAsync<StorageException>(() => store.Projects.InsertManyAsync([Entities.Project("P")], Ct));
+        await Assert.ThrowsAsync<StorageException>(() => store.Projects.SaveManyAsync([Entities.Project("P")], Ct));
+        await Assert.ThrowsAsync<StorageException>(() => store.Projects.DeleteManyAsync([Guid.NewGuid()], Ct));
     }
 
     [Fact]

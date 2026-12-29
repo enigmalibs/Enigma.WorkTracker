@@ -1,0 +1,153 @@
+using System;
+using System.Collections.Generic;
+using System.Data.Common;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using Dapper;
+
+namespace Enigma.WorkTracker.Core.Storage.Sql;
+
+/// <summary>
+/// One entity type in one table. A single operation runs one statement on its own connection; a batch runs one
+/// statement per item on one connection, in one transaction.
+/// </summary>
+internal abstract class SqlRepository<TRow, T> : IRepository<T>
+    where TRow : class
+    where T : class
+{
+    private readonly SqlWorkTrackerStore _store;
+    private readonly string _table;
+    private readonly string _insert;
+    private readonly string _update;
+    private readonly string _selectAll;
+    private readonly string _selectOne;
+    private readonly string _selectIds;
+    private readonly string _delete;
+
+    /// <summary>Every argument but the store is SQL written in this assembly, never a value.</summary>
+    protected SqlRepository(SqlWorkTrackerStore store, string table, string columns, string insert, string update)
+    {
+        _store = store;
+        _table = table;
+        _insert = insert;
+        _update = update;
+        _selectAll = $"SELECT {columns} FROM {table} ORDER BY created_at, id";
+        _selectOne = $"SELECT {columns} FROM {table} WHERE id = @Id";
+        _selectIds = $"SELECT id FROM {table}";
+        _delete = $"DELETE FROM {table} WHERE id = @Id";
+    }
+
+    public Task<IReadOnlyList<T>> GetAllAsync(CancellationToken cancellationToken = default)
+        => _store.RunAsync<IReadOnlyList<T>>(async connection =>
+        {
+            IEnumerable<TRow> rows = await connection.QueryAsync<TRow>(new CommandDefinition(_selectAll, cancellationToken: cancellationToken)).ConfigureAwait(false);
+            return [.. rows.Select(ToDomain)];
+        }, cancellationToken);
+
+    public Task<T?> GetAsync(Guid id, CancellationToken cancellationToken = default)
+        => _store.RunAsync(async connection =>
+        {
+            TRow? row = await connection.QuerySingleOrDefaultAsync<TRow>(new CommandDefinition(_selectOne, IdParameter(id), cancellationToken: cancellationToken)).ConfigureAwait(false);
+            return row is null ? null : ToDomain(row);
+        }, cancellationToken);
+
+    public Task InsertAsync(T item, CancellationToken cancellationToken = default) => ExecuteAsync(_insert, ToRow(item), cancellationToken);
+
+    public async Task<bool> UpdateAsync(T item, CancellationToken cancellationToken = default)
+        => await ExecuteAsync(_update, ToRow(item), cancellationToken).ConfigureAwait(false) > 0;
+
+    public async Task<bool> DeleteAsync(Guid id, CancellationToken cancellationToken = default)
+        => await ExecuteAsync(_delete, IdParameter(id), cancellationToken).ConfigureAwait(false) > 0;
+
+    public async Task InsertManyAsync(IReadOnlyCollection<T> items, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(items);
+        if (items.Count == 0)
+        {
+            return;
+        }
+
+        await _store.RunInTransactionAsync(async (connection, transaction) =>
+        {
+            foreach (T item in items)
+            {
+                await ExecuteAsync(connection, transaction, _insert, ToRow(item), cancellationToken).ConfigureAwait(false);
+            }
+
+            return items.Count;
+        }, cancellationToken).ConfigureAwait(false);
+    }
+
+    public async Task<IReadOnlySet<Guid>> SaveManyAsync(IReadOnlyCollection<T> items, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(items);
+        if (items.Count == 0)
+        {
+            return new HashSet<Guid>();
+        }
+
+        return await _store.RunInTransactionAsync(async (connection, transaction) =>
+        {
+            HashSet<Guid> inserted = [];
+            IEnumerable<string> ids = await connection.QueryAsync<string>(new CommandDefinition(_selectIds, transaction: transaction, cancellationToken: cancellationToken)).ConfigureAwait(false);
+            HashSet<Guid> stored = [.. ids.Select(RowMapper.ToGuid)];
+            foreach (T item in items)
+            {
+                Guid id = IdOf(item);
+                TRow row = ToRow(item);
+                if (stored.Contains(id) && await ExecuteAsync(connection, transaction, _update, row, cancellationToken).ConfigureAwait(false) > 0)
+                {
+                    continue;
+                }
+
+                await ExecuteAsync(connection, transaction, _insert, row, cancellationToken).ConfigureAwait(false);
+                inserted.Add(id);
+                stored.Add(id);
+            }
+
+            return inserted;
+        }, cancellationToken).ConfigureAwait(false);
+    }
+
+    public async Task<IReadOnlySet<Guid>> DeleteManyAsync(IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(ids);
+        if (ids.Count == 0)
+        {
+            return new HashSet<Guid>();
+        }
+
+        return await _store.RunInTransactionAsync(async (connection, transaction) =>
+        {
+            HashSet<Guid> deleted = [];
+            foreach (Guid id in ids)
+            {
+                if (await ExecuteAsync(connection, transaction, _delete, IdParameter(id), cancellationToken).ConfigureAwait(false) > 0)
+                {
+                    deleted.Add(id);
+                }
+            }
+
+            return deleted;
+        }, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Removes the rows whose <paramref name="parentColumn"/> is <paramref name="parentId"/>; returns how many were removed.</summary>
+    protected Task<int> DeleteByParentAsync(string parentColumn, Guid parentId, CancellationToken cancellationToken)
+        => ExecuteAsync($"DELETE FROM {_table} WHERE {parentColumn} = @Id", IdParameter(parentId), cancellationToken);
+
+    protected abstract Guid IdOf(T item);
+
+    protected abstract TRow ToRow(T item);
+
+    protected abstract T ToDomain(TRow row);
+
+    private static object IdParameter(Guid id) => new { Id = RowMapper.FromGuid(id) };
+
+    private static Task<int> ExecuteAsync(DbConnection connection, DbTransaction transaction, string sql, object parameters, CancellationToken cancellationToken)
+        => connection.ExecuteAsync(new CommandDefinition(sql, parameters, transaction, cancellationToken: cancellationToken));
+
+    private Task<int> ExecuteAsync(string sql, object parameters, CancellationToken cancellationToken)
+        => _store.RunAsync(connection => connection.ExecuteAsync(new CommandDefinition(sql, parameters, cancellationToken: cancellationToken)), cancellationToken);
+}

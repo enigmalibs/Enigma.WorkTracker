@@ -147,8 +147,8 @@ public sealed class ViewLoadTests(HeadlessSession session)
         Type[] covered =
         [
             typeof(MainWindow), typeof(LoadingCard), typeof(MarkdownView), typeof(AssistantPanelView), typeof(AboutView), typeof(ExchangeDialogView),
-            typeof(DashboardPageView), typeof(ProjectsPageView), typeof(TopicPageView), typeof(TaskEditorPageView), typeof(FollowUpEditorPageView), typeof(SettingsPageView),
-            typeof(ProjectEditorView), typeof(TopicEditorView),
+            typeof(DashboardPageView), typeof(ProjectsPageView), typeof(TopicPageView), typeof(TaskEditorPageView), typeof(FollowUpEditorPageView), typeof(EditorHeaderView), typeof(SettingsPageView),
+            typeof(ProjectEditorView), typeof(TopicEditorView), typeof(NamedEditorView),
             typeof(AppearanceSettingsView), typeof(StorageSettingsView), typeof(ReminderSettingsView), typeof(AssistantSettingsView), typeof(AssistantSignInSettingsView), typeof(AssistantFileAccessSettingsView),
         ];
 

@@ -103,7 +103,7 @@ Line numbers are those of the review (`develop @ 58fb80e`); earlier items of thi
 
 ## PHASE03 — Shared editor header, form and node menu
 
-**Status:** TODO
+**Status:** DONE
 
 ### Steps
 

@@ -40,50 +40,63 @@
 
   <!-- The list and the copy a drag carries draw rows from the same templates. -->
   <UserControl.Resources>
+    <!-- The menu of every project and topic row: one menu, which takes the row it is opened on. -->
+    <ContextMenu x:Key="NodeMenu" x:DataType="projects:WorkspaceNodeViewModel">
+      <MenuItem Header="Open"
+                IsVisible="{Binding Level, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static projects:WorkspaceNodeLevel.Topic}}"
+                Command="{Binding Commands.Open}"
+                CommandParameter="{Binding}">
+        <MenuItem.Icon>
+          <ei:Icon Kind="ArrowSquareIn" Size="16" />
+        </MenuItem.Icon>
+      </MenuItem>
+      <Separator IsVisible="{Binding Level, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static projects:WorkspaceNodeLevel.Topic}}" />
+      <MenuItem Header="New topic"
+                IsVisible="{Binding Level, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static projects:WorkspaceNodeLevel.Project}}"
+                Command="{Binding Commands.NewTopic}"
+                CommandParameter="{Binding}">
+        <MenuItem.Icon>
+          <ei:Icon Kind="Plus" Size="16" />
+        </MenuItem.Icon>
+      </MenuItem>
+      <MenuItem Header="Edit" Command="{Binding Commands.Edit}" CommandParameter="{Binding}">
+        <MenuItem.Icon>
+          <ei:Icon Kind="PencilSimple" Size="16" />
+        </MenuItem.Icon>
+      </MenuItem>
+      <MenuItem Header="Move up" Command="{Binding Commands.MoveUp}" CommandParameter="{Binding}">
+        <MenuItem.Icon>
+          <ei:Icon Kind="ArrowUp" Size="16" />
+        </MenuItem.Icon>
+      </MenuItem>
+      <MenuItem Header="Move down" Command="{Binding Commands.MoveDown}" CommandParameter="{Binding}">
+        <MenuItem.Icon>
+          <ei:Icon Kind="ArrowDown" Size="16" />
+        </MenuItem.Icon>
+      </MenuItem>
+      <MenuItem Header="{Binding ArchiveText}" Command="{Binding Commands.ToggleArchived}" CommandParameter="{Binding}">
+        <MenuItem.Icon>
+          <ei:Icon Kind="Archive" Size="16" />
+        </MenuItem.Icon>
+      </MenuItem>
+      <Separator />
+      <MenuItem Header="Delete" Command="{Binding Commands.Delete}" CommandParameter="{Binding}">
+        <MenuItem.Icon>
+          <ei:Icon Kind="Trash" Size="16" />
+        </MenuItem.Icon>
+      </MenuItem>
+    </ContextMenu>
+
     <!-- A project tile's header row: drag grip, caret, name, counts, New topic. -->
     <DataTemplate x:Key="ProjectHeader" x:DataType="projects:ProjectNodeViewModel">
       <!-- A click expands or collapses the tile; a right click, or the menu key, opens its menu. -->
       <Grid views:ReorderPart.IsHandle="True"
             Background="Transparent"
             Margin="12"
+            ContextMenu="{StaticResource NodeMenu}"
             Tapped="OnProjectHeaderTapped"
             ColumnDefinitions="Auto,Auto,*,Auto,Auto"
             ColumnSpacing="12">
-        <Grid.ContextMenu>
-          <ContextMenu>
-            <MenuItem Header="New topic" Command="{Binding Commands.NewTopic}" CommandParameter="{Binding}">
-              <MenuItem.Icon>
-                <ei:Icon Kind="Plus" Size="16" />
-              </MenuItem.Icon>
-            </MenuItem>
-            <MenuItem Header="Edit" Command="{Binding Commands.Edit}" CommandParameter="{Binding}">
-              <MenuItem.Icon>
-                <ei:Icon Kind="PencilSimple" Size="16" />
-              </MenuItem.Icon>
-            </MenuItem>
-            <MenuItem Header="Move up" Command="{Binding Commands.MoveUp}" CommandParameter="{Binding}">
-              <MenuItem.Icon>
-                <ei:Icon Kind="ArrowUp" Size="16" />
-              </MenuItem.Icon>
-            </MenuItem>
-            <MenuItem Header="Move down" Command="{Binding Commands.MoveDown}" CommandParameter="{Binding}">
-              <MenuItem.Icon>
-                <ei:Icon Kind="ArrowDown" Size="16" />
-              </MenuItem.Icon>
-            </MenuItem>
-            <MenuItem Header="{Binding ArchiveText}" Command="{Binding Commands.ToggleArchived}" CommandParameter="{Binding}">
-              <MenuItem.Icon>
-                <ei:Icon Kind="Archive" Size="16" />
-              </MenuItem.Icon>
-            </MenuItem>
-            <Separator />
-            <MenuItem Header="Delete" Command="{Binding Commands.Delete}" CommandParameter="{Binding}">
-              <MenuItem.Icon>
-                <ei:Icon Kind="Trash" Size="16" />
-              </MenuItem.Icon>
-            </MenuItem>
-          </ContextMenu>
-        </Grid.ContextMenu>
         <ei:Icon Grid.Column="0"
                  Kind="DotsSixVertical"
                  Size="16"
@@ -127,50 +140,14 @@
                            Margin="0,0,0,6"
                            Classes.archived="{Binding IsArchived}"
                            Classes.muted="{Binding IsArchived}"
+                           ContextMenu="{StaticResource NodeMenu}"
                            ShowsGrip="True"
                            IconData="{ei:IconGeometry Notebook}"
                            Header="{Binding DisplayName}"
                            Description="{Binding SummaryText}"
                            Command="{Binding Commands.Open}"
                            CommandParameter="{Binding}"
-                           AutomationProperties.Name="{Binding AutomationName}">
-          <controls:WorkCard.ContextMenu>
-            <ContextMenu>
-              <MenuItem Header="Open" Command="{Binding Commands.Open}" CommandParameter="{Binding}">
-                <MenuItem.Icon>
-                  <ei:Icon Kind="ArrowSquareIn" Size="16" />
-                </MenuItem.Icon>
-              </MenuItem>
-              <Separator />
-              <MenuItem Header="Edit" Command="{Binding Commands.Edit}" CommandParameter="{Binding}">
-                <MenuItem.Icon>
-                  <ei:Icon Kind="PencilSimple" Size="16" />
-                </MenuItem.Icon>
-              </MenuItem>
-              <MenuItem Header="Move up" Command="{Binding Commands.MoveUp}" CommandParameter="{Binding}">
-                <MenuItem.Icon>
-                  <ei:Icon Kind="ArrowUp" Size="16" />
-                </MenuItem.Icon>
-              </MenuItem>
-              <MenuItem Header="Move down" Command="{Binding Commands.MoveDown}" CommandParameter="{Binding}">
-                <MenuItem.Icon>
-                  <ei:Icon Kind="ArrowDown" Size="16" />
-                </MenuItem.Icon>
-              </MenuItem>
-              <MenuItem Header="{Binding ArchiveText}" Command="{Binding Commands.ToggleArchived}" CommandParameter="{Binding}">
-                <MenuItem.Icon>
-                  <ei:Icon Kind="Archive" Size="16" />
-                </MenuItem.Icon>
-              </MenuItem>
-              <Separator />
-              <MenuItem Header="Delete" Command="{Binding Commands.Delete}" CommandParameter="{Binding}">
-                <MenuItem.Icon>
-                  <ei:Icon Kind="Trash" Size="16" />
-                </MenuItem.Icon>
-              </MenuItem>
-            </ContextMenu>
-          </controls:WorkCard.ContextMenu>
-        </controls:WorkCard>
+                           AutomationProperties.Name="{Binding AutomationName}" />
         <ContentControl Classes="drop-placeholder topic after" />
       </StackPanel>
     </DataTemplate>

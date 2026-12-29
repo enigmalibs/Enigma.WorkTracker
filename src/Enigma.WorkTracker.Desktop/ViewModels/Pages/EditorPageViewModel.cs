@@ -17,7 +17,7 @@ namespace Enigma.WorkTracker.Desktop.ViewModels.Pages;
 /// </summary>
 /// <typeparam name="TForm">The form of the item.</typeparam>
 /// <typeparam name="TItem">The stored item.</typeparam>
-public abstract class EditorPageViewModel<TForm, TItem> : ObservableObject, INavigationViewModel
+public abstract class EditorPageViewModel<TForm, TItem> : ObservableObject, INavigationViewModel, IEditorPage
     where TForm : class, IEditorForm
     where TItem : class
 {
@@ -47,6 +47,8 @@ public abstract class EditorPageViewModel<TForm, TItem> : ObservableObject, INav
 
     /// <summary>The item's values, validated as they are typed.</summary>
     public TForm Form { get; }
+
+    IEditorForm IEditorPage.Form => Form;
 
     /// <summary>"New task" or "Edit task".</summary>
     public string PageTitle { get; private set => SetProperty(ref field, value); } = string.Empty;

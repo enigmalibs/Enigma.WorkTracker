@@ -118,7 +118,7 @@
 | CODE-REVIEW-81F1 | [Medium] Repeated markup                 | IN PROGRESS | docs/plan/CODE-REVIEW-81F1.md |
 | - PHASE01        | Styles for the repeated groups           | DONE        | (in CODE-REVIEW-81F1.md)      |
 | - PHASE02        | Icon-and-label control                   | DONE        | (in CODE-REVIEW-81F1.md)      |
-| - PHASE03        | Shared editor header, form and node menu | TODO        | (in CODE-REVIEW-81F1.md)      |
+| - PHASE03        | Shared editor header, form and node menu | DONE        | (in CODE-REVIEW-81F1.md)      |
 | - PHASE04        | Templates for repeated items             | TODO        | (in CODE-REVIEW-81F1.md)      |
 | CODE-REVIEW-A1E2 | [Medium] Unreadable settings stop start  | TODO        | docs/plan/CODE-REVIEW-A1E2.md |
 | CODE-REVIEW-0297 | [Medium] Bulk writes one at a time       | TODO        | docs/plan/CODE-REVIEW-0297.md |

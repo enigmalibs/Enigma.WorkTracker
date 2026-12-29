@@ -30,7 +30,7 @@ public sealed class WorkspaceNodeCommands
         MoveUp = Command(node => node.MoveAsync(_editor, -1));
         MoveDown = Command(node => node.MoveAsync(_editor, 1));
         Delete = Command(node => node.DeleteAsync(_editor));
-        Open = new RelayCommand<TopicNodeViewModel?>(OnOpen);
+        Open = new RelayCommand<WorkspaceNodeViewModel?>(OnOpen);
     }
 
     /// <summary>Raised when a command changed something, with the id of the project or topic it created, if any.</summary>
@@ -51,8 +51,8 @@ public sealed class WorkspaceNodeCommands
 
     public AsyncRelayCommand<WorkspaceNodeViewModel?> Delete { get; }
 
-    /// <summary>Goes to the page of the given topic.</summary>
-    public RelayCommand<TopicNodeViewModel?> Open { get; }
+    /// <summary>Goes to the page of the given topic; a project has none.</summary>
+    public RelayCommand<WorkspaceNodeViewModel?> Open { get; }
 
     /// <summary>
     /// Moves a dragged project among the projects, or a dragged topic among its project's topics, into the gap
@@ -91,9 +91,9 @@ public sealed class WorkspaceNodeCommands
         }
     }
 
-    private void OnOpen(TopicNodeViewModel? topic)
+    private void OnOpen(WorkspaceNodeViewModel? node)
     {
-        if (topic is not null)
+        if (node is TopicNodeViewModel topic)
         {
             _navigator.OpenTopic(topic.Id);
         }

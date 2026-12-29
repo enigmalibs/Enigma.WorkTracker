@@ -315,6 +315,18 @@ public sealed class TaskServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task DeleteMany_WritesOnce()
+    {
+        TaskItem a = await _service.CreateAsync(Draft("A"), Ct);
+        TaskItem b = await _service.CreateAsync(Draft("B"), Ct);
+        CountingStore counting = new(_store);
+
+        await new TaskService(counting, _notifier, _time, _writeLock).DeleteManyAsync([a.Id, b.Id], Ct);
+
+        Assert.Equal(1, counting.Writes.Sum());
+    }
+
+    [Fact]
     public async Task DeleteMany_DeletesTheKnownIds_IgnoresUnknownAndDuplicates_AndCountsThem()
     {
         TaskItem a = await _service.CreateAsync(Draft("A"), Ct);

@@ -298,66 +298,60 @@ public sealed class WorkspaceExchangeService : IWorkspaceExchangeService
         return new ExchangeCounts(Of(DataEntityKind.Project), Of(DataEntityKind.Topic), Of(DataEntityKind.Task), Of(DataEntityKind.FollowUp));
     }
 
-    // An update of an item that went away meanwhile becomes an insert, counted as created.
-    private static async Task UpsertAsync<T>(
+    // One write for the whole collection: a failure or a cancellation in it stores none of its items.
+    private static async Task SaveAsync<T>(
         IRepository<T> repository,
-        T item,
-        Guid id,
-        bool isStored,
+        IReadOnlyList<T> items,
+        Func<T, Guid> idOf,
         DataEntityKind entity,
         List<WrittenItem> written,
         CancellationToken cancellationToken)
         where T : class
     {
         cancellationToken.ThrowIfCancellationRequested();
-        if (isStored && await repository.UpdateAsync(item, cancellationToken).ConfigureAwait(false))
-        {
-            written.Add(new WrittenItem(entity, DataChangeKind.Updated, id));
-            return;
-        }
-
-        await repository.InsertAsync(item, cancellationToken).ConfigureAwait(false);
-        written.Add(new WrittenItem(entity, DataChangeKind.Created, id));
+        IReadOnlySet<Guid> created = await repository.SaveManyAsync(items, cancellationToken).ConfigureAwait(false);
+        written.AddRange(items.Select(idOf).Select(id => new WrittenItem(entity, created.Contains(id) ? DataChangeKind.Created : DataChangeKind.Updated, id)));
     }
 
     // Parents first: projects, topics, tasks, follow-ups. Each step leaves a valid tree.
     private async Task WriteAsync(WorkspaceData data, WorkspaceData stored, List<WrittenItem> written, CancellationToken cancellationToken)
     {
+        await SaveAsync(_store.Projects, PlaceProjects(data, stored), project => project.Id, DataEntityKind.Project, written, cancellationToken).ConfigureAwait(false);
+        await SaveAsync(_store.Topics, PlaceTopics(data, stored), topic => topic.Id, DataEntityKind.Topic, written, cancellationToken).ConfigureAwait(false);
+        await SaveAsync(_store.Tasks, data.Tasks, task => task.Id, DataEntityKind.Task, written, cancellationToken).ConfigureAwait(false);
+
+        List<FollowUp> followUps = [.. data.FollowUps.Select(f => f with { OccurredAt = DomainRules.NormalizeOccurredAt(f.OccurredAt, f.Precision) })];
+        await SaveAsync(_store.FollowUps, followUps, followUp => followUp.Id, DataEntityKind.FollowUp, written, cancellationToken).ConfigureAwait(false);
+    }
+
+    // A stored project keeps its place; the others go after the last one.
+    private static List<Project> PlaceProjects(WorkspaceData data, WorkspaceData stored)
+    {
         Dictionary<Guid, Project> storedProjects = stored.Projects.ToDictionary(p => p.Id);
-        int nextProject = stored.Projects.Count == 0 ? 0 : stored.Projects.Max(p => p.SortOrder) + 1;
-        List<Project> projects = ProjectService.Ordered(data.Projects);
-        foreach (Project project in projects)
+        int next = stored.Projects.Count == 0 ? 0 : stored.Projects.Max(p => p.SortOrder) + 1;
+        List<Project> placed = [];
+        foreach (Project project in ProjectService.Ordered(data.Projects))
         {
-            bool isStored = storedProjects.TryGetValue(project.Id, out Project? existing);
-            Project item = project with { SortOrder = existing?.SortOrder ?? nextProject++ };
-            await UpsertAsync(_store.Projects, item, item.Id, isStored, DataEntityKind.Project, written, cancellationToken).ConfigureAwait(false);
+            placed.Add(project with { SortOrder = storedProjects.TryGetValue(project.Id, out Project? existing) ? existing.SortOrder : next++ });
         }
 
+        return placed;
+    }
+
+    // A stored topic keeps its place unless it changes project; the others go after the last one of theirs.
+    private static List<Topic> PlaceTopics(WorkspaceData data, WorkspaceData stored)
+    {
         Dictionary<Guid, Topic> storedTopics = stored.Topics.ToDictionary(t => t.Id);
-        Dictionary<Guid, int> nextTopic = [];
+        Dictionary<Guid, int> next = [];
         ILookup<Guid, Topic> topicsByProject = data.Topics.ToLookup(t => t.ProjectId);
-        foreach (Topic topic in projects.SelectMany(p => TopicService.Ordered(topicsByProject[p.Id])))
+        List<Topic> placed = [];
+        foreach (Topic topic in ProjectService.Ordered(data.Projects).SelectMany(p => TopicService.Ordered(topicsByProject[p.Id])))
         {
-            bool isStored = storedTopics.TryGetValue(topic.Id, out Topic? existing);
-            int sortOrder = existing is not null && existing.ProjectId == topic.ProjectId
-                ? existing.SortOrder
-                : NextTopicSortOrder(nextTopic, stored.Topics, topic.ProjectId);
-            Topic item = topic with { SortOrder = sortOrder };
-            await UpsertAsync(_store.Topics, item, item.Id, isStored, DataEntityKind.Topic, written, cancellationToken).ConfigureAwait(false);
+            bool staysInPlace = storedTopics.TryGetValue(topic.Id, out Topic? existing) && existing.ProjectId == topic.ProjectId;
+            placed.Add(topic with { SortOrder = staysInPlace && existing is not null ? existing.SortOrder : NextTopicSortOrder(next, stored.Topics, topic.ProjectId) });
         }
 
-        HashSet<Guid> storedTasks = [.. stored.Tasks.Select(t => t.Id)];
-        foreach (TaskItem task in data.Tasks)
-        {
-            await UpsertAsync(_store.Tasks, task, task.Id, storedTasks.Contains(task.Id), DataEntityKind.Task, written, cancellationToken).ConfigureAwait(false);
-        }
-
-        HashSet<Guid> storedFollowUps = [.. stored.FollowUps.Select(f => f.Id)];
-        foreach (FollowUp followUp in data.FollowUps)
-        {
-            FollowUp item = followUp with { OccurredAt = DomainRules.NormalizeOccurredAt(followUp.OccurredAt, followUp.Precision) };
-            await UpsertAsync(_store.FollowUps, item, item.Id, storedFollowUps.Contains(item.Id), DataEntityKind.FollowUp, written, cancellationToken).ConfigureAwait(false);
-        }
+        return placed;
     }
 
     // After the stored topics of the project, then counting up.

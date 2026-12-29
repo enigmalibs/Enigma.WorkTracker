@@ -32,7 +32,7 @@ public interface IFollowUpService
 
     /// <summary>
     /// Deletes every follow-up of <paramref name="ids"/> that exists; unknown ids and duplicates are ignored.
-    /// Returns how many follow-ups were deleted.
+    /// Returns how many follow-ups were deleted; a failure deletes none.
     /// </summary>
     Task<int> DeleteManyAsync(IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken = default);
 }
@@ -206,27 +206,20 @@ public sealed class FollowUpService : IFollowUpService
             return 0;
         }
 
-        List<Guid> deleted = [];
+        IReadOnlySet<Guid> deleted;
         await _writeLock.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
-            foreach (Guid id in ids.Distinct())
-            {
-                if (await _store.FollowUps.DeleteAsync(id, cancellationToken).ConfigureAwait(false))
-                {
-                    deleted.Add(id);
-                }
-            }
+            deleted = await _store.FollowUps.DeleteManyAsync(ids, cancellationToken).ConfigureAwait(false);
         }
         finally
         {
             _writeLock.Release();
+        }
 
-            // Also after a storage failure: the follow-ups deleted before it are gone and the lists must follow.
-            foreach (Guid id in deleted)
-            {
-                _notifier.Notify(DataEntityKind.FollowUp, DataChangeKind.Deleted, id);
-            }
+        foreach (Guid id in ids.Distinct().Where(deleted.Contains))
+        {
+            _notifier.Notify(DataEntityKind.FollowUp, DataChangeKind.Deleted, id);
         }
 
         return deleted.Count;

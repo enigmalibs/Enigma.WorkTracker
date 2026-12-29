@@ -30,7 +30,7 @@ public interface ITaskService
 
     /// <summary>
     /// Deletes every task of <paramref name="ids"/> that exists; unknown ids and duplicates are ignored.
-    /// Returns how many tasks were deleted.
+    /// Returns how many tasks were deleted; a failure deletes none.
     /// </summary>
     Task<int> DeleteManyAsync(IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken = default);
 
@@ -218,27 +218,20 @@ public sealed class TaskService : ITaskService
             return 0;
         }
 
-        List<Guid> deleted = [];
+        IReadOnlySet<Guid> deleted;
         await _writeLock.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
-            foreach (Guid id in ids.Distinct())
-            {
-                if (await _store.Tasks.DeleteAsync(id, cancellationToken).ConfigureAwait(false))
-                {
-                    deleted.Add(id);
-                }
-            }
+            deleted = await _store.Tasks.DeleteManyAsync(ids, cancellationToken).ConfigureAwait(false);
         }
         finally
         {
             _writeLock.Release();
+        }
 
-            // Also after a storage failure: the tasks deleted before it are gone and the lists must follow.
-            foreach (Guid id in deleted)
-            {
-                _notifier.Notify(DataEntityKind.Task, DataChangeKind.Deleted, id);
-            }
+        foreach (Guid id in ids.Distinct().Where(deleted.Contains))
+        {
+            _notifier.Notify(DataEntityKind.Task, DataChangeKind.Deleted, id);
         }
 
         return deleted.Count;

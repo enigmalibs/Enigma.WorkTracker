@@ -222,7 +222,7 @@ public sealed class WorkspaceImportTests : IDisposable
     public async Task AWriteFailureHalfWay_KeepsWhatWasWritten_AndImportingAgainFinishes()
     {
         WorkspaceData sample = SampleWorkspace.Create();
-        FailingTaskStore failing = new(_store, failingInsert: 2);
+        FailingTaskStore failing = new(_store);
         WorkspaceExchangeService service = NewService(failing);
 
         await Assert.ThrowsAsync<StorageException>(() => service.ImportAsync(sample, Ct));
@@ -230,21 +230,33 @@ public sealed class WorkspaceImportTests : IDisposable
         WorkspaceData stored = await StoredAsync(_store);
         Assert.Equal(sample.Projects, stored.Projects);
         Assert.Equal(sample.Topics, stored.Topics);
-        Assert.Equal([sample.Tasks[0].Id], stored.Tasks.Select(t => t.Id));
+        Assert.Empty(stored.Tasks);
         Assert.Empty(stored.FollowUps);
         Assert.Equal(
             [
                 .. sample.Projects.Select(p => (DataEntityKind.Project, DataChangeKind.Created, p.Id)),
                 .. sample.Topics.Select(t => (DataEntityKind.Topic, DataChangeKind.Created, t.Id)),
-                (DataEntityKind.Task, DataChangeKind.Created, sample.Tasks[0].Id),
             ],
             _notifier.Events);
 
         ImportResult again = await service.ImportAsync(sample, Ct);
 
-        Assert.Equal(new ExchangeCounts(0, 0, 2, 3), again.Created);
-        Assert.Equal(new ExchangeCounts(2, 3, 1, 0), again.Updated);
+        Assert.Equal(new ExchangeCounts(0, 0, 3, 3), again.Created);
+        Assert.Equal(new ExchangeCounts(2, 3, 0, 0), again.Updated);
         SampleWorkspace.AssertEqual(sample, await StoredAsync(_store));
+    }
+
+    [Fact]
+    public async Task AnImport_WritesEachCollectionOnce_WhateverIsNewOrStored()
+    {
+        WorkspaceData sample = SampleWorkspace.Create();
+        await _store.Tasks.InsertAsync(sample.Tasks[0], Ct);
+        CountingStore counting = new(_store);
+
+        ImportResult result = await NewService(counting).ImportAsync(sample, Ct);
+
+        Assert.Equal((10, 1), (result.Created.Total, result.Updated.Total));
+        Assert.Equal([1, 1, 1, 1], counting.Writes);
     }
 
     [Fact]
@@ -311,14 +323,14 @@ public sealed class WorkspaceImportTests : IDisposable
         }
     }
 
-    /// <summary>A store whose task repository throws a <see cref="StorageException"/> once, on its n-th insert.</summary>
-    private sealed class FailingTaskStore(IWorkTrackerStore inner, int failingInsert) : IWorkTrackerStore
+    /// <summary>A store whose task repository throws a <see cref="StorageException"/> on its first batch, and works afterwards.</summary>
+    private sealed class FailingTaskStore(IWorkTrackerStore inner) : IWorkTrackerStore
     {
         public IProjectRepository Projects => inner.Projects;
 
         public ITopicRepository Topics => inner.Topics;
 
-        public ITaskRepository Tasks { get; } = new FailingTaskRepository(inner.Tasks, failingInsert);
+        public ITaskRepository Tasks { get; } = new FailingTaskRepository(inner.Tasks);
 
         public IFollowUpRepository FollowUps => inner.FollowUps;
 
@@ -327,18 +339,16 @@ public sealed class WorkspaceImportTests : IDisposable
         public ValueTask DisposeAsync() => ValueTask.CompletedTask;
     }
 
-    private sealed class FailingTaskRepository(ITaskRepository inner, int failingInsert) : ITaskRepository
+    private sealed class FailingTaskRepository(ITaskRepository inner) : ITaskRepository
     {
-        private int _inserts;
+        private bool _hasFailed;
 
         public Task<IReadOnlyList<TaskItem>> GetAllAsync(CancellationToken cancellationToken = default) => inner.GetAllAsync(cancellationToken);
 
         public Task<TaskItem?> GetAsync(Guid id, CancellationToken cancellationToken = default) => inner.GetAsync(id, cancellationToken);
 
         public Task InsertAsync(TaskItem item, CancellationToken cancellationToken = default)
-            => ++_inserts == failingInsert
-                ? throw new StorageException("The disk is full.")
-                : inner.InsertAsync(item, cancellationToken);
+            => inner.InsertAsync(item, cancellationToken);
 
         public Task<bool> UpdateAsync(TaskItem item, CancellationToken cancellationToken = default) => inner.UpdateAsync(item, cancellationToken);
 
@@ -346,7 +356,16 @@ public sealed class WorkspaceImportTests : IDisposable
 
         public Task InsertManyAsync(IReadOnlyCollection<TaskItem> items, CancellationToken cancellationToken = default) => inner.InsertManyAsync(items, cancellationToken);
 
-        public Task<IReadOnlySet<Guid>> SaveManyAsync(IReadOnlyCollection<TaskItem> items, CancellationToken cancellationToken = default) => inner.SaveManyAsync(items, cancellationToken);
+        public Task<IReadOnlySet<Guid>> SaveManyAsync(IReadOnlyCollection<TaskItem> items, CancellationToken cancellationToken = default)
+        {
+            if (_hasFailed)
+            {
+                return inner.SaveManyAsync(items, cancellationToken);
+            }
+
+            _hasFailed = true;
+            throw new StorageException("The disk is full.");
+        }
 
         public Task<IReadOnlySet<Guid>> DeleteManyAsync(IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken = default) => inner.DeleteManyAsync(ids, cancellationToken);
 

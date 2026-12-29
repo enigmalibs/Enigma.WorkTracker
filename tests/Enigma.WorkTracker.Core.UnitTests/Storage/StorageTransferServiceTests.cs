@@ -7,6 +7,7 @@ using Enigma.WorkTracker.Core.Domain;
 using Enigma.WorkTracker.Core.Storage;
 using Enigma.WorkTracker.Core.Storage.Json;
 using Enigma.WorkTracker.Core.Storage.Sql;
+using Enigma.WorkTracker.Core.UnitTests.Fakes;
 using Enigma.WorkTracker.Core.UnitTests.Storage.Sql;
 using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
@@ -48,6 +49,18 @@ public sealed class StorageTransferServiceTests : IDisposable
         await new StorageTransferService().CopyAllAsync(sqlite, back, Ct);
         await data.AssertStoredInAsync(back);
         Assert.Equal(ActivityKind.Repair, (await back.Tasks.GetAsync(data.Tasks[0].Id, Ct))!.Kind);
+    }
+
+    [Fact]
+    public async Task ACopy_WritesEachCollectionOnce()
+    {
+        InMemoryWorkTrackerStore source = new();
+        await Sample().InsertIntoAsync(source);
+        CountingStore target = new(new InMemoryWorkTrackerStore());
+
+        await new StorageTransferService().CopyAllAsync(source, target, Ct);
+
+        Assert.Equal([1, 1, 1, 1], target.Writes);
     }
 
     [Theory]

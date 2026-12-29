@@ -1,6 +1,6 @@
 # CODE-REVIEW-0297 — [Medium] Bulk writes one at a time
 
-**Status:** IN PROGRESS
+**Status:** DONE
 **Type:** CODE-REVIEW
 **Branch:** one per phase — `review/code-review-0297-phase01-batch-repositories`, `review/code-review-0297-phase02-use-batches`
 **Run:** review/2026-12-29-solution-review-fixes
@@ -60,7 +60,7 @@ Line numbers are those of the review (`develop @ 58fb80e`); earlier items of thi
 
 ## PHASE02 — Use them in import, copy and delete
 
-**Status:** TODO
+**Status:** DONE
 
 ### Steps
 

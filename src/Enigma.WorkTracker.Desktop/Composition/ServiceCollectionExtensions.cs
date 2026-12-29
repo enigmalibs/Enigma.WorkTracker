@@ -38,6 +38,7 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<MainWindowViewModel>();
             services.AddSingleton<IThemeService, ThemeService>();
             services.AddSingleton<IUserFeedback, UserFeedback>();
+            services.AddSingleton<UnhandledExceptionHandler>();
             services.AddSingleton<IPageNavigator, PageNavigator>();
             services.AddSingleton<StartupService>();
             services.AddSingleton<ReminderFeedTriggers>();

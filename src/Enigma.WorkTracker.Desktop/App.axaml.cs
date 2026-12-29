@@ -52,6 +52,8 @@ public partial class App : Application
 
         IHost host = builder.Build();
         IServiceProvider services = host.Services;
+        UnhandledExceptionHandler unhandled = services.GetRequiredService<UnhandledExceptionHandler>();
+        unhandled.Attach();
 
         // Before the host starts: hosted services and the storage read the settings when it starts.
         IAppSettingsStore settings = services.GetRequiredService<IAppSettingsStore>();
@@ -106,6 +108,7 @@ public partial class App : Application
                 window.Opened -= OnMainWindowOpened;
             }
 
+            unhandled.OnShellOpened();
             _ = OpenStorageAsync(services);
         }
     }

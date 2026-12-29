@@ -90,7 +90,7 @@
 | - PHASE01        | Test project and the pure functions      | DONE   | (in CODE-REVIEW-948A.md)      |
 | - PHASE02        | Forms and settings ViewModels            | DONE   | (in CODE-REVIEW-948A.md)      |
 | - PHASE03        | Headless load test of the views          | DONE   | (in CODE-REVIEW-948A.md)      |
-| CODE-REVIEW-EC96 | [High] No last-resort error handler      | TODO   | docs/plan/CODE-REVIEW-EC96.md |
+| CODE-REVIEW-EC96 | [High] No last-resort error handler      | DONE   | docs/plan/CODE-REVIEW-EC96.md |
 | CODE-REVIEW-268D | [High] Fire-and-forget loads hide errors | TODO   | docs/plan/CODE-REVIEW-268D.md |
 | CODE-REVIEW-B737 | [Medium] Locator tests red on Linux      | TODO   | docs/plan/CODE-REVIEW-B737.md |
 | CODE-REVIEW-D4D0 | [Medium] Integration tests among units   | TODO   | docs/plan/CODE-REVIEW-D4D0.md |

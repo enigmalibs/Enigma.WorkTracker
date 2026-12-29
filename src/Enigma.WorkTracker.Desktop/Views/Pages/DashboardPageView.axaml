@@ -7,11 +7,23 @@
              x:Class="Enigma.WorkTracker.Desktop.Views.Pages.DashboardPageView"
              x:DataType="vm:DashboardPageViewModel">
   <UserControl.Styles>
-    <Style Selector="TextBlock.tile-count">
-      <Setter Property="FontSize" Value="28" />
-      <Setter Property="FontWeight" Value="SemiBold" />
+    <!-- A figure over what it counts. -->
+    <Style Selector="HeaderedContentControl.count-tile">
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Classes="card">
+            <StackPanel Spacing="2">
+              <TextBlock x:Name="PART_Count" FontSize="28" FontWeight="SemiBold" Text="{TemplateBinding Content}" />
+              <TextBlock Classes="caption" Text="{TemplateBinding Header}" />
+            </StackPanel>
+          </Border>
+        </ControlTemplate>
+      </Setter>
     </Style>
-    <Style Selector="TextBlock.tile-count.alert">
+    <Style Selector="HeaderedContentControl.count-tile /template/ Border.card">
+      <Setter Property="Padding" Value="16,12" />
+    </Style>
+    <Style Selector="HeaderedContentControl.count-tile.alert /template/ TextBlock#PART_Count">
       <Setter Property="Foreground" Value="{DynamicResource EnigmaErrorBrush}" />
     </Style>
     <Style Selector="ei|Icon.critical">
@@ -60,30 +72,10 @@
     </WrapPanel>
 
     <Grid DockPanel.Dock="Top" ColumnDefinitions="*,*,*,*" ColumnSpacing="12" Margin="0,0,0,16">
-      <Border Grid.Column="0" Classes="card" Padding="16,12">
-        <StackPanel Spacing="2">
-          <TextBlock Classes="tile-count" Classes.alert="{Binding HasOverdue}" Text="{Binding OverdueCount}" />
-          <TextBlock Classes="caption" Text="Overdue" />
-        </StackPanel>
-      </Border>
-      <Border Grid.Column="1" Classes="card" Padding="16,12">
-        <StackPanel Spacing="2">
-          <TextBlock Classes="tile-count" Text="{Binding DueTodayCount}" />
-          <TextBlock Classes="caption" Text="Due today" />
-        </StackPanel>
-      </Border>
-      <Border Grid.Column="2" Classes="card" Padding="16,12">
-        <StackPanel Spacing="2">
-          <TextBlock Classes="tile-count" Text="{Binding DueSoonCount}" />
-          <TextBlock Classes="caption" Text="Due soon" />
-        </StackPanel>
-      </Border>
-      <Border Grid.Column="3" Classes="card" Padding="16,12">
-        <StackPanel Spacing="2">
-          <TextBlock Classes="tile-count" Text="{Binding BlockedCount}" />
-          <TextBlock Classes="caption" Text="Blocked" />
-        </StackPanel>
-      </Border>
+      <HeaderedContentControl Grid.Column="0" Classes="count-tile" Classes.alert="{Binding HasOverdue}" Header="Overdue" Content="{Binding OverdueCount}" />
+      <HeaderedContentControl Grid.Column="1" Classes="count-tile" Header="Due today" Content="{Binding DueTodayCount}" />
+      <HeaderedContentControl Grid.Column="2" Classes="count-tile" Header="Due soon" Content="{Binding DueSoonCount}" />
+      <HeaderedContentControl Grid.Column="3" Classes="count-tile" Header="Blocked" Content="{Binding BlockedCount}" />
     </Grid>
 
     <Panel>

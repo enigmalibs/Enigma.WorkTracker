@@ -74,22 +74,14 @@
       <!-- Its rows or columns are set by the code behind: side by side or stacked, as the layout says. -->
       <Grid x:Name="SplitGrid">
         <DockPanel x:Name="TasksSection" DataContext="{Binding Pane.Tasks}" x:DataType="projects:TopicTasksViewModel" Margin="0">
-          <WrapPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,12" ItemSpacing="8" LineSpacing="8">
-            <TextBlock Classes="section-title" VerticalAlignment="Center" Text="Tasks" />
-            <Button Classes="accent" VerticalAlignment="Center" Command="{Binding NewTaskCommand}">
+          <WrapPanel DockPanel.Dock="Top" Classes="section-toolbar">
+            <TextBlock Classes="section-title" Text="Tasks" />
+            <Button Classes="accent" Command="{Binding NewTaskCommand}">
               <controls:IconLabel Icon="Plus" Text="New task" />
             </Button>
-            <editors:TextEditor Width="260"
-                                VerticalAlignment="Center"
-                                Text="{Binding SearchText, Mode=TwoWay}"
-                                PlaceholderText="Search tasks"
-                                AutomationProperties.Name="Search tasks">
-              <editors:TextEditor.LeadingContent>
-                <ei:Icon Kind="MagnifyingGlass" Size="16" />
-              </editors:TextEditor.LeadingContent>
-            </editors:TextEditor>
-            <CheckBox VerticalAlignment="Center" Content="Show closed" IsChecked="{Binding ShowClosed, Mode=TwoWay}" />
-            <TextBlock Classes="caption" VerticalAlignment="Center" Text="{Binding CountText}" />
+            <editors:TextEditor Classes="search" Text="{Binding SearchText, Mode=TwoWay}" PlaceholderText="Search tasks" AutomationProperties.Name="Search tasks" />
+            <CheckBox Content="Show closed" IsChecked="{Binding ShowClosed, Mode=TwoWay}" />
+            <TextBlock Classes="caption" Text="{Binding CountText}" />
           </WrapPanel>
           <Panel>
             <ScrollViewer x:Name="TasksScroll" Classes="page-list">
@@ -193,27 +185,19 @@
                       AutomationProperties.Name="Resize the tasks and the timeline"
                       DragCompleted="OnSplitterDragCompleted" />
         <DockPanel x:Name="TimelineSection" DataContext="{Binding Pane.Timeline}" x:DataType="projects:TopicTimelineViewModel" Margin="0">
-          <WrapPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,12" ItemSpacing="8" LineSpacing="8">
-            <TextBlock Classes="section-title" VerticalAlignment="Center" Text="Timeline" />
-            <Button Classes="accent" VerticalAlignment="Center" Command="{Binding NewFollowUpCommand}">
+          <WrapPanel DockPanel.Dock="Top" Classes="section-toolbar">
+            <TextBlock Classes="section-title" Text="Timeline" />
+            <Button Classes="accent" Command="{Binding NewFollowUpCommand}">
               <controls:IconLabel Icon="Plus" Text="New follow-up" />
             </Button>
-            <editors:TextEditor Width="260"
-                                VerticalAlignment="Center"
-                                Text="{Binding SearchText, Mode=TwoWay}"
-                                PlaceholderText="Search follow-ups"
-                                AutomationProperties.Name="Search follow-ups">
-              <editors:TextEditor.LeadingContent>
-                <ei:Icon Kind="MagnifyingGlass" Size="16" />
-              </editors:TextEditor.LeadingContent>
-            </editors:TextEditor>
-            <Button VerticalAlignment="Center" Command="{Binding ExpandAllCommand}">
+            <editors:TextEditor Classes="search" Text="{Binding SearchText, Mode=TwoWay}" PlaceholderText="Search follow-ups" AutomationProperties.Name="Search follow-ups" />
+            <Button Command="{Binding ExpandAllCommand}">
               <controls:IconLabel Icon="ArrowsOutLineVertical" Text="Expand all" />
             </Button>
-            <Button VerticalAlignment="Center" Command="{Binding CollapseAllCommand}">
+            <Button Command="{Binding CollapseAllCommand}">
               <controls:IconLabel Icon="ArrowsInLineVertical" Text="Collapse all" />
             </Button>
-            <TextBlock Classes="caption" VerticalAlignment="Center" Text="{Binding CountText}" />
+            <TextBlock Classes="caption" Text="{Binding CountText}" />
           </WrapPanel>
           <Panel>
             <ScrollViewer x:Name="TimelineScroll" Classes="page-list">

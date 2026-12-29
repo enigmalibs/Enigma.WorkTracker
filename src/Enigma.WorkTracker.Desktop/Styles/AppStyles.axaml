@@ -1,5 +1,6 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:editors="using:Enigma.Avalonia.Desktop.Controls.Editors"
         xmlns:ei="https://github.com/josueclement/Enigma.Icons">
   <!-- A page's list: the Fluent scrollbar is drawn over the content, so the right padding keeps the
        items clear of it. -->
@@ -59,6 +60,25 @@
   <Style Selector="TextBlock.section-title">
     <Setter Property="FontSize" Value="16" />
     <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <!-- What stands above the list of a section: its title, its actions and a search box, on as many lines as it takes. -->
+  <Style Selector="WrapPanel.section-toolbar">
+    <Setter Property="Orientation" Value="Horizontal" />
+    <Setter Property="ItemSpacing" Value="8" />
+    <Setter Property="LineSpacing" Value="8" />
+    <Setter Property="Margin" Value="0,0,0,12" />
+  </Style>
+  <Style Selector="WrapPanel.section-toolbar > :is(Control)">
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <!-- BaseEditor: the type the library's editors are all styled as. -->
+  <Style Selector="WrapPanel.section-toolbar > editors|BaseEditor.search">
+    <Setter Property="Width" Value="260" />
+    <Setter Property="LeadingContent">
+      <Template>
+        <ei:Icon Kind="MagnifyingGlass" Size="16" />
+      </Template>
+    </Setter>
   </Style>
   <Style Selector="TextBlock.caption">
     <Setter Property="FontSize" Value="12" />

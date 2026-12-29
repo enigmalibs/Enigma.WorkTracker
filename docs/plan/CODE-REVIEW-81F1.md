@@ -1,6 +1,6 @@
 # CODE-REVIEW-81F1 — [Medium] Repeated markup
 
-**Status:** IN PROGRESS
+**Status:** DONE
 **Type:** CODE-REVIEW
 **Branch:** one per phase — `review/code-review-81f1-phase01-shared-styles`, `review/code-review-81f1-phase02-icon-label`, `review/code-review-81f1-phase03-shared-parts`, `review/code-review-81f1-phase04-shared-templates`
 **Run:** review/2026-12-29-solution-review-fixes
@@ -118,7 +118,7 @@ Line numbers are those of the review (`develop @ 58fb80e`); earlier items of thi
 
 ## PHASE04 — Templates for repeated items
 
-**Status:** TODO
+**Status:** DONE
 
 ### Steps
 

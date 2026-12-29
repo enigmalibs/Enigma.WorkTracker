@@ -7,6 +7,7 @@ using Enigma.WorkTracker.Core.Services;
 using Enigma.WorkTracker.Desktop.Services;
 using Enigma.WorkTracker.Desktop.UnitTests.Fakes;
 using Enigma.WorkTracker.Desktop.ViewModels.Pages;
+using Enigma.WorkTracker.Desktop.ViewModels.Projects;
 using Xunit;
 
 namespace Enigma.WorkTracker.Desktop.UnitTests.ViewModels.Pages;
@@ -50,6 +51,66 @@ public sealed class ProjectsPageViewModelTests : IDisposable
         _editor.Failure = new InvalidOperationException("bad state");
         page.MoveToSlot(page.Projects.First(), 2);
         Assert.Equal([("Error", "The move could not be completed: bad state")], _feedback.Shown);
+    }
+
+    [Theory]
+    [InlineData(false, "Project")]
+    [InlineData(true, "Topic")]
+    public async Task ARowsCommands_ActOnItsOwnKind(bool onTopic, string kind)
+    {
+        ProjectsPageViewModel page = await CreateWithTopicsAsync();
+        ProjectNodeViewModel project = page.Projects.First();
+        WorkspaceNodeViewModel node = onTopic ? project.Topics.First() : project;
+
+        await page.EditCommand.ExecuteAsync(node);
+        await page.ToggleArchivedCommand.ExecuteAsync(node);
+        await page.MoveUpCommand.ExecuteAsync(node);
+        await page.MoveDownCommand.ExecuteAsync(node);
+        await page.DeleteCommand.ExecuteAsync(node);
+
+        Assert.Equal([$"Edit{kind}Async", $"Set{kind}ArchivedAsync", $"Move{kind}Async -1", $"Move{kind}Async 1", $"Delete{kind}Async"], _editor.Calls);
+        Assert.Equal(project.Id, node.ProjectId);
+    }
+
+    /// <summary>The order holds the archived topic the page hides: the drop has to step over it.</summary>
+    [Fact]
+    public async Task ADroppedTopic_StepsOverTheHiddenOnes()
+    {
+        ProjectsPageViewModel page = await CreateWithTopicsAsync();
+        ProjectNodeViewModel project = page.Projects.First();
+        Assert.Equal(["One", "Three"], project.Topics.Select(topic => topic.Name));
+
+        page.MoveToSlot(project.Topics.First(), 2);
+        page.MoveToSlot(project.Topics.First(), 1);
+
+        Assert.Equal(["MoveTopicAsync 2"], _editor.Calls);
+    }
+
+    [Fact]
+    public async Task ACommandWithoutARow_DoesNothing()
+    {
+        ProjectsPageViewModel page = await CreateWithTopicsAsync();
+
+        await page.EditCommand.ExecuteAsync(null);
+        await page.NewTopicCommand.ExecuteAsync(null);
+        page.OpenTopicCommand.Execute(null);
+
+        Assert.Empty(_editor.Calls);
+    }
+
+    /// <summary>One project with the topics One, Two (archived) and Three.</summary>
+    private async Task<ProjectsPageViewModel> CreateWithTopicsAsync()
+    {
+        CancellationToken ct = TestContext.Current.CancellationToken;
+        Project project = await _data.Projects.CreateAsync(new ProjectDraft { Name = "ERP" }, ct);
+        foreach (string name in (string[])["One", "Two", "Three"])
+        {
+            await _data.Topics.CreateAsync(new TopicDraft { ProjectId = project.Id, Name = name, IsArchived = name == "Two" }, ct);
+        }
+
+        ProjectsPageViewModel page = Create();
+        await page.OnAppearingAsync();
+        return page;
     }
 
     private sealed class FailingWorkspace(Exception failure) : IWorkspaceService

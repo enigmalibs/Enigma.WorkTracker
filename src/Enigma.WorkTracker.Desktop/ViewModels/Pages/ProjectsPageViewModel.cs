@@ -30,7 +30,6 @@ public sealed class ProjectsPageViewModel : ObservableObject, INavigationViewMod
     private bool _reloading;
     private bool _reloadQueued;
     private Guid? _pendingReveal;
-    private List<Guid> _allProjectIds = [];
 
     public ProjectsPageViewModel(IWorkspaceService workspace, ProjectsPageActions actions, IDataChangeNotifier notifier, PageShell shell)
     {
@@ -52,7 +51,7 @@ public sealed class ProjectsPageViewModel : ObservableObject, INavigationViewMod
         MoveUpCommand = new AsyncRelayCommand<WorkspaceNodeViewModel?>(node => OnMoveAsync(node, -1));
         MoveDownCommand = new AsyncRelayCommand<WorkspaceNodeViewModel?>(node => OnMoveAsync(node, 1));
         DeleteCommand = new AsyncRelayCommand<WorkspaceNodeViewModel?>(OnDeleteAsync);
-        OpenTopicCommand = new RelayCommand<WorkspaceNodeViewModel?>(OnOpenTopic);
+        OpenTopicCommand = new RelayCommand<TopicNodeViewModel?>(OnOpenTopic);
         _nodeCommands = new WorkspaceNodeCommands(NewTopicCommand, EditCommand, ToggleArchivedCommand, MoveUpCommand, MoveDownCommand, DeleteCommand, OpenTopicCommand);
 
         // Any thread: the assistant changes data from its own threads.
@@ -130,7 +129,7 @@ public sealed class ProjectsPageViewModel : ObservableObject, INavigationViewMod
     public AsyncRelayCommand<WorkspaceNodeViewModel?> DeleteCommand { get; }
 
     /// <summary>Goes to the page of the given topic node.</summary>
-    public RelayCommand<WorkspaceNodeViewModel?> OpenTopicCommand { get; }
+    public RelayCommand<TopicNodeViewModel?> OpenTopicCommand { get; }
 
     public Task OnAppearingAsync(object? parameter = null) => ReloadAsync();
 
@@ -144,40 +143,8 @@ public sealed class ProjectsPageViewModel : ObservableObject, INavigationViewMod
 
     private async Task MoveToSlotAsync(WorkspaceNodeViewModel node, int slot)
     {
-        bool moved = false;
-        switch (node)
-        {
-            case ProjectNodeViewModel project:
-            {
-                int offset = SiblingReorder.Offset(_allProjectIds, [.. Projects.Select(p => p.Id)], project.Id, slot);
-                if (offset != 0)
-                {
-                    moved = await _editor.MoveProjectAsync(project.Id, offset);
-                }
-
-                break;
-            }
-
-            case TopicNodeViewModel topic when Projects.FirstOrDefault(p => p.Id == topic.ProjectId) is { } parent:
-            {
-                int offset = SiblingReorder.Offset(
-                    [.. parent.Overview.Topics.Select(t => t.Topic.Id)],
-                    [.. parent.Topics.Select(t => t.Id)],
-                    topic.Id,
-                    slot);
-                if (offset != 0)
-                {
-                    moved = await _editor.MoveTopicAsync(topic.Id, offset);
-                }
-
-                break;
-            }
-        }
-
-        if (moved)
-        {
-            await ReloadAsync();
-        }
+        ArgumentNullException.ThrowIfNull(node);
+        await ReloadIfAsync(node.MoveToSlotAsync(_editor, slot));
     }
 
     private void RestartReloadTimer()
@@ -241,13 +208,14 @@ public sealed class ProjectsPageViewModel : ObservableObject, INavigationViewMod
         // A project seen before keeps its state; a new one is expanded unless it is archived.
         HashSet<Guid> known = [.. Projects.Select(project => project.Id)];
         HashSet<Guid> expanded = [.. Projects.Where(project => project.IsExpanded).Select(project => project.Id)];
-        _allProjectIds = [.. overview.Projects.Select(p => p.Project.Id)];
+        List<ProjectOverview> shown = [.. overview.Projects.Where(p => _showArchived || !p.Project.IsArchived)];
+        WorkspaceSiblings siblings = new([.. overview.Projects.Select(p => p.Project.Id)], [.. shown.Select(p => p.Project.Id)]);
 
         Projects.Clear();
-        foreach (ProjectOverview project in overview.Projects.Where(p => _showArchived || !p.Project.IsArchived))
+        foreach (ProjectOverview project in shown)
         {
             Guid id = project.Project.Id;
-            ProjectNodeViewModel node = new(project, project.Topics.Where(t => _showArchived || !t.Topic.IsArchived), _nodeCommands)
+            ProjectNodeViewModel node = new(project, [.. project.Topics.Where(t => _showArchived || !t.Topic.IsArchived)], siblings, _nodeCommands)
             {
                 IsExpanded = known.Contains(id) ? expanded.Contains(id) : !project.Project.IsArchived,
             };
@@ -280,87 +248,36 @@ public sealed class ProjectsPageViewModel : ObservableObject, INavigationViewMod
         }
     }
 
-    private async Task OnImportAsync()
-    {
-        if (await _exchanger.ImportAsync())
-        {
-            await ReloadAsync();
-        }
-    }
+    private Task OnImportAsync() => ReloadIfAsync(_exchanger.ImportAsync());
 
     private async Task OnNewTopicAsync(WorkspaceNodeViewModel? node)
     {
-        Guid? projectId = node switch
-        {
-            ProjectNodeViewModel project => project.Id,
-            TopicNodeViewModel topic => topic.ProjectId,
-            _ => null,
-        };
-        if (projectId is { } target && await _editor.CreateTopicAsync(target) is { } id)
+        if (node is not null && await _editor.CreateTopicAsync(node.ProjectId) is { } id)
         {
             await RevealAfterReloadAsync(id);
         }
     }
 
-    private async Task OnEditAsync(WorkspaceNodeViewModel? node)
+    private Task OnEditAsync(WorkspaceNodeViewModel? node) => ReloadIfAsync(node?.EditAsync(_editor));
+
+    private Task OnToggleArchivedAsync(WorkspaceNodeViewModel? node) => ReloadIfAsync(node?.ToggleArchivedAsync(_editor));
+
+    private Task OnMoveAsync(WorkspaceNodeViewModel? node, int offset) => ReloadIfAsync(node?.MoveAsync(_editor, offset));
+
+    private Task OnDeleteAsync(WorkspaceNodeViewModel? node) => ReloadIfAsync(node?.DeleteAsync(_editor));
+
+    /// <summary>Reloads once <paramref name="change"/> says it changed something; a command without a node has none.</summary>
+    private async Task ReloadIfAsync(Task<bool>? change)
     {
-        bool saved = node switch
-        {
-            ProjectNodeViewModel project => await _editor.EditProjectAsync(project.Id),
-            TopicNodeViewModel topic => await _editor.EditTopicAsync(topic.Id),
-            _ => false,
-        };
-        if (saved)
+        if (change is not null && await change)
         {
             await ReloadAsync();
         }
     }
 
-    private async Task OnToggleArchivedAsync(WorkspaceNodeViewModel? node)
+    private void OnOpenTopic(TopicNodeViewModel? topic)
     {
-        bool saved = node switch
-        {
-            ProjectNodeViewModel project => await _editor.SetProjectArchivedAsync(project.Id, !project.IsArchived),
-            TopicNodeViewModel topic => await _editor.SetTopicArchivedAsync(topic.Id, !topic.IsArchived),
-            _ => false,
-        };
-        if (saved)
-        {
-            await ReloadAsync();
-        }
-    }
-
-    private async Task OnMoveAsync(WorkspaceNodeViewModel? node, int offset)
-    {
-        bool moved = node switch
-        {
-            ProjectNodeViewModel project => await _editor.MoveProjectAsync(project.Id, offset),
-            TopicNodeViewModel topic => await _editor.MoveTopicAsync(topic.Id, offset),
-            _ => false,
-        };
-        if (moved)
-        {
-            await ReloadAsync();
-        }
-    }
-
-    private async Task OnDeleteAsync(WorkspaceNodeViewModel? node)
-    {
-        bool deleted = node switch
-        {
-            ProjectNodeViewModel project => await _editor.DeleteProjectAsync(project.Overview),
-            TopicNodeViewModel topic => await _editor.DeleteTopicAsync(topic.Overview),
-            _ => false,
-        };
-        if (deleted)
-        {
-            await ReloadAsync();
-        }
-    }
-
-    private void OnOpenTopic(WorkspaceNodeViewModel? node)
-    {
-        if (node is TopicNodeViewModel topic)
+        if (topic is not null)
         {
             _shell.Navigator.OpenTopic(topic.Id);
         }

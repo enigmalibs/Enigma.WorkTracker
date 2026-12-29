@@ -236,7 +236,7 @@ public partial class ProjectsPageView : UserControl
     {
         _dragging = null;
 
-        Mark(null, before: true, Level.Project);
+        Mark(null, before: true, WorkspaceNodeLevel.Project);
         _edgeScroll.Stop();
 
         DragGhost.IsVisible = false;
@@ -268,8 +268,7 @@ public partial class ProjectsPageView : UserControl
         Point rowOrigin = Tile(row) is { } tile ? tile.TranslatePoint(default, DragLayer) ?? default : row.TranslatePoint(default, DragLayer) ?? default;
         Point press = this.TranslatePoint(dragging.Origin, DragLayer) ?? rowOrigin;
 
-        string key = dragging.Node is TopicNodeViewModel ? "TopicRow" : "ProjectGhost";
-        DragGhost.ItemTemplate = this.FindResource(key) as IDataTemplate;
+        DragGhost.ItemTemplate = this.FindResource(dragging.Node.GhostTemplateKey) as IDataTemplate;
         DragGhost.ItemsSource = new[] { dragging.Node };
         DragGhost.Width = row.Bounds.Width;
         Canvas.SetLeft(DragGhost, rowOrigin.X);
@@ -313,7 +312,7 @@ public partial class ProjectsPageView : UserControl
             return;
         }
 
-        Level level = dragging.Node is TopicNodeViewModel ? Level.Topic : Level.Project;
+        WorkspaceNodeLevel level = dragging.Node.Level;
         List<ContentPresenter> rows = Rows(dragging.List);
         int from = IndexOf(rows, dragging.Node);
         int slot = SlotAt(dragging.List, rows);
@@ -365,7 +364,7 @@ public partial class ProjectsPageView : UserControl
         => rows.FindIndex(row => ReferenceEquals(row.DataContext, node));
 
     // Opens the dashed tile in a row's gap, and closes it in whichever row had it.
-    private void Mark(ContentPresenter? row, bool before, Level level)
+    private void Mark(ContentPresenter? row, bool before, WorkspaceNodeLevel level)
     {
         if (_marked is not null)
         {
@@ -376,7 +375,7 @@ public partial class ProjectsPageView : UserControl
         }
 
         _marked = row;
-        string prefix = level == Level.Topic ? "topic" : "project";
+        string prefix = level == WorkspaceNodeLevel.Topic ? "topic" : "project";
         _marked?.Classes.Set(before ? $"{prefix}-insertbefore" : $"{prefix}-insertafter", true);
     }
 
@@ -440,11 +439,4 @@ public partial class ProjectsPageView : UserControl
     /// <param name="List">The list the row belongs to: the projects, or the topics of its project.</param>
     /// <param name="Origin">Where the press landed, in this view's coordinates: the threshold is measured from it.</param>
     private sealed record PendingDrag(WorkspaceNodeViewModel Node, ItemsControl List, Point Origin);
-
-    // Which list is being reordered: the projects, or the topics of one project.
-    private enum Level
-    {
-        Project,
-        Topic,
-    }
 }

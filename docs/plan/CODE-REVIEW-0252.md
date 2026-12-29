@@ -1,6 +1,6 @@
 # CODE-REVIEW-0252 — [Medium] Copy-pasted pages and dialogs
 
-**Status:** TODO
+**Status:** IN PROGRESS
 **Type:** CODE-REVIEW
 **Branch:** one per phase — `review/code-review-0252-phase01-debounced-reload`, `review/code-review-0252-phase02-form-dialog`, `review/code-review-0252-phase03-editor-page-base`
 **Run:** review/2026-12-29-solution-review-fixes
@@ -41,7 +41,7 @@ Line numbers are those of the review (`develop @ 58fb80e`); earlier items of thi
 
 ## PHASE01 — One debounced reloader
 
-**Status:** TODO
+**Status:** DONE
 
 ### Steps
 

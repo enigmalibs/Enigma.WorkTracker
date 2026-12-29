@@ -73,6 +73,7 @@ public partial class TopicPageView : UserControl
         if (_page is not null)
         {
             _page.PropertyChanged += OnPagePropertyChanged;
+            _page.Reload.PropertyChanged += OnPagePropertyChanged;
             _layout = _page.Pane.Layout;
             _layout.PropertyChanged += OnLayoutPropertyChanged;
             ApplyOrientation(_layout.Orientation);
@@ -87,6 +88,7 @@ public partial class TopicPageView : UserControl
         if (_page is not null)
         {
             _page.PropertyChanged -= OnPagePropertyChanged;
+            _page.Reload.PropertyChanged -= OnPagePropertyChanged;
             _page = null;
         }
 
@@ -101,7 +103,7 @@ public partial class TopicPageView : UserControl
 
     private void OnPagePropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(TopicPageViewModel.IsLoading) or nameof(TopicPageViewModel.HasTopic))
+        if (e.PropertyName is nameof(PageReloader.IsLoading) or nameof(TopicPageViewModel.HasTopic))
         {
             PostSplit();
         }
@@ -157,7 +159,7 @@ public partial class TopicPageView : UserControl
     // Once per view and layout, so once per opening of the page: later reloads keep the split as it is.
     private void TryApplySplit()
     {
-        if (_splitApplied || DataContext is not TopicPageViewModel { HasTopic: true, IsLoading: false } page)
+        if (_splitApplied || DataContext is not TopicPageViewModel { HasTopic: true, Reload.IsLoading: false } page)
         {
             return;
         }

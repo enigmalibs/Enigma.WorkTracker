@@ -21,7 +21,7 @@ public sealed class ProjectsPageViewModelTests : IDisposable
     public void Dispose() => _data.Dispose();
 
     private ProjectsPageViewModel Create(IWorkspaceService? workspace = null)
-        => new(workspace ?? _data.Workspace, new ProjectsPageActions(_editor, _editor), _data.Notifier, new PageShell(new FakePageNavigator(), _feedback));
+        => new(workspace ?? _data.Workspace, new ProjectsPageActions(_editor, _editor), new PageReloaderFactory(_data.Notifier, _feedback), new FakePageNavigator());
 
     [Fact]
     public void AReloadNobodyAwaits_ShowsAnUnexpectedFailure()
@@ -33,7 +33,7 @@ public sealed class ProjectsPageViewModelTests : IDisposable
 
         Assert.Equal([("Error", "The projects could not be loaded: bad state")], _feedback.Shown);
         Assert.Equal([failure], _feedback.Exceptions);
-        Assert.False(page.IsLoading);
+        Assert.False(page.Reload.IsLoading);
     }
 
     [Fact]

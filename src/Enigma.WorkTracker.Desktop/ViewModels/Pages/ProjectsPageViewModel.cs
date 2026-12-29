@@ -3,12 +3,10 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
-using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Enigma.Avalonia.Desktop.Services;
 using Enigma.WorkTracker.Core.Services;
-using Enigma.WorkTracker.Core.Storage;
 using Enigma.WorkTracker.Desktop.Navigation;
 using Enigma.WorkTracker.Desktop.Services;
 using Enigma.WorkTracker.Desktop.ViewModels.Projects;
@@ -18,30 +16,25 @@ namespace Enigma.WorkTracker.Desktop.ViewModels.Pages;
 /// <summary>The Projects page: one tile per project, which expands to list its topics.</summary>
 public sealed class ProjectsPageViewModel : ObservableObject, INavigationViewModel, IRefreshablePage
 {
-    private static readonly TimeSpan ReloadDelay = TimeSpan.FromMilliseconds(150);
-
     private readonly IWorkspaceService _workspace;
     private readonly IWorkspaceEditor _editor;
     private readonly IWorkspaceExchanger _exchanger;
-    private readonly PageShell _shell;
+    private readonly IPageNavigator _navigator;
     private readonly WorkspaceNodeCommands _nodeCommands;
-    private DispatcherTimer? _reloadTimer;
     private bool _showArchived;
-    private bool _reloading;
-    private bool _reloadQueued;
     private Guid? _pendingReveal;
 
-    public ProjectsPageViewModel(IWorkspaceService workspace, ProjectsPageActions actions, IDataChangeNotifier notifier, PageShell shell)
+    public ProjectsPageViewModel(IWorkspaceService workspace, ProjectsPageActions actions, PageReloaderFactory reloaders, IPageNavigator navigator)
     {
         ArgumentNullException.ThrowIfNull(actions);
-        ArgumentNullException.ThrowIfNull(notifier);
-        ArgumentNullException.ThrowIfNull(shell);
+        ArgumentNullException.ThrowIfNull(reloaders);
         _workspace = workspace;
         _editor = actions.Editor;
         _exchanger = actions.Exchanger;
-        _shell = shell;
+        _navigator = navigator;
+        Reload = reloaders.Create(LoadAsync, "The projects could not be loaded");
 
-        RefreshCommand = new AsyncRelayCommand(ReloadAsync);
+        RefreshCommand = new AsyncRelayCommand(Reload.ReloadAsync);
         NewProjectCommand = new AsyncRelayCommand(OnNewProjectAsync);
         ImportCommand = new AsyncRelayCommand(OnImportAsync);
         ExportCommand = new AsyncRelayCommand(_exchanger.ExportAsync, () => !IsEmpty);
@@ -53,9 +46,6 @@ public sealed class ProjectsPageViewModel : ObservableObject, INavigationViewMod
         DeleteCommand = new AsyncRelayCommand<WorkspaceNodeViewModel?>(OnDeleteAsync);
         OpenTopicCommand = new RelayCommand<TopicNodeViewModel?>(OnOpenTopic);
         _nodeCommands = new WorkspaceNodeCommands(NewTopicCommand, EditCommand, ToggleArchivedCommand, MoveUpCommand, MoveDownCommand, DeleteCommand, OpenTopicCommand);
-
-        // Any thread: the assistant changes data from its own threads.
-        notifier.Changed += (_, _) => Dispatcher.UIThread.Post(RestartReloadTimer);
     }
 
     public ObservableCollection<ProjectNodeViewModel> Projects { get; } = [];
@@ -68,12 +58,13 @@ public sealed class ProjectsPageViewModel : ObservableObject, INavigationViewMod
         {
             if (SetProperty(ref _showArchived, value))
             {
-                StartReload();
+                Reload.Start();
             }
         }
     }
 
-    public bool IsLoading { get; private set => SetProperty(ref field, value); }
+    /// <summary>The loads of the page: whether one runs, and why the last one failed.</summary>
+    public PageReloader Reload { get; }
 
     /// <summary>No project at all, archived ones included.</summary>
     public bool IsEmpty
@@ -87,21 +78,6 @@ public sealed class ProjectsPageViewModel : ObservableObject, INavigationViewMod
             }
         }
     }
-
-    /// <summary>Why the last load failed; <see langword="null"/> after a successful one.</summary>
-    public string? LoadError
-    {
-        get;
-        private set
-        {
-            if (SetProperty(ref field, value))
-            {
-                OnPropertyChanged(nameof(HasLoadError));
-            }
-        }
-    }
-
-    public bool HasLoadError => LoadError is not null;
 
     public AsyncRelayCommand RefreshCommand { get; }
 
@@ -131,7 +107,7 @@ public sealed class ProjectsPageViewModel : ObservableObject, INavigationViewMod
     /// <summary>Goes to the page of the given topic node.</summary>
     public RelayCommand<TopicNodeViewModel?> OpenTopicCommand { get; }
 
-    public Task OnAppearingAsync(object? parameter = null) => ReloadAsync();
+    public Task OnAppearingAsync(object? parameter = null) => Reload.ReloadAsync();
 
     public Task<bool> OnDisappearingAsync() => Task.FromResult(true);
 
@@ -139,68 +115,17 @@ public sealed class ProjectsPageViewModel : ObservableObject, INavigationViewMod
     /// Moves a dragged project among the projects, or a dragged topic among its project's topics, into the gap
     /// <paramref name="slot"/> of the rows shown: 0 is before the first, the row count after the last.
     /// </summary>
-    public void MoveToSlot(WorkspaceNodeViewModel node, int slot) => MoveToSlotAsync(node, slot).Observe(_shell.Feedback, "The move could not be completed");
-
-    private async Task MoveToSlotAsync(WorkspaceNodeViewModel node, int slot)
+    public void MoveToSlot(WorkspaceNodeViewModel node, int slot)
     {
         ArgumentNullException.ThrowIfNull(node);
-        await ReloadIfAsync(node.MoveToSlotAsync(_editor, slot));
+        Reload.StartAfter(node.MoveToSlotAsync(_editor, slot), "The move could not be completed");
     }
 
-    private void RestartReloadTimer()
+    private async Task<string?> LoadAsync()
     {
-        // Created here, on the UI thread that owns it. Restarting it makes a burst of changes one reload.
-        if (_reloadTimer is null)
-        {
-            _reloadTimer = new DispatcherTimer { Interval = ReloadDelay };
-            _reloadTimer.Tick += OnReloadTimerTick;
-        }
-
-        _reloadTimer.Stop();
-        _reloadTimer.Start();
-    }
-
-    private void OnReloadTimerTick(object? sender, EventArgs e)
-    {
-        _reloadTimer?.Stop();
-        StartReload();
-    }
-
-    private void StartReload() => ReloadAsync().Observe(_shell.Feedback, "The projects could not be loaded");
-
-    private async Task ReloadAsync()
-    {
-        // One load at a time: a request during a load runs one more load after it.
-        if (_reloading)
-        {
-            _reloadQueued = true;
-            return;
-        }
-
-        _reloading = true;
-        IsLoading = true;
-        try
-        {
-            do
-            {
-                _reloadQueued = false;
-
-                // Archived nodes are always read: a project's delete confirmation counts its archived topics.
-                WorkspaceOverview overview = await _workspace.GetOverviewAsync(includeArchived: true);
-                LoadError = null;
-                Rebuild(overview);
-            }
-            while (_reloadQueued);
-        }
-        catch (StorageException exception)
-        {
-            LoadError = $"The projects could not be loaded: {exception.Message}";
-        }
-        finally
-        {
-            _reloading = false;
-            IsLoading = false;
-        }
+        // Archived nodes are always read: a project's delete confirmation counts its archived topics.
+        Rebuild(await _workspace.GetOverviewAsync(includeArchived: true));
+        return null;
     }
 
     private void Rebuild(WorkspaceOverview overview)
@@ -237,7 +162,7 @@ public sealed class ProjectsPageViewModel : ObservableObject, INavigationViewMod
     private Task RevealAfterReloadAsync(Guid id)
     {
         _pendingReveal = id;
-        return ReloadAsync();
+        return Reload.ReloadAsync();
     }
 
     private async Task OnNewProjectAsync()
@@ -248,7 +173,7 @@ public sealed class ProjectsPageViewModel : ObservableObject, INavigationViewMod
         }
     }
 
-    private Task OnImportAsync() => ReloadIfAsync(_exchanger.ImportAsync());
+    private Task OnImportAsync() => Reload.ReloadAfterAsync(_exchanger.ImportAsync());
 
     private async Task OnNewTopicAsync(WorkspaceNodeViewModel? node)
     {
@@ -258,28 +183,19 @@ public sealed class ProjectsPageViewModel : ObservableObject, INavigationViewMod
         }
     }
 
-    private Task OnEditAsync(WorkspaceNodeViewModel? node) => ReloadIfAsync(node?.EditAsync(_editor));
+    private Task OnEditAsync(WorkspaceNodeViewModel? node) => Reload.ReloadAfterAsync(node?.EditAsync(_editor));
 
-    private Task OnToggleArchivedAsync(WorkspaceNodeViewModel? node) => ReloadIfAsync(node?.ToggleArchivedAsync(_editor));
+    private Task OnToggleArchivedAsync(WorkspaceNodeViewModel? node) => Reload.ReloadAfterAsync(node?.ToggleArchivedAsync(_editor));
 
-    private Task OnMoveAsync(WorkspaceNodeViewModel? node, int offset) => ReloadIfAsync(node?.MoveAsync(_editor, offset));
+    private Task OnMoveAsync(WorkspaceNodeViewModel? node, int offset) => Reload.ReloadAfterAsync(node?.MoveAsync(_editor, offset));
 
-    private Task OnDeleteAsync(WorkspaceNodeViewModel? node) => ReloadIfAsync(node?.DeleteAsync(_editor));
-
-    /// <summary>Reloads once <paramref name="change"/> says it changed something; a command without a node has none.</summary>
-    private async Task ReloadIfAsync(Task<bool>? change)
-    {
-        if (change is not null && await change)
-        {
-            await ReloadAsync();
-        }
-    }
+    private Task OnDeleteAsync(WorkspaceNodeViewModel? node) => Reload.ReloadAfterAsync(node?.DeleteAsync(_editor));
 
     private void OnOpenTopic(TopicNodeViewModel? topic)
     {
         if (topic is not null)
         {
-            _shell.Navigator.OpenTopic(topic.Id);
+            _navigator.OpenTopic(topic.Id);
         }
     }
 }

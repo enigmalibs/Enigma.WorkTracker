@@ -53,7 +53,7 @@ public sealed class ProjectReorderTests(HeadlessSession session)
 
         shell.Navigator.NavigateTo(AppPage.Projects);
         ProjectsPageViewModel page = shell.Get<ProjectsPageViewModel>();
-        await shell.FindAsync<ProjectsPageView>(_ => page is { IsLoading: false, Projects.Count: 2 });
+        await shell.FindAsync<ProjectsPageView>(_ => page is { Reload.IsLoading: false, Projects.Count: 2 });
         await shell.WaitAsync(() => Tile(shell, "Payroll") is { Bounds.Height: > 0 } && Tile(shell, "Website") is { Bounds.Height: > 0 }, "the rows");
         return page;
     }

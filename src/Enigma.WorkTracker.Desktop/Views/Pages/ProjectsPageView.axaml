@@ -257,10 +257,10 @@
         <ei:Icon Kind="ArrowClockwise" Size="16" />
       </Button>
     </Grid>
-    <ProgressBar DockPanel.Dock="Top" IsIndeterminate="True" IsVisible="{Binding IsLoading}" Margin="0,0,0,4" />
+    <ProgressBar DockPanel.Dock="Top" IsIndeterminate="True" IsVisible="{Binding Reload.IsLoading}" Margin="0,0,0,4" />
     <TextBlock DockPanel.Dock="Top"
-               IsVisible="{Binding HasLoadError}"
-               Text="{Binding LoadError}"
+               IsVisible="{Binding Reload.HasLoadError}"
+               Text="{Binding Reload.LoadError}"
                TextWrapping="Wrap"
                Foreground="{DynamicResource EnigmaErrorBrush}"
                Margin="0,0,0,8" />

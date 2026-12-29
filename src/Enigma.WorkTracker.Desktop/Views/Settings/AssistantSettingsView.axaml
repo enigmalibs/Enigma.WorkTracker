@@ -32,6 +32,8 @@
 
       <editors:TextEditor Title="Claude Code executable"
                           Text="{Binding ExecutablePath, Mode=TwoWay}"
+                          LostFocus="OnPathLostFocus"
+                          KeyDown="OnPathKeyDown"
                           PlaceholderText="Auto-detect">
         <editors:TextEditor.ActionContent>
           <StackPanel Orientation="Horizontal" Spacing="4">

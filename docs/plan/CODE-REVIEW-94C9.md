@@ -1,6 +1,6 @@
 # CODE-REVIEW-94C9 — [Low] Settings saved per keystroke
 
-**Status:** TODO
+**Status:** DONE
 **Type:** CODE-REVIEW
 **Branch:** `review/code-review-94c9-save-on-commit`
 **Run:** review/2026-12-29-solution-review-fixes

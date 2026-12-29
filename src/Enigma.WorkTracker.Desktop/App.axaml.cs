@@ -13,6 +13,7 @@ using Enigma.WorkTracker.Desktop.Composition;
 using Enigma.WorkTracker.Desktop.Navigation;
 using Enigma.WorkTracker.Desktop.Services;
 using Enigma.WorkTracker.Desktop.ViewModels;
+using Enigma.WorkTracker.Desktop.ViewModels.Pages;
 using Enigma.WorkTracker.Desktop.Views;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -86,6 +87,8 @@ public partial class App : Application
             desktop.MainWindow = mainWindow;
             desktop.Exit += (_, _) =>
             {
+                SaveTypedSettings(services, logger);
+
                 // Process edge: no message pump remains, so blocking on the stop is acceptable here.
                 host.StopAsync().GetAwaiter().GetResult();
 
@@ -114,6 +117,20 @@ public partial class App : Application
 
             unhandled.OnShellOpened();
             OpenStorageAsync(services).Observe(services.GetRequiredService<IUserFeedback>(), "The start could not be completed");
+        }
+    }
+
+    // The window can be closed with a number just typed, or with the caret still in a path.
+    private static void SaveTypedSettings(IServiceProvider services, ILogger<App> logger)
+    {
+        try
+        {
+            // On another thread: this one waits, so nothing could go on here after the write.
+            Task.Run(services.GetRequiredService<SettingsPageViewModel>().CommitAsync).GetAwaiter().GetResult();
+        }
+        catch (Exception exception)
+        {
+            logger.LogError(exception, "The settings typed last could not be saved.");
         }
     }
 

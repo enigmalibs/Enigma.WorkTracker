@@ -141,7 +141,7 @@
 | CODE-REVIEW-9733 | [Low] Blocking test constructors         | DONE   | docs/plan/CODE-REVIEW-9733.md |
 | CODE-REVIEW-78B0 | [Low] Two misleading security texts      | DONE   | docs/plan/CODE-REVIEW-78B0.md |
 | CODE-REVIEW-C88B | [Low] Lists rebuilt on each reload       | DONE   | docs/plan/CODE-REVIEW-C88B.md |
-| CODE-REVIEW-94C9 | [Low] Settings saved per keystroke       | TODO   | docs/plan/CODE-REVIEW-94C9.md |
+| CODE-REVIEW-94C9 | [Low] Settings saved per keystroke       | DONE   | docs/plan/CODE-REVIEW-94C9.md |
 | CODE-REVIEW-0952 | [Low] Chat text rebuilt per delta        | TODO   | docs/plan/CODE-REVIEW-0952.md |
 | CODE-REVIEW-C717 | [Low] Several types per file             | TODO   | docs/plan/CODE-REVIEW-C717.md |
 | - PHASE01        | Split the Core files                     | TODO   | (in CODE-REVIEW-C717.md)      |

@@ -1,6 +1,6 @@
 # CODE-REVIEW-E85A — [Medium] Statics with state or process
 
-**Status:** TODO
+**Status:** DONE
 **Type:** CODE-REVIEW
 **Branch:** `review/code-review-e85a-restart-service`
 **Run:** review/2026-12-29-solution-review-fixes

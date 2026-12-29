@@ -2,10 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Avalonia.Platform.Storage;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Enigma.Avalonia.Desktop.Services;
 using Enigma.WorkTracker.Core.Diagnostics;
 using Enigma.WorkTracker.Core.Settings;
 using Enigma.WorkTracker.Core.Storage;
@@ -28,15 +26,15 @@ public sealed class StorageSettingsViewModel : ObservableObject
     private const string EnterConnectionString = "Enter a connection string.";
 
     private readonly StorageSwitchService _storage;
-    private readonly IFolderDialogService _folders;
-    private readonly IFileDialogService _files;
+    private readonly IPathPicker _picker;
+    private readonly IAppRestarter _restarter;
     private readonly IUserFeedback _feedback;
 
-    public StorageSettingsViewModel(StorageSwitchService storage, IFolderDialogService folders, IFileDialogService files, IUserFeedback feedback)
+    public StorageSettingsViewModel(StorageSwitchService storage, IPathPicker picker, IAppRestarter restarter, IUserFeedback feedback)
     {
         _storage = storage;
-        _folders = folders;
-        _files = files;
+        _picker = picker;
+        _restarter = restarter;
         _feedback = feedback;
 
         BrowseJsonDirectoryCommand = new AsyncRelayCommand(OnBrowseJsonDirectoryAsync);
@@ -152,8 +150,7 @@ public sealed class StorageSettingsViewModel : ObservableObject
 
     private async Task OnBrowseJsonDirectoryAsync()
     {
-        IEnumerable<string> folders = await _folders.ShowOpenFolderDialogAsync(title: "Choose the data folder");
-        if (folders.FirstOrDefault() is { } folder)
+        if (await _picker.PickDataFolderAsync() is { } folder)
         {
             JsonDirectory = folder;
         }
@@ -161,13 +158,7 @@ public sealed class StorageSettingsViewModel : ObservableObject
 
     private async Task OnBrowseSqliteFileAsync()
     {
-        string? path = await _files.ShowSaveFileDialogAsync(
-            title: "Choose the SQLite database",
-            suggestedFileName: "worktracker",
-            defaultExtension: "db",
-            showOverwritePrompt: false,
-            fileTypeChoices: [new FilePickerFileType("SQLite database") { Patterns = ["*.db"] }]);
-        if (path is not null)
+        if (await _picker.PickSqliteFileAsync() is { } path)
         {
             ConnectionString = $"Data Source={path}";
         }
@@ -226,7 +217,7 @@ public sealed class StorageSettingsViewModel : ObservableObject
         {
             try
             {
-                AppRestart.Restart();
+                _restarter.Restart();
             }
             catch (Exception exception)
             {

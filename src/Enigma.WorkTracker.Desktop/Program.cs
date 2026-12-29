@@ -44,7 +44,7 @@ public static class Program
     // for the lock instead of giving up. Any other second instance exits at once.
     private static bool WaitForPreviousInstance(Mutex instanceMutex, string[] args)
     {
-        if (Array.IndexOf(args, AppRestart.RestartedArgument) < 0)
+        if (Array.IndexOf(args, AppRestarter.RestartedArgument) < 0)
         {
             return false;
         }

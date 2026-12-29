@@ -1,4 +1,6 @@
-using System.Collections.Generic;
+using System;
+using System.Collections.Frozen;
+using System.Threading;
 using Avalonia.Media;
 using Enigma.Icons.Avalonia;
 using Enigma.Icons.Phosphor;
@@ -9,7 +11,9 @@ namespace Enigma.WorkTracker.Desktop.Presentation;
 /// <summary>The icon of each kind (a presentation concern, kept out of Core).</summary>
 public static class KindIcons
 {
-    private static readonly Dictionary<ActivityKind, Geometry> Geometries = [];
+    // Made at the first use of a geometry, not of an icon name: parsing one needs the rendering platform. A failure
+    // is not kept, and nothing changes the table once it is made.
+    private static readonly Lazy<FrozenDictionary<ActivityKind, Geometry>> Geometries = new(CreateGeometries, LazyThreadSafetyMode.PublicationOnly);
 
     public static PhosphorIcon IconOf(ActivityKind kind) => kind switch
     {
@@ -35,15 +39,10 @@ public static class KindIcons
         _ => PhosphorIcon.Note,
     };
 
-    /// <summary>The icon as a geometry, for an <c>IconData</c> slot; made once per kind. UI thread only.</summary>
+    /// <summary>The icon as a geometry, for an <c>IconData</c> slot; the same instance for every row of a kind.</summary>
     public static Geometry GeometryOf(ActivityKind kind)
-    {
-        if (!Geometries.TryGetValue(kind, out Geometry? geometry))
-        {
-            geometry = PhosphorIconSet.Instance.GetGlyph(IconOf(kind), PhosphorWeight.Regular).ToGeometry();
-            Geometries[kind] = geometry;
-        }
+        => Geometries.Value.TryGetValue(kind, out Geometry? geometry) ? geometry : Geometries.Value[ActivityKind.General];
 
-        return geometry;
-    }
+    private static FrozenDictionary<ActivityKind, Geometry> CreateGeometries()
+        => Enum.GetValues<ActivityKind>().ToFrozenDictionary(kind => kind, kind => PhosphorIconSet.Instance.GetGlyph(IconOf(kind), PhosphorWeight.Regular).ToGeometry());
 }

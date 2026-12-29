@@ -37,6 +37,8 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<MainWindow>();
             services.AddSingleton<MainWindowViewModel>();
             services.AddSingleton<IThemeService, ThemeService>();
+            services.AddSingleton<IAppRestarter, AppRestarter>();
+            services.AddSingleton<IPathPicker, PathPicker>();
             services.AddSingleton<IUserFeedback, UserFeedback>();
             services.AddSingleton<UnhandledExceptionHandler>();
             services.AddSingleton<IPageNavigator, PageNavigator>();

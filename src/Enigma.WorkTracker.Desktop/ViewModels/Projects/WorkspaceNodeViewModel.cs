@@ -9,11 +9,9 @@ namespace Enigma.WorkTracker.Desktop.ViewModels.Projects;
 /// <summary>A row of the Projects page: a project tile or a topic row.</summary>
 public abstract class WorkspaceNodeViewModel : ObservableObject
 {
-    private readonly WorkspaceSiblings _siblings;
-
     protected WorkspaceNodeViewModel(WorkspaceSiblings siblings, WorkspaceNodeCommands commands)
     {
-        _siblings = siblings;
+        Siblings = siblings;
         Commands = commands;
     }
 
@@ -37,6 +35,9 @@ public abstract class WorkspaceNodeViewModel : ObservableObject
     public bool IsExpanded { get; set => SetProperty(ref field, value); }
 
     public WorkspaceNodeCommands Commands { get; }
+
+    /// <summary>The rows this one is ordered among.</summary>
+    protected WorkspaceSiblings Siblings { get; set; }
 
     /// <summary>The name, suffixed "(archived)" for an archived node.</summary>
     public string DisplayName => IsArchived ? $"{Name} (archived)" : Name;
@@ -64,7 +65,7 @@ public abstract class WorkspaceNodeViewModel : ObservableObject
     /// </summary>
     public Task<bool> MoveToSlotAsync(IWorkspaceEditor editor, int slot)
     {
-        int offset = SiblingReorder.Offset(_siblings.All, _siblings.Shown, Id, slot);
+        int offset = SiblingReorder.Offset(Siblings.All, Siblings.Shown, Id, slot);
         return offset == 0 ? Task.FromResult(false) : MoveAsync(editor, offset);
     }
 }

@@ -16,7 +16,7 @@ public sealed class TopicNodeViewModel : WorkspaceNodeViewModel
         ProjectId = projectId;
     }
 
-    public TopicOverview Overview { get; }
+    public TopicOverview Overview { get; private set; }
 
     public override Guid ProjectId { get; }
 
@@ -45,6 +45,19 @@ public sealed class TopicNodeViewModel : WorkspaceNodeViewModel
 
     /// <summary>"Topic Design, 3 open tasks, 5 follow-ups", for screen readers.</summary>
     public string AutomationName => $"Topic {DisplayName}, {OpenTasksText}, {FollowUpsText}";
+
+    /// <summary>Takes what a reload read.</summary>
+    public void Update(TopicOverview overview, WorkspaceSiblings siblings)
+    {
+        Siblings = siblings;
+        if (overview != Overview)
+        {
+            Overview = overview;
+
+            // Every text of the row comes from it.
+            OnPropertyChanged(string.Empty);
+        }
+    }
 
     public override Task<bool> EditAsync(IWorkspaceEditor editor)
     {

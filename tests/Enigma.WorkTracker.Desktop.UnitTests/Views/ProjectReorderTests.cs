@@ -8,6 +8,7 @@ using Avalonia.Input;
 using Avalonia.VisualTree;
 using Enigma.WorkTracker.Core.Domain;
 using Enigma.WorkTracker.Core.Services;
+using Enigma.WorkTracker.Desktop.Controls;
 using Enigma.WorkTracker.Desktop.Navigation;
 using Enigma.WorkTracker.Desktop.UnitTests.Headless;
 using Enigma.WorkTracker.Desktop.ViewModels.Pages;
@@ -43,6 +44,46 @@ public sealed class ProjectReorderTests(HeadlessSession session)
             Drag(shell, "ERP", "Website");
 
             await shell.WaitAsync(() => page.Projects.Select(p => p.Name).SequenceEqual(["Website", "ERP"]), "the new order of the projects");
+        },
+        TestContext.Current.CancellationToken);
+
+    [Fact]
+    public Task ARenamedTopic_KeepsItsRow_AndTheFocusOnIt() => session.RunAsync(
+        async shell =>
+        {
+            await OpenAsync(shell);
+            WorkCard card = Assert.IsType<WorkCard>(Tile(shell, "Payroll"));
+            Control focused = card.GetSelfAndVisualDescendants().OfType<Control>().First(control => control.Focusable);
+            Assert.True(focused.Focus(NavigationMethod.Tab));
+            TopicNodeViewModel topic = Assert.IsType<TopicNodeViewModel>(card.DataContext);
+
+            await shell.Get<ITopicService>().UpdateAsync(topic.Id, new TopicDraft { ProjectId = topic.ProjectId, Name = "Salaries" }, TestContext.Current.CancellationToken);
+            await shell.WaitAsync(() => card.Header as string == "Salaries", "the new name on the same card");
+
+            Assert.True(focused.IsFocused);
+            Assert.Same(card, Tile(shell, "Salaries"));
+        },
+        TestContext.Current.CancellationToken);
+
+    [Fact]
+    public Task ADrag_EndsWhenItsRowsChange_NotWhenTheirTextsDo() => session.RunAsync(
+        async shell =>
+        {
+            ProjectsPageViewModel page = await OpenAsync(shell);
+            ProjectNodeViewModel erp = page.Projects.First(p => p.Name == "ERP");
+            Point from = PointOf(shell, Handle(shell, "Invoices"), 0.5);
+            shell.Window.MouseDown(from, MouseButton.Left);
+            shell.Window.MouseMove(from + new Point(0, 12), RawInputModifiers.LeftMouseButton);
+            Assert.True(Ghost(shell).IsVisible);
+
+            await shell.Get<IProjectService>().UpdateAsync(erp.Id, new ProjectDraft { Name = "ERP 2" }, TestContext.Current.CancellationToken);
+            await shell.WaitAsync(() => erp.Name == "ERP 2", "the new name");
+            Assert.True(Ghost(shell).IsVisible);
+
+            await shell.Get<ITopicService>().CreateAsync(new TopicDraft { ProjectId = erp.Id, Name = "Orders" }, TestContext.Current.CancellationToken);
+            await shell.WaitAsync(() => erp.Topics.Count == 3, "the new topic");
+            Assert.False(Ghost(shell).IsVisible);
+            shell.Window.MouseUp(from, MouseButton.Left);
         },
         TestContext.Current.CancellationToken);
 

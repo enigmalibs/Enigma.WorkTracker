@@ -74,11 +74,11 @@ public partial class ProjectsPageView : UserControl
         _window = TopLevel.GetTopLevel(this);
         _window?.AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
 
-        // A reload rebuilds the rows: a drag over the old ones ends.
+        // Rows that come, go or move end the drag over them; a reload that only changes their texts does not.
         _page = DataContext as ProjectsPageViewModel;
         if (_page is not null)
         {
-            _page.Projects.CollectionChanged += OnProjectsChanged;
+            _page.Projects.CollectionChanged += OnRowsChanged;
         }
     }
 
@@ -90,7 +90,7 @@ public partial class ProjectsPageView : UserControl
         // The view model is a singleton that outlives this view.
         if (_page is not null)
         {
-            _page.Projects.CollectionChanged -= OnProjectsChanged;
+            _page.Projects.CollectionChanged -= OnRowsChanged;
             _page = null;
         }
 
@@ -113,7 +113,7 @@ public partial class ProjectsPageView : UserControl
         }
     }
 
-    private void OnProjectsChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    private void OnRowsChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
         _pending = null;
         if (_dragging is not null)
@@ -166,6 +166,7 @@ public partial class ProjectsPageView : UserControl
 
         _pending = null;
         _dragging = pending;
+        pending.List.ItemsView.CollectionChanged += OnRowsChanged;
         _listCursor = ProjectList.Cursor;
         ProjectList.Cursor = Carrying;
 
@@ -234,6 +235,11 @@ public partial class ProjectsPageView : UserControl
     // capture. Every way a drag ends goes through here.
     private void StopDragging()
     {
+        if (_dragging is { } dragging)
+        {
+            dragging.List.ItemsView.CollectionChanged -= OnRowsChanged;
+        }
+
         _dragging = null;
 
         Mark(null, before: true, WorkspaceNodeLevel.Project);

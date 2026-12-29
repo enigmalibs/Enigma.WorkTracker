@@ -91,22 +91,16 @@ public sealed class ProjectsPageViewModel : ObservableObject, INavigationViewMod
 
     private void Rebuild(WorkspaceOverview overview)
     {
-        // A project seen before keeps its state; a new one is expanded unless it is archived.
-        HashSet<Guid> known = [.. Projects.Select(project => project.Id)];
-        HashSet<Guid> expanded = [.. Projects.Where(project => project.IsExpanded).Select(project => project.Id)];
         List<ProjectOverview> shown = [.. overview.Projects.Where(p => ShowArchived || !p.Project.IsArchived)];
         WorkspaceSiblings siblings = new([.. overview.Projects.Select(p => p.Project.Id)], [.. shown.Select(p => p.Project.Id)]);
 
-        Projects.Clear();
-        foreach (ProjectOverview project in shown)
-        {
-            Guid id = project.Project.Id;
-            ProjectNodeViewModel node = new(project, [.. project.Topics.Where(t => ShowArchived || !t.Topic.IsArchived)], siblings, Commands)
-            {
-                IsExpanded = known.Contains(id) ? expanded.Contains(id) : !project.Project.IsArchived,
-            };
-            Projects.Add(node);
-        }
+        // A project listed before keeps its row and its state; a new one is expanded unless it is archived.
+        Projects.BringTo(
+            shown,
+            node => node.Id,
+            project => project.Project.Id,
+            project => new ProjectNodeViewModel(project, ShownTopics(project), siblings, Commands) { IsExpanded = !project.Project.IsArchived },
+            (node, project) => node.Update(project, ShownTopics(project), siblings));
 
         IsEmpty = overview.Projects.Count == 0;
 
@@ -118,6 +112,9 @@ public sealed class ProjectsPageViewModel : ObservableObject, INavigationViewMod
 
         _pendingReveal = null;
     }
+
+    private IReadOnlyList<TopicOverview> ShownTopics(ProjectOverview project)
+        => [.. project.Topics.Where(topic => ShowArchived || !topic.Topic.IsArchived)];
 
     /// <summary>Reloads; a project just created, or the one holding a topic just created, is then expanded.</summary>
     private void OnChanged(object? sender, Guid? created)

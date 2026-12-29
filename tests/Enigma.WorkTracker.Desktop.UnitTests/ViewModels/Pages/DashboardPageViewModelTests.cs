@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.Specialized;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -104,6 +105,38 @@ public sealed class DashboardPageViewModelTests : IAsyncLifetime
         await page.OnAppearingAsync();
         Assert.Equal(["Today"], Titles(page));
         Assert.Equal("All projects", page.SelectedProject?.Label);
+    }
+
+    [Fact]
+    public async Task AReload_TouchesOnlyTheRowsThatChanged()
+    {
+        DashboardPageViewModel page = Create();
+        await page.OnAppearingAsync();
+        ReminderItemViewModel late = Items(page).Single(item => item.Title == "Late");
+        List<string> events = [];
+        foreach ((string name, INotifyCollectionChanged list) in (IEnumerable<(string, INotifyCollectionChanged)>)
+            [("groups", page.Groups), ("projects", page.ProjectOptions), ("topics", page.TopicOptions), ("tags", page.TagOptions), .. page.Groups.Select(group => (group.Header, (INotifyCollectionChanged)group.Items))])
+        {
+            list.CollectionChanged += (_, e) => events.Add($"{name} {e.Action}");
+        }
+
+        late.PropertyChanged += (_, _) => events.Add("Late");
+
+        await page.RefreshCommand.ExecuteAsync(null);
+        Assert.Empty(events);
+
+        TaskItem task = (await _data.Tasks.GetAsync(late.Reminder.TaskId, Ct))!;
+        await _data.Tasks.UpdateAsync(task.Id, new TaskDraft { TopicId = task.TopicId, Title = "Later", DueDate = task.DueDate, Tags = task.Tags }, Ct);
+        await page.RefreshCommand.ExecuteAsync(null);
+        Assert.Equal(["Late"], events);
+        Assert.Equal("Later", late.Title);
+        Assert.Same(late, Items(page).Single(item => item.Title == "Later"));
+
+        events.Clear();
+        await _data.Tasks.SetStatusAsync(task.Id, TaskItemStatus.Done, Ct);
+        await page.RefreshCommand.ExecuteAsync(null);
+        Assert.DoesNotContain(events, change => !change.EndsWith("Remove", StringComparison.Ordinal));
+        Assert.Equal(["Blocked", "Today"], Titles(page));
     }
 
     [Fact]

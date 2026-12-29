@@ -1,6 +1,6 @@
 # CODE-REVIEW-C88B — [Low] Lists rebuilt on each reload
 
-**Status:** TODO
+**Status:** DONE
 **Type:** CODE-REVIEW
 **Branch:** `review/code-review-c88b-in-place-update`
 **Run:** review/2026-12-29-solution-review-fixes

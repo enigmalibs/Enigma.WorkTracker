@@ -21,14 +21,13 @@ public sealed class ProjectNodeViewModel : WorkspaceNodeViewModel
         : base(siblings, commands)
     {
         Overview = overview;
-        WorkspaceSiblings topics = new([.. overview.Topics.Select(t => t.Topic.Id)], [.. shownTopics.Select(t => t.Topic.Id)]);
-        Topics = [.. shownTopics.Select(topic => new TopicNodeViewModel(topic, overview.Project.Id, topics, commands))];
+        BringTopicsTo(shownTopics);
         ToggleExpandedCommand = new RelayCommand(() => IsExpanded = !IsExpanded);
     }
 
-    public ProjectOverview Overview { get; }
+    public ProjectOverview Overview { get; private set; }
 
-    public ObservableCollection<TopicNodeViewModel> Topics { get; }
+    public ObservableCollection<TopicNodeViewModel> Topics { get; } = [];
 
     public override Guid Id => Overview.Project.Id;
 
@@ -57,6 +56,22 @@ public sealed class ProjectNodeViewModel : WorkspaceNodeViewModel
     /// <summary>Expands or collapses the tile.</summary>
     public RelayCommand ToggleExpandedCommand { get; }
 
+    /// <summary>Takes what a reload read; the tile stays expanded or collapsed. The parameters are the constructor's.</summary>
+    public void Update(ProjectOverview overview, IReadOnlyList<TopicOverview> shownTopics, WorkspaceSiblings siblings)
+    {
+        ArgumentNullException.ThrowIfNull(overview);
+        ArgumentNullException.ThrowIfNull(shownTopics);
+        bool changes = overview.Project != Overview.Project || !shownTopics.SequenceEqual(Topics.Select(topic => topic.Overview));
+        Siblings = siblings;
+        Overview = overview;
+        BringTopicsTo(shownTopics);
+        if (changes)
+        {
+            // Every text of the tile comes from the project or from its topics.
+            OnPropertyChanged(string.Empty);
+        }
+    }
+
     public override Task<bool> EditAsync(IWorkspaceEditor editor)
     {
         ArgumentNullException.ThrowIfNull(editor);
@@ -79,5 +94,16 @@ public sealed class ProjectNodeViewModel : WorkspaceNodeViewModel
     {
         ArgumentNullException.ThrowIfNull(editor);
         return editor.DeleteProjectAsync(Overview);
+    }
+
+    private void BringTopicsTo(IReadOnlyList<TopicOverview> shown)
+    {
+        WorkspaceSiblings siblings = new([.. Overview.Topics.Select(topic => topic.Topic.Id)], [.. shown.Select(topic => topic.Topic.Id)]);
+        Topics.BringTo(
+            shown,
+            node => node.Id,
+            topic => topic.Topic.Id,
+            topic => new TopicNodeViewModel(topic, Id, siblings, Commands),
+            (node, topic) => node.Update(topic, siblings));
     }
 }

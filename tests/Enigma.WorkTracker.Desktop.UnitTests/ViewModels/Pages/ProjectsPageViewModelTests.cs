@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading;
@@ -184,6 +185,33 @@ public sealed class ProjectsPageViewModelTests : IDisposable
         ProjectNodeViewModel project = Assert.Single(page.Projects);
         Assert.Equal(["One", "Two", "Three"], project.Topics.Select(topic => topic.Name));
         Assert.False(project.IsExpanded);
+    }
+
+    [Fact]
+    public async Task AReload_TouchesOnlyTheRowsThatChanged()
+    {
+        ProjectsPageViewModel page = await CreateWithTopicsAsync();
+        ProjectNodeViewModel project = page.Projects.First();
+        TopicNodeViewModel one = project.Topics.First();
+        List<string> events = [];
+        page.Projects.CollectionChanged += (_, e) => events.Add($"projects {e.Action}");
+        project.Topics.CollectionChanged += (_, e) => events.Add($"topics {e.Action}");
+        project.PropertyChanged += (_, _) => events.Add("project");
+        one.PropertyChanged += (_, _) => events.Add("topic One");
+
+        await page.RefreshCommand.ExecuteAsync(null);
+        Assert.Empty(events);
+
+        await _data.Tasks.CreateAsync(new TaskDraft { TopicId = one.Id, Title = "Send" }, TestContext.Current.CancellationToken);
+        await page.RefreshCommand.ExecuteAsync(null);
+        Assert.Equal(["topic One", "project"], events);
+        Assert.Equal((1, 1), (one.OpenTasks, project.OpenTasks));
+
+        events.Clear();
+        await _data.Topics.MoveAsync(one.Id, 2, TestContext.Current.CancellationToken);
+        await page.RefreshCommand.ExecuteAsync(null);
+        Assert.Equal(["topics Move", "topic One", "project"], events);
+        Assert.Same(one, project.Topics.Last());
     }
 
     [Theory]

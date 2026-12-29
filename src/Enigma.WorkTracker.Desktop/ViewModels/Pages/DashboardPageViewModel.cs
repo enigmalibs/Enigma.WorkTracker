@@ -208,13 +208,12 @@ public sealed class DashboardPageViewModel : ObservableObject, INavigationViewMo
         };
         IReadOnlyList<Reminder> reminders = filter.Apply(_unfiltered);
 
-        Groups.Clear();
-        foreach (IGrouping<ReminderSeverity, Reminder> group in reminders.GroupBy(reminder => reminder.Severity).OrderBy(group => group.Key))
-        {
-            Groups.Add(new ReminderGroupViewModel(
-                group.Key,
-                [.. group.Select(reminder => new ReminderItemViewModel(reminder, OpenAsync, CompleteAsync, OpenTopic))]));
-        }
+        Groups.BringTo(
+            [.. reminders.GroupBy(reminder => reminder.Severity).OrderBy(group => group.Key)],
+            group => group.Severity,
+            group => group.Key,
+            group => new ReminderGroupViewModel(group.Key, [.. group], reminder => new ReminderItemViewModel(reminder, OpenAsync, CompleteAsync, OpenTopic)),
+            (row, group) => row.Update([.. group]));
 
         HasFilter = filter.ProjectId is not null || filter.TopicId is not null || filter.Tag is not null;
         IsEmpty = _unfiltered.Count == 0;
@@ -237,22 +236,16 @@ public sealed class DashboardPageViewModel : ObservableObject, INavigationViewMo
         _updatingOptions = true;
         try
         {
-            ProjectOptions.Clear();
-            ProjectOptions.Add(AllProjects);
-            foreach ((Guid id, string name) in _unfiltered
-                .Select(reminder => (reminder.ProjectId, reminder.ProjectName))
-                .Distinct()
-                .OrderBy(entry => entry.ProjectName, StringComparer.CurrentCultureIgnoreCase))
-            {
-                ProjectOptions.Add(new EditorOption<Guid?>(id, name));
-            }
-
-            TagOptions.Clear();
-            TagOptions.Add(AllTags);
-            foreach (string value in _unfiltered.SelectMany(reminder => reminder.Tags).Distinct(StringComparer.Ordinal).Order(StringComparer.CurrentCultureIgnoreCase))
-            {
-                TagOptions.Add(new EditorOption<string?>(value, value));
-            }
+            ProjectOptions.BringTo([AllProjects, .. ByName(_unfiltered.Select(reminder => (reminder.ProjectId, reminder.ProjectName)))]);
+            TagOptions.BringTo(
+            [
+                AllTags,
+                .. _unfiltered
+                    .SelectMany(reminder => reminder.Tags)
+                    .Distinct(StringComparer.Ordinal)
+                    .Order(StringComparer.CurrentCultureIgnoreCase)
+                    .Select(value => new EditorOption<string?>(value, value)),
+            ]);
 
             SelectedProject = ProjectOptions.FirstOrDefault(option => option.Value == project) ?? AllProjects;
             SelectedTag = TagOptions.FirstOrDefault(option => option.Value == tag) ?? AllTags;
@@ -271,19 +264,9 @@ public sealed class DashboardPageViewModel : ObservableObject, INavigationViewMo
         _updatingOptions = true;
         try
         {
-            TopicOptions.Clear();
-            TopicOptions.Add(AllTopics);
-            if (SelectedProject?.Value is { } projectId)
-            {
-                foreach ((Guid id, string name) in _unfiltered
-                    .Where(reminder => reminder.ProjectId == projectId)
-                    .Select(reminder => (reminder.TopicId, reminder.TopicName))
-                    .Distinct()
-                    .OrderBy(entry => entry.TopicName, StringComparer.CurrentCultureIgnoreCase))
-                {
-                    TopicOptions.Add(new EditorOption<Guid?>(id, name));
-                }
-            }
+            Guid? project = SelectedProject?.Value;
+            IEnumerable<Reminder> ofTheProject = project is null ? [] : _unfiltered.Where(reminder => reminder.ProjectId == project);
+            TopicOptions.BringTo([AllTopics, .. ByName(ofTheProject.Select(reminder => (reminder.TopicId, reminder.TopicName)))]);
 
             SelectedTopic = TopicOptions.FirstOrDefault(option => option.Value == keepTopic) ?? AllTopics;
         }
@@ -292,6 +275,13 @@ public sealed class DashboardPageViewModel : ObservableObject, INavigationViewMo
             _updatingOptions = false;
         }
     }
+
+    /// <summary>One option per project or topic, by name.</summary>
+    private static IEnumerable<EditorOption<Guid?>> ByName(IEnumerable<(Guid Id, string Name)> entries)
+        => entries
+            .Distinct()
+            .OrderBy(entry => entry.Name, StringComparer.CurrentCultureIgnoreCase)
+            .Select(entry => new EditorOption<Guid?>(entry.Id, entry.Name));
 
     private void ClearFilters()
     {

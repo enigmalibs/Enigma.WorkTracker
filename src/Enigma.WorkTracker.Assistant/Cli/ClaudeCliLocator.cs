@@ -4,13 +4,6 @@ using Enigma.WorkTracker.Core.Settings;
 
 namespace Enigma.WorkTracker.Assistant.Cli;
 
-/// <summary>Finds the Claude Code executable.</summary>
-public interface IClaudeCliLocator
-{
-    /// <summary>The native Claude Code executable, or <see langword="null"/> when none is found.</summary>
-    string? Locate();
-}
-
 /// <summary>
 /// The configured path when that file exists; else <c>claude.exe</c> (Windows) or <c>claude</c> found in
 /// <c>PATH</c>; else <c>~/.local/bin</c>. Script shims (<c>.cmd</c>, <c>.bat</c>, <c>.ps1</c>) are never

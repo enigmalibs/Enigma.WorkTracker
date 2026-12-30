@@ -11,13 +11,15 @@ public static class ServiceCollectionExtensions
     extension(IServiceCollection services)
     {
         /// <summary>
-        /// Registers the Claude Code client, the tool operations, the in-process MCP server (a hosted
-        /// service) and the conversation. Needs the Core services (<c>AddWorkTrackerCore</c>) and logging.
+        /// Registers the sign-in, the Claude Code client, the tool operations, the in-process MCP server (a
+        /// hosted service) and the conversation. Needs the Core services (<c>AddWorkTrackerCore</c>) and logging.
         /// </summary>
         public IServiceCollection AddWorkTrackerAssistant()
         {
+            services.AddSingleton<IAssistantSignInService, AssistantSignInService>();
             services.AddSingleton<IClaudeCliLocator, ClaudeCliLocator>();
             services.AddSingleton<IProcessRunner, SystemProcessRunner>();
+            services.AddSingleton<IClaudeCliLauncher, ClaudeCliLauncher>();
             services.AddSingleton<IAssistantClient, ClaudeCliAssistantClient>();
             services.AddSingleton<IClaudeCliStatusService, ClaudeCliStatusService>();
             services.AddSingleton<IAssistantWorkspaceToolService, AssistantWorkspaceToolService>();

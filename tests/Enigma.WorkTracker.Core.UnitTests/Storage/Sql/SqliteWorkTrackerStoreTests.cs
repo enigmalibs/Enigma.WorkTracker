@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Threading;
 using System.Threading.Tasks;
 using Enigma.WorkTracker.Core.Domain;
 using Enigma.WorkTracker.Core.Storage;
@@ -48,6 +49,25 @@ public sealed class SqliteWorkTrackerStoreTests : WorkTrackerStoreContractTests,
         await store.InitializeAsync(Ct);
 
         Assert.True(File.Exists(file));
+    }
+
+    [Fact]
+    public async Task ACommandStoppedByItsCaller_IsACancellation_EvenWhenTheProviderReportsAFailure()
+    {
+        await using SqlWorkTrackerStore store = new(new SqliteDialect(), ConnectionString(Path.Combine(_directory, "worktracker.db")), NullLogger<SqlWorkTrackerStore>.Instance);
+        SqliteException interrupted = new("interrupted", 9);
+        using CancellationTokenSource stop = new();
+
+        await Assert.ThrowsAsync<StorageException>(() => store.RunAsync<int>(_ => throw interrupted, stop.Token));
+        OperationCanceledException cancelled = await Assert.ThrowsAsync<OperationCanceledException>(() => store.RunAsync<int>(
+            _ =>
+            {
+                stop.Cancel();
+                throw interrupted;
+            },
+            stop.Token));
+
+        Assert.Same(interrupted, cancelled.InnerException);
     }
 
     [Fact]

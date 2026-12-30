@@ -12,52 +12,39 @@ using Microsoft.Extensions.Logging;
 
 namespace Enigma.WorkTracker.Assistant;
 
-/// <summary>Runs one assistant turn and streams what happens.</summary>
-public interface IAssistantClient
-{
-    /// <summary>
-    /// Runs one turn. Problems the user can act on end the stream with a <see cref="TurnFailed"/>;
-    /// cancellation stops the turn and throws <see cref="OperationCanceledException"/>.
-    /// </summary>
-    IAsyncEnumerable<AssistantEvent> RunTurnAsync(string prompt, ClaudeTurnOptions options, CancellationToken cancellationToken = default);
-}
-
-/// <summary>One headless Claude Code process per turn, signed in with the user's Claude subscription.</summary>
+/// <summary>
+/// One headless Claude Code process per turn, signed in as Settings say: with the saved API key, or with
+/// the Claude subscription Claude Code holds a login for.
+/// </summary>
 public sealed partial class ClaudeCliAssistantClient : IAssistantClient
 {
-    /// <summary>Variables that would bill an API key or another provider instead of the subscription.</summary>
-    public static readonly IReadOnlyList<string> RemovedEnvironmentVariables =
-    [
-        "ANTHROPIC_API_KEY",
-        "ANTHROPIC_AUTH_TOKEN",
-        "ANTHROPIC_BASE_URL",
-        "CLAUDE_CODE_USE_BEDROCK",
-        "CLAUDE_CODE_USE_VERTEX",
-        "CLAUDE_CODE_USE_FOUNDRY",
-    ];
-
     internal const string NotFoundMessage = "Claude Code was not found. Install it, or set its path in Settings > Assistant.";
     internal const string TimeoutMessage = "The assistant did not answer within 10 minutes.";
+    internal const string RefusedApiKeyMessage = "Anthropic refused the API key. Check it in Settings > Assistant sign-in, or choose your Claude subscription there.";
+
+    /// <summary>What Claude Code reports as its key source when it uses its own login.</summary>
+    private const string NoApiKeySource = "none";
+
+    /// <summary>The HTTP status of an API key Anthropic does not accept.</summary>
+    private const int UnauthorizedStatus = 401;
 
     private const int MaxErrorLength = 2000;
     private static readonly TimeSpan DefaultTurnTimeout = TimeSpan.FromMinutes(10);
     private static readonly TimeSpan ExitGracePeriod = TimeSpan.FromSeconds(5);
 
-    private readonly IClaudeCliLocator _locator;
-    private readonly IProcessRunner _runner;
+    private readonly IClaudeCliLauncher _launcher;
     private readonly IAppPaths _paths;
     private readonly ILogger<ClaudeCliAssistantClient> _logger;
     private readonly TimeSpan _turnTimeout;
 
-    public ClaudeCliAssistantClient(IClaudeCliLocator locator, IProcessRunner runner, IAppPaths paths, ILogger<ClaudeCliAssistantClient> logger)
-        : this(locator, runner, paths, logger, DefaultTurnTimeout)
+    public ClaudeCliAssistantClient(IClaudeCliLauncher launcher, IAppPaths paths, ILogger<ClaudeCliAssistantClient> logger)
+        : this(launcher, paths, logger, DefaultTurnTimeout)
     {
     }
 
-    internal ClaudeCliAssistantClient(IClaudeCliLocator locator, IProcessRunner runner, IAppPaths paths, ILogger<ClaudeCliAssistantClient> logger, TimeSpan turnTimeout)
+    internal ClaudeCliAssistantClient(IClaudeCliLauncher launcher, IAppPaths paths, ILogger<ClaudeCliAssistantClient> logger, TimeSpan turnTimeout)
     {
-        _locator = locator;
-        _runner = runner;
+        _launcher = launcher;
         _paths = paths;
         _logger = logger;
         _turnTimeout = turnTimeout;
@@ -71,32 +58,38 @@ public sealed partial class ClaudeCliAssistantClient : IAssistantClient
         ArgumentNullException.ThrowIfNull(prompt);
         ArgumentNullException.ThrowIfNull(options);
 
-        string? executable = _locator.Locate();
-        if (executable is null)
+        ClaudeCliTarget target = _launcher.Resolve();
+        if (target.Executable is null)
         {
             yield return new TurnFailed(NotFoundMessage);
             yield break;
         }
 
-        Directory.CreateDirectory(_paths.AssistantDirectory);
+        // Without this stop, a turn that should use an API key would start with none, and Claude Code
+        // would fall back to its own login: the subscription the user did not choose.
+        AssistantSignIn signIn = target.SignIn;
+        if (signIn.Problem is { } problem)
+        {
+            yield return new TurnFailed(problem);
+            yield break;
+        }
+
         if (options.FileAccess != AssistantFileAccess.None)
         {
             Directory.CreateDirectory(_paths.FilesDirectory);
         }
 
-        // The working directory never changes with the access level: the CLI keeps its sessions per directory.
         ClaudeTurnOptions turn = options with
         {
             SystemPrompt = AssistantSystemPrompt.WithFileAccess(options.SystemPrompt, options.FileAccess, _paths.RootDirectory, _paths.FilesDirectory),
             AppDirectory = _paths.RootDirectory,
         };
-        LogTurnStarting(options.FileAccess);
-        ProcessSpec spec = new(executable, ClaudeCliArguments.Build(turn), _paths.AssistantDirectory, RemovedEnvironmentVariables, prompt);
+        LogTurnStarting(options.FileAccess, signIn.Authentication);
 
         using CancellationTokenSource timeout = new(_turnTimeout);
         using CancellationTokenSource linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, timeout.Token);
         long started = Stopwatch.GetTimestamp();
-        IRunningProcess process = _runner.Start(spec);
+        IRunningProcess process = _launcher.Start(target, ClaudeCliArguments.Build(turn), prompt);
         try
         {
             ClaudeStreamParser parser = new();
@@ -124,14 +117,29 @@ public sealed partial class ClaudeCliAssistantClient : IAssistantClient
                         break;
                     }
 
-                    foreach (AssistantEvent assistantEvent in parser.Parse(lines.Current))
+                    int skipped = parser.SkippedLines;
+                    IReadOnlyList<AssistantEvent> events = parser.Parse(lines.Current);
+                    if (parser.SkippedLines > skipped)
                     {
-                        if (assistantEvent is SessionInitialized { ApiKeySource: { } source } && source != "none")
+                        LogLineSkipped(lines.Current.Length);
+                    }
+
+                    foreach (AssistantEvent assistantEvent in events)
+                    {
+                        if (assistantEvent is SessionInitialized { ApiKeySource: { } source } && UsesAKey(source) != (signIn.Authentication == AssistantAuthentication.ApiKey))
                         {
-                            LogNotSubscription(source);
+                            LogUnexpectedSignIn(signIn.Authentication, source);
                         }
 
                         completed |= assistantEvent is TurnCompleted;
+                        if (assistantEvent is TurnCompleted { IsError: true, ApiErrorStatus: UnauthorizedStatus } refused && signIn.Authentication == AssistantAuthentication.ApiKey)
+                        {
+                            // Claude Code's own text ("Fix external API key") names nothing the user can open.
+                            LogApiKeyRefused();
+                            yield return refused with { ResultText = RefusedApiKeyMessage };
+                            continue;
+                        }
+
                         yield return assistantEvent;
                     }
                 }
@@ -153,13 +161,13 @@ public sealed partial class ClaudeCliAssistantClient : IAssistantClient
             int? exitCode = await WaitForExitAsync(process, cancellationToken).ConfigureAwait(false);
             if (!completed)
             {
-                string error = (await process.ReadErrorAsync().ConfigureAwait(false)).Trim();
+                string error = (await process.ReadErrorAsync(cancellationToken).ConfigureAwait(false)).Trim();
                 yield return new TurnFailed(error.Length > 0
                     ? error[..Math.Min(error.Length, MaxErrorLength)]
                     : $"Claude Code exited with code {exitCode?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "unknown"}.");
             }
 
-            LogTurnFinished((long)Stopwatch.GetElapsedTime(started).TotalMilliseconds, completed);
+            LogTurnFinished((long)Stopwatch.GetElapsedTime(started).TotalMilliseconds, completed, parser.SkippedLines);
         }
         finally
         {
@@ -182,14 +190,23 @@ public sealed partial class ClaudeCliAssistantClient : IAssistantClient
         }
     }
 
-    [LoggerMessage(Level = LogLevel.Warning, Message = "Claude Code is not using the Claude subscription login for this turn (apiKeySource: {ApiKeySource}).")]
-    private partial void LogNotSubscription(string apiKeySource);
+    private static bool UsesAKey(string apiKeySource) => !string.Equals(apiKeySource, NoApiKeySource, StringComparison.OrdinalIgnoreCase);
 
-    [LoggerMessage(Level = LogLevel.Information, Message = "Assistant turn starting with file access {FileAccess}.")]
-    private partial void LogTurnStarting(AssistantFileAccess fileAccess);
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Claude Code did not sign in as chosen in the settings for this turn (chosen: {Authentication}, apiKeySource: {ApiKeySource}).")]
+    private partial void LogUnexpectedSignIn(AssistantAuthentication authentication, string apiKeySource);
 
-    [LoggerMessage(Level = LogLevel.Information, Message = "Assistant turn finished in {ElapsedMs} ms (result received: {Completed}).")]
-    private partial void LogTurnFinished(long elapsedMs, bool completed);
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Anthropic refused the saved API key for this turn (HTTP 401).")]
+    private partial void LogApiKeyRefused();
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Assistant turn starting with file access {FileAccess}, signed in with {Authentication}.")]
+    private partial void LogTurnStarting(AssistantFileAccess fileAccess, AssistantAuthentication authentication);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Assistant turn finished in {ElapsedMs} ms (result received: {Completed}, unreadable lines: {SkippedLines}).")]
+    private partial void LogTurnFinished(long elapsedMs, bool completed, int skippedLines);
+
+    // Never the line itself: it may hold what the user or the assistant wrote.
+    [LoggerMessage(Level = LogLevel.Debug, Message = "A line of Claude Code's output, {Length} characters long, could not be read and was skipped.")]
+    private partial void LogLineSkipped(int length);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Assistant turn stopped after {ElapsedMs} ms: no answer within the time limit.")]
     private partial void LogTimedOut(long elapsedMs);

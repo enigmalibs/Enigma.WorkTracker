@@ -25,6 +25,12 @@ public sealed class ClaudeStreamParser
     private int _messageIndex = -1;
     private int _lastTextMessageIndex = -1;
 
+    /// <summary>
+    /// The lines that were not the JSON expected of them, so nothing was read from them. A line of an unknown type is
+    /// not one: Claude Code writes many this application has no use for.
+    /// </summary>
+    public int SkippedLines { get; private set; }
+
     public IReadOnlyList<AssistantEvent> Parse(string line)
     {
         if (string.IsNullOrWhiteSpace(line))
@@ -38,7 +44,7 @@ public sealed class ClaudeStreamParser
             JsonElement root = document.RootElement;
             if (root.ValueKind != JsonValueKind.Object)
             {
-                return None;
+                return Skip();
             }
 
             return String(root, "type") switch
@@ -54,12 +60,18 @@ public sealed class ClaudeStreamParser
         }
         catch (JsonException)
         {
-            return None;
+            return Skip();
         }
         catch (InvalidOperationException)
         {
-            return None;   // A value of an unexpected JSON type.
+            return Skip();   // A value of an unexpected JSON type.
         }
+    }
+
+    private IReadOnlyList<AssistantEvent> Skip()
+    {
+        SkippedLines++;
+        return None;
     }
 
     private static SessionInitialized ParseInit(JsonElement root)
@@ -245,7 +257,8 @@ public sealed class ClaudeStreamParser
         bool isError = root.TryGetProperty("is_error", out JsonElement error) && error.ValueKind == JsonValueKind.True;
         long duration = root.TryGetProperty("duration_ms", out JsonElement ms) && ms.ValueKind == JsonValueKind.Number && ms.TryGetInt64(out long d) ? d : 0;
         int turns = root.TryGetProperty("num_turns", out JsonElement n) && n.ValueKind == JsonValueKind.Number && n.TryGetInt32(out int t) ? t : 0;
-        return new TurnCompleted(String(root, "result") ?? string.Empty, isError, String(root, "subtype"), duration, turns);
+        int? apiErrorStatus = root.TryGetProperty("api_error_status", out JsonElement status) && status.ValueKind == JsonValueKind.Number && status.TryGetInt32(out int code) ? code : null;
+        return new TurnCompleted(String(root, "result") ?? string.Empty, isError, String(root, "subtype"), duration, turns, apiErrorStatus);
     }
 
     private static IEnumerable<JsonElement> ContentBlocks(JsonElement root)

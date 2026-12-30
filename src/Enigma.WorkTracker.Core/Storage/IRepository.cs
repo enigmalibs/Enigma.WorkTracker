@@ -23,4 +23,15 @@ public interface IRepository<T>
 
     /// <summary><see langword="false"/> when the id is unknown.</summary>
     Task<bool> DeleteAsync(Guid id, CancellationToken cancellationToken = default);
+
+    // The batches: one write each, whatever the number of items, and all or nothing when it fails or is cancelled.
+
+    /// <summary>Adds every item, in order.</summary>
+    Task InsertManyAsync(IReadOnlyCollection<T> items, CancellationToken cancellationToken = default);
+
+    /// <summary>Replaces the items whose id is stored and adds the others, in order; returns the ids that were added.</summary>
+    Task<IReadOnlySet<Guid>> SaveManyAsync(IReadOnlyCollection<T> items, CancellationToken cancellationToken = default);
+
+    /// <summary>Removes the items with these ids; returns the ids that were known.</summary>
+    Task<IReadOnlySet<Guid>> DeleteManyAsync(IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken = default);
 }

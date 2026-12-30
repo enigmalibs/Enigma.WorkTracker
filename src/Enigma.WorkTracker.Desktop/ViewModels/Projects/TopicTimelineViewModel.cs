@@ -2,8 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
-using System.Globalization;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -12,6 +12,7 @@ using Enigma.WorkTracker.Core.Domain;
 using Enigma.WorkTracker.Core.Services;
 using Enigma.WorkTracker.Core.Storage;
 using Enigma.WorkTracker.Desktop.Navigation;
+using Enigma.WorkTracker.Desktop.Presentation;
 using Enigma.WorkTracker.Desktop.Services;
 using Enigma.WorkTracker.Desktop.ViewModels.FollowUps;
 
@@ -113,7 +114,7 @@ public sealed class TopicTimelineViewModel : ObservableObject
     /// Lists the follow-ups of <paramref name="topicId"/>; a newer load started meanwhile wins. Reloading the
     /// same topic keeps the expanded cards expanded.
     /// </summary>
-    public async Task LoadAsync(Guid topicId)
+    public async Task LoadAsync(Guid topicId, CancellationToken cancellationToken = default)
     {
         int version = ++_loadVersion;
         HashSet<Guid> expanded = TopicId == topicId ? [.. Cards.Where(card => card.IsExpanded).Select(card => card.Id)] : [];
@@ -126,11 +127,11 @@ public sealed class TopicTimelineViewModel : ObservableObject
         IReadOnlyList<FollowUp> followUps;
         try
         {
-            followUps = await _followUps.GetAllAsync(new FollowUpQuery { TopicId = topicId });
+            followUps = await _followUps.GetAllAsync(new FollowUpQuery { TopicId = topicId }, cancellationToken);
         }
         catch (StorageException exception)
         {
-            _feedback.Error($"The follow-ups could not be loaded: {exception.Message}", exception);
+            _feedback.Error("The follow-ups could not be loaded", exception);
             return;
         }
 
@@ -191,7 +192,7 @@ public sealed class TopicTimelineViewModel : ObservableObject
         }
         catch (Exception exception) when (exception is KeyNotFoundException or StorageException)
         {
-            _feedback.Error($"The follow-up could not be deleted: {exception.Message}", exception);
+            _feedback.Error("The follow-up could not be deleted", exception);
         }
     }
 
@@ -200,7 +201,7 @@ public sealed class TopicTimelineViewModel : ObservableObject
     private void UpdateCounts()
     {
         int count = CardsView.View?.Count ?? 0;
-        CountText = count == 1 ? "1 follow-up" : string.Create(CultureInfo.CurrentCulture, $"{count} follow-ups");
+        CountText = Quantity.Of(count, "follow-up");
         IsEmpty = count == 0;
     }
 

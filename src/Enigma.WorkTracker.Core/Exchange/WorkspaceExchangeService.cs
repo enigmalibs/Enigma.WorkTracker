@@ -14,39 +14,6 @@ using Microsoft.Extensions.Logging;
 
 namespace Enigma.WorkTracker.Core.Exchange;
 
-/// <summary>Exports projects, topics, tasks and follow-ups to one file, and reads such a file back.</summary>
-public interface IWorkspaceExchangeService
-{
-    /// <summary>
-    /// Reads every project, topic, task and follow-up of the store, archived ones included, in the order an export
-    /// writes them. An item whose parent is missing is left out.
-    /// </summary>
-    Task<WorkspaceData> ReadWorkspaceAsync(CancellationToken cancellationToken = default);
-
-    /// <summary>
-    /// Writes <paramref name="data"/> to <paramref name="filePath"/>, replacing the file if it exists. Throws a
-    /// <see cref="DomainValidationException"/> when the data is not valid and an <see cref="ExchangeFileException"/>
-    /// when the file cannot be written; in both cases no file is left behind.
-    /// </summary>
-    Task ExportAsync(string filePath, WorkspaceData data, CancellationToken cancellationToken = default);
-
-    /// <summary>
-    /// Reads and validates the export file <paramref name="filePath"/> and finds which of its items the store holds.
-    /// Throws an <see cref="ExchangeFileException"/> naming the file when it cannot be read or is not valid.
-    /// </summary>
-    Task<ImportFile> ReadFileAsync(string filePath, CancellationToken cancellationToken = default);
-
-    /// <summary>
-    /// Writes <paramref name="data"/> to the store, matching items by id: an unknown id is created, a stored id is
-    /// replaced by the given version (timestamps included); nothing is deleted. An existing project or topic keeps
-    /// its position; a new one goes after the existing ones, in the given order. Throws a
-    /// <see cref="DomainValidationException"/>, before any write, when the data is not valid or a name is held by
-    /// another stored item. Without a transaction: parents are written first, so a failure half-way leaves a valid
-    /// tree, and importing the same data again finishes the job.
-    /// </summary>
-    Task<ImportResult> ImportAsync(WorkspaceData data, CancellationToken cancellationToken = default);
-}
-
 /// <summary>Default <see cref="IWorkspaceExchangeService"/>.</summary>
 public sealed class WorkspaceExchangeService : IWorkspaceExchangeService
 {
@@ -131,7 +98,8 @@ public sealed class WorkspaceExchangeService : IWorkspaceExchangeService
         string tmp = filePath + ".tmp";
         try
         {
-            await using (FileStream stream = new(tmp, FileMode.Create, FileAccess.Write, FileShare.None, 4096, useAsync: true))
+            FileStream stream = new(tmp, FileMode.Create, FileAccess.Write, FileShare.None, 4096, useAsync: true);
+            await using (stream.ConfigureAwait(false))
             {
                 await JsonSerializer.SerializeAsync(stream, document, ExchangeFormat.SerializerOptions, CancellationToken.None).ConfigureAwait(false);
             }
@@ -298,66 +266,60 @@ public sealed class WorkspaceExchangeService : IWorkspaceExchangeService
         return new ExchangeCounts(Of(DataEntityKind.Project), Of(DataEntityKind.Topic), Of(DataEntityKind.Task), Of(DataEntityKind.FollowUp));
     }
 
-    // An update of an item that went away meanwhile becomes an insert, counted as created.
-    private static async Task UpsertAsync<T>(
+    // One write for the whole collection: a failure or a cancellation in it stores none of its items.
+    private static async Task SaveAsync<T>(
         IRepository<T> repository,
-        T item,
-        Guid id,
-        bool isStored,
+        IReadOnlyList<T> items,
+        Func<T, Guid> idOf,
         DataEntityKind entity,
         List<WrittenItem> written,
         CancellationToken cancellationToken)
         where T : class
     {
         cancellationToken.ThrowIfCancellationRequested();
-        if (isStored && await repository.UpdateAsync(item, cancellationToken).ConfigureAwait(false))
-        {
-            written.Add(new WrittenItem(entity, DataChangeKind.Updated, id));
-            return;
-        }
-
-        await repository.InsertAsync(item, cancellationToken).ConfigureAwait(false);
-        written.Add(new WrittenItem(entity, DataChangeKind.Created, id));
+        IReadOnlySet<Guid> created = await repository.SaveManyAsync(items, cancellationToken).ConfigureAwait(false);
+        written.AddRange(items.Select(idOf).Select(id => new WrittenItem(entity, created.Contains(id) ? DataChangeKind.Created : DataChangeKind.Updated, id)));
     }
 
     // Parents first: projects, topics, tasks, follow-ups. Each step leaves a valid tree.
     private async Task WriteAsync(WorkspaceData data, WorkspaceData stored, List<WrittenItem> written, CancellationToken cancellationToken)
     {
+        await SaveAsync(_store.Projects, PlaceProjects(data, stored), project => project.Id, DataEntityKind.Project, written, cancellationToken).ConfigureAwait(false);
+        await SaveAsync(_store.Topics, PlaceTopics(data, stored), topic => topic.Id, DataEntityKind.Topic, written, cancellationToken).ConfigureAwait(false);
+        await SaveAsync(_store.Tasks, data.Tasks, task => task.Id, DataEntityKind.Task, written, cancellationToken).ConfigureAwait(false);
+
+        List<FollowUp> followUps = [.. data.FollowUps.Select(f => f with { OccurredAt = DomainRules.NormalizeOccurredAt(f.OccurredAt, f.Precision) })];
+        await SaveAsync(_store.FollowUps, followUps, followUp => followUp.Id, DataEntityKind.FollowUp, written, cancellationToken).ConfigureAwait(false);
+    }
+
+    // A stored project keeps its place; the others go after the last one.
+    private static List<Project> PlaceProjects(WorkspaceData data, WorkspaceData stored)
+    {
         Dictionary<Guid, Project> storedProjects = stored.Projects.ToDictionary(p => p.Id);
-        int nextProject = stored.Projects.Count == 0 ? 0 : stored.Projects.Max(p => p.SortOrder) + 1;
-        List<Project> projects = ProjectService.Ordered(data.Projects);
-        foreach (Project project in projects)
+        int next = stored.Projects.Count == 0 ? 0 : stored.Projects.Max(p => p.SortOrder) + 1;
+        List<Project> placed = [];
+        foreach (Project project in ProjectService.Ordered(data.Projects))
         {
-            bool isStored = storedProjects.TryGetValue(project.Id, out Project? existing);
-            Project item = project with { SortOrder = existing?.SortOrder ?? nextProject++ };
-            await UpsertAsync(_store.Projects, item, item.Id, isStored, DataEntityKind.Project, written, cancellationToken).ConfigureAwait(false);
+            placed.Add(project with { SortOrder = storedProjects.TryGetValue(project.Id, out Project? existing) ? existing.SortOrder : next++ });
         }
 
+        return placed;
+    }
+
+    // A stored topic keeps its place unless it changes project; the others go after the last one of theirs.
+    private static List<Topic> PlaceTopics(WorkspaceData data, WorkspaceData stored)
+    {
         Dictionary<Guid, Topic> storedTopics = stored.Topics.ToDictionary(t => t.Id);
-        Dictionary<Guid, int> nextTopic = [];
+        Dictionary<Guid, int> next = [];
         ILookup<Guid, Topic> topicsByProject = data.Topics.ToLookup(t => t.ProjectId);
-        foreach (Topic topic in projects.SelectMany(p => TopicService.Ordered(topicsByProject[p.Id])))
+        List<Topic> placed = [];
+        foreach (Topic topic in ProjectService.Ordered(data.Projects).SelectMany(p => TopicService.Ordered(topicsByProject[p.Id])))
         {
-            bool isStored = storedTopics.TryGetValue(topic.Id, out Topic? existing);
-            int sortOrder = existing is not null && existing.ProjectId == topic.ProjectId
-                ? existing.SortOrder
-                : NextTopicSortOrder(nextTopic, stored.Topics, topic.ProjectId);
-            Topic item = topic with { SortOrder = sortOrder };
-            await UpsertAsync(_store.Topics, item, item.Id, isStored, DataEntityKind.Topic, written, cancellationToken).ConfigureAwait(false);
+            bool staysInPlace = storedTopics.TryGetValue(topic.Id, out Topic? existing) && existing.ProjectId == topic.ProjectId;
+            placed.Add(topic with { SortOrder = staysInPlace && existing is not null ? existing.SortOrder : NextTopicSortOrder(next, stored.Topics, topic.ProjectId) });
         }
 
-        HashSet<Guid> storedTasks = [.. stored.Tasks.Select(t => t.Id)];
-        foreach (TaskItem task in data.Tasks)
-        {
-            await UpsertAsync(_store.Tasks, task, task.Id, storedTasks.Contains(task.Id), DataEntityKind.Task, written, cancellationToken).ConfigureAwait(false);
-        }
-
-        HashSet<Guid> storedFollowUps = [.. stored.FollowUps.Select(f => f.Id)];
-        foreach (FollowUp followUp in data.FollowUps)
-        {
-            FollowUp item = followUp with { OccurredAt = DomainRules.NormalizeOccurredAt(followUp.OccurredAt, followUp.Precision) };
-            await UpsertAsync(_store.FollowUps, item, item.Id, storedFollowUps.Contains(item.Id), DataEntityKind.FollowUp, written, cancellationToken).ConfigureAwait(false);
-        }
+        return placed;
     }
 
     // After the stored topics of the project, then counting up.
@@ -389,8 +351,11 @@ public sealed class WorkspaceExchangeService : IWorkspaceExchangeService
         ExchangeDocument? document;
         try
         {
-            await using FileStream stream = new(filePath, FileMode.Open, FileAccess.Read, FileShare.Read, 4096, useAsync: true);
-            document = await JsonSerializer.DeserializeAsync<ExchangeDocument>(stream, ExchangeFormat.SerializerOptions, cancellationToken).ConfigureAwait(false);
+            FileStream stream = new(filePath, FileMode.Open, FileAccess.Read, FileShare.Read, 4096, useAsync: true);
+            await using (stream.ConfigureAwait(false))
+            {
+                document = await JsonSerializer.DeserializeAsync<ExchangeDocument>(stream, ExchangeFormat.SerializerOptions, cancellationToken).ConfigureAwait(false);
+            }
         }
         catch (JsonException exception)
         {

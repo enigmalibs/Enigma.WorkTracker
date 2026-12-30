@@ -9,7 +9,7 @@ public abstract record AssistantEvent;
 public sealed record McpServerState(string Name, string Status);
 
 /// <summary>The turn started: its session, model, how it is billed and which MCP servers it reached.</summary>
-/// <param name="ApiKeySource"><c>none</c> when the Claude subscription login is used.</param>
+/// <param name="ApiKeySource"><c>none</c> when the Claude subscription login is used; <c>ANTHROPIC_API_KEY</c> when the saved API key is.</param>
 public sealed record SessionInitialized(string SessionId, string? Model, string? ApiKeySource, IReadOnlyList<McpServerState> McpServers) : AssistantEvent;
 
 /// <summary>A piece of the answer's text.</summary>
@@ -30,11 +30,12 @@ public sealed record QuestionOption(string Label, string? Description);
 /// </summary>
 public sealed record QuestionAsked(string ToolUseId, string Question, IReadOnlyList<QuestionOption> Options, bool MultiSelect) : AssistantEvent;
 
-/// <summary>How much of the subscription's usage windows is used (0 to 1).</summary>
+/// <summary>How much of the account's usage windows is used (0 to 1); Claude Code reports them for a subscription.</summary>
 public sealed record RateLimitUpdated(string? Status, double? FiveHourUtilization, double? SevenDayUtilization) : AssistantEvent;
 
 /// <summary>The turn ended with a result.</summary>
-public sealed record TurnCompleted(string ResultText, bool IsError, string? Subtype, long DurationMs, int NumTurns) : AssistantEvent;
+/// <param name="ApiErrorStatus">The HTTP status Anthropic's API answered with when the turn ended on its refusal (401: the key is not accepted); <see langword="null"/> otherwise.</param>
+public sealed record TurnCompleted(string ResultText, bool IsError, string? Subtype, long DurationMs, int NumTurns, int? ApiErrorStatus = null) : AssistantEvent;
 
 /// <summary>The turn could not run or ended without a result; the message is for the user.</summary>
 public sealed record TurnFailed(string Message) : AssistantEvent;

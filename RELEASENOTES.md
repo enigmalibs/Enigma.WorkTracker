@@ -1,5 +1,138 @@
 # Release notes
 
+## 2.2.0 — 2026-12-30
+
+No new screen this time: the whole application was reviewed, and this release brings what came out of
+it. Your files and secrets are better protected, a failure is shown and logged instead of lost, and
+long lists build only what you look at.
+
+### Protection
+
+- **HTML to PDF.** The page the assistant prints is now given to the browser by the application itself,
+  and the browser reaches nothing else: no network, and no file but the images, fonts, style sheets and
+  scripts beside the page. Until now, nothing kept a page from opening any file your account can read.
+- **On Linux and macOS**, `settings.json`, which may hold your API key and your connection string, and
+  the assistant's `mcp-config.json` can be opened by your account only. So can the application's
+  folder. What an earlier version left open is closed at the first start. A folder of your own, set
+  with `ENIGMA_WORKTRACKER_HOME`, keeps its permissions; the two files in it are closed. Windows needed
+  no change.
+- **SQL Server.** The example connection string no longer turns off the check of the server's
+  certificate. A note under the box says when `TrustServerCertificate=True` is needed, and what it
+  does. A connection string already saved is not changed.
+
+### When something goes wrong
+
+- An unexpected error in the open window no longer closes the application: a message says so, the
+  details are in the log, and what you were typing is still there.
+- A page that cannot be loaded, and work that fails in the background, are now shown and logged.
+- When `settings.json` cannot be read, the application starts with the default settings, the default
+  storage included, and tells you, instead of not starting. Until the next start it saves no setting,
+  so your file is never replaced by the defaults.
+- Copying the data to a new storage is all or nothing: if it fails, the new storage is still empty and
+  you can try again.
+- An import writes the projects, the topics, the tasks and the follow-ups each in one go. If one of them
+  fails, nothing of it is stored; importing the same file again still finishes the job. When the
+  assistant deletes several tasks or follow-ups at once, either all go or none does.
+- Messages are in the application's own words. The technical text of an error it did not expect is in the
+  log only, and is no longer given to the assistant.
+- At each start, one line of the log gives the version, the build, the application's folder, the
+  storage, and the assistant's file access and sign-in: the line to copy into a bug report.
+
+### Everyday use
+
+- The task list, the timeline and the assistant's chat build only the items in view, however long they
+  are.
+- When the data changes, the Dashboard and the Projects page update the rows that changed and keep the
+  others, with the focus where it was.
+- In Settings, the path of Claude Code is saved when you leave its box or press Enter, and the reminders'
+  numbers shortly after the last key, instead of at every key.
+- A screen reader reads the label of the buttons that have an icon and a text; some were read as a
+  technical name.
+- On the dark theme, the shadow of a card being dragged can be seen.
+
+### Compatibility
+
+- Your data and your settings are used as they are: no change to the JSON files, the databases, the
+  export file or `settings.json`.
+- Coming from 2.0, read the 2.1.0 section below as well: it says which account the assistant uses after
+  the update.
+- The way the databases are read and written was reworked. As before, it was tested on SQLite, and not
+  on a real PostgreSQL, SQL Server or MySQL server.
+
+### Dependencies
+
+- No change. Still held back: the Avalonia set (12.1.4; 12.1.6 and 12.2.2 are out, to be moved as one),
+  MySqlConnector 3.1.0, whose storage tests need a MySQL server, the .NET 11 majors of the `Microsoft.*`
+  packages, Npgsql 11 and Serilog.Extensions.Hosting 11, and ModelContextProtocol.AspNetCore 2.5.0,
+  which asks for .NET 11 assemblies. No package has a known vulnerability.
+
+## 2.1.0 — 2026-12-29
+
+The assistant can now be paid for in two ways, chosen in Settings: an Anthropic API key, or the Claude
+subscription Claude Code is signed in with. Until now only the subscription worked.
+
+### The assistant's sign-in
+
+- Settings has a new card, **Assistant sign-in**, between "Assistant" and "Assistant file access". Its
+  "Sign in with" list offers **Anthropic API key** and **Claude subscription**. The choice is saved at
+  once and used from the next message.
+- **Anthropic API key** is the choice of a first use. Each message is billed to your Anthropic API
+  account, at the model's price per token. Create a key in the Claude Console (platform.claude.com),
+  type it in the "API key" box and press **Save**.
+- The key is never shown again: the box holds only what you type. Enter another key to replace it, or
+  press **Remove**, which asks first.
+- The key is saved in `settings.json`: on Windows, encrypted for the current Windows user (DPAPI);
+  elsewhere, in plain text, and the card says so.
+- The key is given to Claude Code as the `ANTHROPIC_API_KEY` variable of its process only, never on a
+  command line or in the log. Only the key entered in Settings is used: an `ANTHROPIC_API_KEY` in your
+  own environment is still ignored, as are `ANTHROPIC_AUTH_TOKEN`, `ANTHROPIC_BASE_URL` and the
+  Bedrock, Vertex and Foundry switches.
+- **Claude subscription** works as before: sign in once with `claude`, then `/login`. A key saved
+  earlier stays saved and unused, and the card says so.
+- Claude Code is needed in both cases. With an API key it does not need to be signed in.
+
+### What the assistant says
+
+- Without a saved key, the assistant starts nothing and answers: "No API key is saved. Enter your
+  Anthropic API key in Settings > Assistant sign-in, or choose your Claude subscription there."
+- A key is not checked when it is saved. A key Anthropic refuses is reported when you send a message:
+  "Anthropic refused the API key. Check it in Settings > Assistant sign-in, or choose your Claude
+  subscription there."
+- A key that cannot be read, because it was encrypted for another Windows user or on another system,
+  must be entered again. The card and the assistant say so.
+- The panel's status line names the account. Before the first message: "Uses your Anthropic API
+  key." or "Uses your Claude subscription." After an answer: the model, with "API key" or with the
+  subscription's 5-hour limit.
+- The Assistant card in Settings shows the state of the chosen sign-in, and checks it again by itself
+  when the sign-in or the key changes.
+
+### Upgrading from 2.0
+
+- An installation that has a `settings.json` keeps the Claude subscription: nothing changes.
+- An installation where no setting was ever changed has no `settings.json`. It starts on the API key,
+  as a first use does, and the assistant asks for a key. To keep the subscription, choose **Claude
+  subscription** in Settings › Assistant sign-in.
+
+### File access
+
+- With **App folder** access, the assistant can no longer read `settings.json`, which may hold your
+  API key. As before, it cannot change it.
+- With **Unlimited** access nothing is out of reach, `settings.json` and the key included.
+
+### Compatibility
+
+- Your data is untouched: no change to the JSON files, the databases or the export file.
+- `settings.json` gains two values under `assistant`: `authentication` and `apiKey`. An earlier
+  version ignores them, and drops them the next time it saves a setting.
+
+### Dependencies
+
+- No change. MySqlConnector 3.1.0 is out and was held back: its storage tests need a MySQL server,
+  which the build machine does not have. Still held back: the Avalonia set (12.1.4; 12.1.6 and 12.2.2
+  are out, to be moved as one), the .NET 11 majors of the `Microsoft.*` packages, Npgsql 11 and
+  Serilog.Extensions.Hosting 11, and ModelContextProtocol.AspNetCore 2.5.0, which asks for .NET 11
+  assemblies. No package has a known vulnerability.
+
 ## 2.0.0 — 2026-12-18
 
 Your work can now leave the application and come back: export projects, topics, tasks and timelines to

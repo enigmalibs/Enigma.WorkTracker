@@ -32,6 +32,8 @@
 
       <editors:TextEditor Title="Claude Code executable"
                           Text="{Binding ExecutablePath, Mode=TwoWay}"
+                          LostFocus="OnPathLostFocus"
+                          KeyDown="OnPathKeyDown"
                           PlaceholderText="Auto-detect">
         <editors:TextEditor.ActionContent>
           <StackPanel Orientation="Horizontal" Spacing="4">
@@ -40,10 +42,6 @@
           </StackPanel>
         </editors:TextEditor.ActionContent>
       </editors:TextEditor>
-
-      <TextBlock Classes="caption"
-                 TextWrapping="Wrap"
-                 Text="The assistant uses your Claude Code subscription. Its usage counts against your plan's limits." />
     </StackPanel>
   </controls:SettingsCardExpander>
 </UserControl>

@@ -115,6 +115,29 @@ public sealed class ClaudeStreamParserTests
     }
 
     [Fact]
+    public void Result_OfARefusedKey_CarriesTheApiStatus()
+    {
+        Assert.Equal(
+            [new TurnCompleted("Invalid API key · Fix external API key", true, "success", 312, 1, ApiErrorStatus: 401)],
+            new ClaudeStreamParser().Parse(Fixtures.ResultRefusedKey));
+    }
+
+    [Theory]
+    [InlineData("\"api_error_status\":null,")]
+    [InlineData("\"api_error_status\":\"401\",")]
+    [InlineData("\"api_error_status\":401.5,")]
+    [InlineData("")]
+    public void Result_WithoutAReadableApiStatus_HasNone(string property)
+    {
+        string line = "{\"type\":\"result\",\"subtype\":\"success\",\"is_error\":true," + property + "\"result\":\"x\",\"num_turns\":1,\"duration_ms\":5}";
+
+        TurnCompleted completed = Assert.IsType<TurnCompleted>(Assert.Single(new ClaudeStreamParser().Parse(line)));
+
+        Assert.Null(completed.ApiErrorStatus);
+        Assert.True(completed.IsError);
+    }
+
+    [Fact]
     public void Result_YieldsTurnCompleted()
     {
         Assert.Equal([new TurnCompleted("done", false, "success", 1717, 2)], new ClaudeStreamParser().Parse(Fixtures.Result));

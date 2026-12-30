@@ -11,7 +11,7 @@ using Xunit;
 
 namespace Enigma.WorkTracker.Core.UnitTests.Services;
 
-public sealed class TaskServiceTests : IDisposable
+public sealed class TaskServiceTests : IAsyncLifetime
 {
     private static readonly DateTimeOffset Start = new(2026, 12, 13, 9, 0, 0, TimeSpan.Zero);
 
@@ -28,13 +28,21 @@ public sealed class TaskServiceTests : IDisposable
         _service = new TaskService(_store, _notifier, _time, _writeLock);
         _project = Entities.Project("ERP");
         _topic = Entities.Topic(_project.Id, "Migration");
-        _store.Projects.InsertAsync(_project).GetAwaiter().GetResult();
-        _store.Topics.InsertAsync(_topic).GetAwaiter().GetResult();
     }
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
-    public void Dispose() => _writeLock.Dispose();
+    public async ValueTask InitializeAsync()
+    {
+        await _store.Projects.InsertAsync(_project, Ct);
+        await _store.Topics.InsertAsync(_topic, Ct);
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        _writeLock.Dispose();
+        return ValueTask.CompletedTask;
+    }
 
     [Fact]
     public async Task Create_TrimsText_AndTurnsEmptyOptionalsIntoNull()
@@ -312,6 +320,18 @@ public sealed class TaskServiceTests : IDisposable
 
         Assert.Equal(50, (await _service.GetAllAsync(cancellationToken: Ct)).Count);
         Assert.Equal(50, _notifier.Events.Count);
+    }
+
+    [Fact]
+    public async Task DeleteMany_WritesOnce()
+    {
+        TaskItem a = await _service.CreateAsync(Draft("A"), Ct);
+        TaskItem b = await _service.CreateAsync(Draft("B"), Ct);
+        CountingStore counting = new(_store);
+
+        await new TaskService(counting, _notifier, _time, _writeLock).DeleteManyAsync([a.Id, b.Id], Ct);
+
+        Assert.Equal(1, counting.Writes.Sum());
     }
 
     [Fact]

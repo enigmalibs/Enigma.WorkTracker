@@ -1,7 +1,9 @@
+using System;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Enigma.Avalonia.Desktop.Services;
+using Enigma.WorkTracker.Desktop.Navigation;
 using Enigma.WorkTracker.Desktop.ViewModels.Assistant;
 using Enigma.WorkTracker.Desktop.ViewModels.Pages;
 
@@ -13,11 +15,13 @@ namespace Enigma.WorkTracker.Desktop.ViewModels;
 /// </summary>
 public sealed class MainWindowViewModel : ObservableObject
 {
-    public MainWindowViewModel(INavigationService navigation, AssistantPanelViewModel assistant)
+    public MainWindowViewModel(INavigationService navigation, AssistantPanelViewModel assistant, AssistantLauncher launcher)
     {
+        ArgumentNullException.ThrowIfNull(launcher);
         Navigation = navigation;
         Assistant = assistant;
         RefreshCommand = new AsyncRelayCommand(OnRefreshAsync);
+        launcher.Requested += (_, suggestedPrompt) => Assistant.Open(suggestedPrompt);
     }
 
     public INavigationService Navigation { get; }

@@ -1,57 +1,60 @@
 using System;
 using System.Threading.Tasks;
+using System.Threading;
 using Avalonia.Controls;
 using Avalonia.Media;
-using Avalonia.Threading;
 using Enigma.Avalonia.Desktop.Controls.ContentDialog;
 using Enigma.Avalonia.Desktop.Controls.InfoBar;
 using Enigma.Avalonia.Desktop.Services;
+using Enigma.WorkTracker.Desktop.Presentation;
 using Enigma.WorkTracker.Desktop.Views;
 using Microsoft.Extensions.Logging;
 
 namespace Enigma.WorkTracker.Desktop.Services;
 
-/// <summary>Default <see cref="IUserFeedback"/> over the window's InfoBar, ContentDialog and Overlay hosts.</summary>
+/// <summary>Default <see cref="IUserFeedback"/> over the window's message bar, ContentDialog and Overlay hosts.</summary>
 public sealed class UserFeedback : IUserFeedback
 {
     private static readonly TimeSpan SuccessDuration = TimeSpan.FromSeconds(4);
     private static readonly TimeSpan WarningDuration = TimeSpan.FromSeconds(8);
 
-    private readonly IInfoBarService _infoBar;
+    private readonly MessageBar _messages;
     private readonly IContentDialogService _dialogs;
     private readonly IOverlayService _overlay;
     private readonly ILogger<UserFeedback> _logger;
 
-    public UserFeedback(IInfoBarService infoBar, IContentDialogService dialogs, IOverlayService overlay, ILogger<UserFeedback> logger)
+    public UserFeedback(MessageBar messages, IContentDialogService dialogs, IOverlayService overlay, ILogger<UserFeedback> logger)
     {
-        _infoBar = infoBar;
+        _messages = messages;
         _dialogs = dialogs;
         _overlay = overlay;
         _logger = logger;
     }
 
-    public void Info(string message) => Show(null, message, InfoBarSeverity.Info, null);
+    public void Info(string message) => _messages.Show(null, message, InfoBarSeverity.Info, null);
 
-    public void Success(string message) => Show(null, message, InfoBarSeverity.Success, SuccessDuration);
+    public void Success(string message) => _messages.Show(null, message, InfoBarSeverity.Success, SuccessDuration);
 
-    public void Warning(string message) => Show("Warning", message, InfoBarSeverity.Warning, WarningDuration);
+    public void Warning(string message) => _messages.Show("Warning", message, InfoBarSeverity.Warning, WarningDuration);
 
-    public void Error(string message, Exception? exception = null)
+    public void Error(string message)
     {
-        if (exception is null)
-        {
-            _logger.LogWarning("Error shown to the user: {Message}", message);
-        }
-        else
-        {
-            _logger.LogError(exception, "Error shown to the user: {Message}", message);
-        }
-
-        Show("Error", message, InfoBarSeverity.Error, null);
+        _logger.LogWarning("Error shown to the user: {Message}", message);
+        ShowError(message);
     }
 
-    public async Task<bool> ConfirmAsync(string title, string message, string confirmText)
+    public void Error(string headline, Exception exception, string? advice = null)
     {
+        string message = FailureText.Describe(headline, exception, advice);
+        _logger.LogError(exception, "Error shown to the user: {Message}", message);
+        ShowError(message);
+    }
+
+    private void ShowError(string message) => _messages.Show("Error", message, InfoBarSeverity.Error, null);
+
+    public async Task<bool> ConfirmAsync(string title, string message, string confirmText, CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
         DialogResult result = await _dialogs.ShowAsync(dialog =>
         {
             dialog.Title = title;
@@ -63,9 +66,10 @@ public sealed class UserFeedback : IUserFeedback
         return result == DialogResult.Primary;
     }
 
-    public async Task<T> RunBusyAsync<T>(string message, Func<Task<T>> work)
+    public async Task<T> RunBusyAsync<T>(string message, Func<Task<T>> work, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(work);
+        cancellationToken.ThrowIfCancellationRequested();
         await _overlay.ShowAsync(new LoadingCard { Message = message });
         try
         {
@@ -75,25 +79,5 @@ public sealed class UserFeedback : IUserFeedback
         {
             await _overlay.HideAsync();
         }
-    }
-
-    private void Show(string? title, string message, InfoBarSeverity severity, TimeSpan? duration)
-    {
-        // Callers may be on a worker thread (the assistant changes data from its own threads).
-        if (!Dispatcher.UIThread.CheckAccess())
-        {
-            Dispatcher.UIThread.Post(() => Show(title, message, severity, duration));
-            return;
-        }
-
-        void Configure(InfoBar bar)
-        {
-            bar.Title = title;
-            bar.Message = message;
-            bar.Severity = severity;
-        }
-
-        // Started, never awaited: the task completes only when the bar closes.
-        _ = duration is { } period ? _infoBar.ShowAsync(period, Configure) : _infoBar.ShowAsync(Configure);
     }
 }

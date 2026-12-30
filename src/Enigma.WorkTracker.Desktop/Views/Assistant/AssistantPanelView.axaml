@@ -14,13 +14,6 @@
     <Style Selector="SelectableTextBlock.error">
       <Setter Property="Foreground" Value="{DynamicResource EnigmaErrorBrush}" />
     </Style>
-    <Style Selector="Border.question-card">
-      <Setter Property="Background" Value="{DynamicResource EnigmaSurfaceBrush}" />
-      <Setter Property="BorderBrush" Value="{DynamicResource EnigmaBorderSubtleBrush}" />
-      <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="8" />
-      <Setter Property="Padding" Value="12" />
-    </Style>
     <Style Selector="Border.question-card Button.option, Border.question-card ToggleButton.option">
       <Setter Property="HorizontalAlignment" Value="Stretch" />
       <Setter Property="HorizontalContentAlignment" Value="Stretch" />
@@ -56,6 +49,19 @@
       </Style.Animations>
     </Style>
   </UserControl.Styles>
+
+  <UserControl.Resources>
+    <!-- An option of a question: its label, what it means, and a tick once it is the answer. -->
+    <DataTemplate x:Key="QuestionOption" x:DataType="chat:QuestionOptionViewModel">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+        <StackPanel Grid.Column="0" Spacing="2">
+          <TextBlock TextWrapping="Wrap" Text="{Binding Label}" />
+          <TextBlock Classes="caption" TextWrapping="Wrap" Text="{Binding Description}" IsVisible="{Binding HasDescription}" />
+        </StackPanel>
+        <ei:Icon Grid.Column="1" Kind="CheckCircle" Size="16" VerticalAlignment="Center" IsVisible="{Binding IsChosen}" />
+      </Grid>
+    </DataTemplate>
+  </UserControl.Resources>
 
   <DockPanel Margin="16">
     <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="0,0,0,12">
@@ -142,7 +148,7 @@
       </StackPanel>
 
       <ScrollViewer x:Name="MessagesScroller" IsVisible="{Binding !IsEmpty}">
-        <ItemsControl ItemsSource="{Binding Messages}" Margin="0,0,12,0">
+        <ItemsControl Classes="long-list" ItemsSource="{Binding Messages}" Margin="0,0,12,0">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="chat:ChatMessageViewModel">
               <Panel Margin="0,0,0,12">
@@ -175,11 +181,11 @@
                                        TextWrapping="Wrap"
                                        Classes.error="{Binding IsError}"
                                        IsVisible="{Binding ShowsPlainText}" />
-                  <controls:MarkdownView Markdown="{Binding Text}" IsVisible="{Binding ShowsMarkdown}" />
+                  <controls:MarkdownView Markdown="{Binding Markdown}" IsVisible="{Binding ShowsMarkdown}" />
                   <ContentControl Content="{Binding Question}" IsVisible="{Binding HasQuestion}">
                     <ContentControl.ContentTemplate>
                       <DataTemplate x:DataType="chat:QuestionViewModel">
-                        <Border Classes="question-card">
+                        <Border Classes="card question-card">
                           <StackPanel Spacing="8">
                             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
                               <ei:Icon Grid.Column="0" Kind="Question" Size="18" VerticalAlignment="Top" Margin="0,1,0,0" />
@@ -189,15 +195,11 @@
                             <ItemsControl ItemsSource="{Binding Options}" IsVisible="{Binding IsSingleSelect}">
                               <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="chat:QuestionOptionViewModel">
-                                  <Button Classes="option" Command="{Binding ChooseCommand}" AutomationProperties.Name="{Binding Label}">
-                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                                      <StackPanel Grid.Column="0" Spacing="2">
-                                        <TextBlock TextWrapping="Wrap" Text="{Binding Label}" />
-                                        <TextBlock Classes="caption" TextWrapping="Wrap" Text="{Binding Description}" IsVisible="{Binding HasDescription}" />
-                                      </StackPanel>
-                                      <ei:Icon Grid.Column="1" Kind="CheckCircle" Size="16" VerticalAlignment="Center" IsVisible="{Binding IsChosen}" />
-                                    </Grid>
-                                  </Button>
+                                  <Button Classes="option"
+                                          Content="{Binding}"
+                                          ContentTemplate="{StaticResource QuestionOption}"
+                                          Command="{Binding ChooseCommand}"
+                                          AutomationProperties.Name="{Binding Label}" />
                                 </DataTemplate>
                               </ItemsControl.ItemTemplate>
                             </ItemsControl>
@@ -206,17 +208,11 @@
                               <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="chat:QuestionOptionViewModel">
                                   <ToggleButton Classes="option"
+                                                Content="{Binding}"
+                                                ContentTemplate="{StaticResource QuestionOption}"
                                                 IsChecked="{Binding IsSelected, Mode=TwoWay}"
                                                 IsEnabled="{Binding IsQuestionOpen}"
-                                                AutomationProperties.Name="{Binding Label}">
-                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                                      <StackPanel Grid.Column="0" Spacing="2">
-                                        <TextBlock TextWrapping="Wrap" Text="{Binding Label}" />
-                                        <TextBlock Classes="caption" TextWrapping="Wrap" Text="{Binding Description}" IsVisible="{Binding HasDescription}" />
-                                      </StackPanel>
-                                      <ei:Icon Grid.Column="1" Kind="CheckCircle" Size="16" VerticalAlignment="Center" IsVisible="{Binding IsChosen}" />
-                                    </Grid>
-                                  </ToggleButton>
+                                                AutomationProperties.Name="{Binding Label}" />
                                 </DataTemplate>
                               </ItemsControl.ItemTemplate>
                             </ItemsControl>

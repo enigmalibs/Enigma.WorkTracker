@@ -9,34 +9,6 @@ using Enigma.WorkTracker.Core.Storage;
 
 namespace Enigma.WorkTracker.Core.Services;
 
-/// <summary>Reads, validates and changes follow-ups.</summary>
-public interface IFollowUpService
-{
-    /// <summary>
-    /// The follow-ups <paramref name="query"/> selects (a null query is <c>new FollowUpQuery()</c>), newest first:
-    /// by <see cref="FollowUp.OccurredAt"/>, then <see cref="FollowUp.CreatedAt"/>, both descending.
-    /// </summary>
-    Task<IReadOnlyList<FollowUp>> GetAllAsync(FollowUpQuery? query = null, CancellationToken cancellationToken = default);
-
-    Task<FollowUp?> GetAsync(Guid id, CancellationToken cancellationToken = default);
-
-    Task<FollowUp> CreateAsync(FollowUpDraft draft, CancellationToken cancellationToken = default);
-
-    /// <summary>Replaces the editable fields; another <see cref="FollowUpDraft.TopicId"/> moves the follow-up.</summary>
-    Task<FollowUp> UpdateAsync(Guid id, FollowUpDraft draft, CancellationToken cancellationToken = default);
-
-    /// <summary>Adds a blank line, then <paramref name="markdown"/>, at the end of the description.</summary>
-    Task<FollowUp> AppendDescriptionAsync(Guid id, string markdown, CancellationToken cancellationToken = default);
-
-    Task DeleteAsync(Guid id, CancellationToken cancellationToken = default);
-
-    /// <summary>
-    /// Deletes every follow-up of <paramref name="ids"/> that exists; unknown ids and duplicates are ignored.
-    /// Returns how many follow-ups were deleted.
-    /// </summary>
-    Task<int> DeleteManyAsync(IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken = default);
-}
-
 /// <summary>Default <see cref="IFollowUpService"/>.</summary>
 public sealed class FollowUpService : IFollowUpService
 {
@@ -56,18 +28,19 @@ public sealed class FollowUpService : IFollowUpService
     public async Task<IReadOnlyList<FollowUp>> GetAllAsync(FollowUpQuery? query = null, CancellationToken cancellationToken = default)
     {
         query ??= new FollowUpQuery();
-        IReadOnlyList<FollowUp> followUps = await _store.FollowUps.GetAllAsync(cancellationToken).ConfigureAwait(false);
-        IReadOnlyList<Topic> topics = await _store.Topics.GetAllAsync(cancellationToken).ConfigureAwait(false);
-        IReadOnlyList<Project> projects = await _store.Projects.GetAllAsync(cancellationToken).ConfigureAwait(false);
-        TopicIndex index = new(topics, projects);
+        bool includeArchived = query.IncludeArchived || query.TopicId is not null;
+        IReadOnlyList<FollowUp> followUps = query.TopicId is { } parent
+            ? await _store.FollowUps.GetByTopicAsync(parent, cancellationToken).ConfigureAwait(false)
+            : await _store.FollowUps.GetAllAsync(cancellationToken).ConfigureAwait(false);
+        TopicIndex index = includeArchived && query.ProjectId is null
+            ? TopicIndex.Empty
+            : await TopicIndex.ReadAsync(_store, cancellationToken).ConfigureAwait(false);
 
         string? search = DomainRules.TrimToNull(query.Search);
-        bool includeArchived = query.IncludeArchived || query.TopicId is not null;
 
         return
         [
             .. followUps
-                .Where(f => query.TopicId is not { } topicId || f.TopicId == topicId)
                 .Where(f => query.ProjectId is not { } projectId || index.ProjectIdOf(f.TopicId) == projectId)
                 .Where(f => query.From is not { } from || DateOnly.FromDateTime(f.OccurredAt) >= from)
                 .Where(f => query.To is not { } to || DateOnly.FromDateTime(f.OccurredAt) <= to)
@@ -162,7 +135,7 @@ public sealed class FollowUpService : IFollowUpService
             string body = (existing.Description ?? string.Empty).TrimEnd('\r', '\n');
             string description = body.Length == 0 ? markdown : body + "\n\n" + markdown;
             List<string> errors = [];
-            DomainRules.RequireLength(errors, "The description", description, DomainRules.FollowUpDescriptionMaxLength, required: false);
+            DomainRules.RequireLength(errors, "The description", description, DomainLimits.FollowUpDescriptionMaxLength, required: false);
             if (errors.Count > 0)
             {
                 throw new DomainValidationException(errors);
@@ -206,27 +179,20 @@ public sealed class FollowUpService : IFollowUpService
             return 0;
         }
 
-        List<Guid> deleted = [];
+        IReadOnlySet<Guid> deleted;
         await _writeLock.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
-            foreach (Guid id in ids.Distinct())
-            {
-                if (await _store.FollowUps.DeleteAsync(id, cancellationToken).ConfigureAwait(false))
-                {
-                    deleted.Add(id);
-                }
-            }
+            deleted = await _store.FollowUps.DeleteManyAsync(ids, cancellationToken).ConfigureAwait(false);
         }
         finally
         {
             _writeLock.Release();
+        }
 
-            // Also after a storage failure: the follow-ups deleted before it are gone and the lists must follow.
-            foreach (Guid id in deleted)
-            {
-                _notifier.Notify(DataEntityKind.FollowUp, DataChangeKind.Deleted, id);
-            }
+        foreach (Guid id in ids.Distinct().Where(deleted.Contains))
+        {
+            _notifier.Notify(DataEntityKind.FollowUp, DataChangeKind.Deleted, id);
         }
 
         return deleted.Count;
@@ -255,8 +221,8 @@ public sealed class FollowUpService : IFollowUpService
         };
 
         List<string> errors = [];
-        DomainRules.RequireLength(errors, "The title", clean.Title, DomainRules.TitleMaxLength, required: true);
-        DomainRules.RequireLength(errors, "The description", clean.Description, DomainRules.FollowUpDescriptionMaxLength, required: false);
+        DomainRules.RequireLength(errors, "The title", clean.Title, DomainLimits.TitleMaxLength, required: true);
+        DomainRules.RequireLength(errors, "The description", clean.Description, DomainLimits.FollowUpDescriptionMaxLength, required: false);
         if (!Enum.IsDefined(clean.Precision))
         {
             errors.Add("The date precision is not valid.");
@@ -267,9 +233,9 @@ public sealed class FollowUpService : IFollowUpService
             errors.Add("The kind is not valid.");
         }
 
-        if (clean.OccurredAt.Year is < DomainRules.MinFollowUpYear or > DomainRules.MaxFollowUpYear)
+        if (clean.OccurredAt.Year is < DomainLimits.MinFollowUpYear or > DomainLimits.MaxFollowUpYear)
         {
-            errors.Add(string.Create(CultureInfo.InvariantCulture, $"The date must be between {DomainRules.MinFollowUpYear} and {DomainRules.MaxFollowUpYear}."));
+            errors.Add(string.Create(CultureInfo.InvariantCulture, $"The date must be between {DomainLimits.MinFollowUpYear} and {DomainLimits.MaxFollowUpYear}."));
         }
 
         if (await _store.Topics.GetAsync(clean.TopicId, cancellationToken).ConfigureAwait(false) is null)

@@ -2,19 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Threading.Tasks;
-using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Enigma.Icons.Phosphor;
 using Enigma.WorkTracker.Core.Domain;
 using Enigma.WorkTracker.Desktop.Presentation;
 
 namespace Enigma.WorkTracker.Desktop.ViewModels.Tasks;
-
-/// <summary>What a task row asks its list to do.</summary>
-public sealed record TaskRowActions(
-    Func<Guid, Task> Edit,
-    Func<Guid, TaskItemStatus, Task> SetStatus,
-    Func<TaskRowViewModel, Task> Delete);
 
 /// <summary>One row of the task list: display values and sort keys computed once from the task.</summary>
 public sealed class TaskRowViewModel : ObservableObject
@@ -31,7 +25,7 @@ public sealed class TaskRowViewModel : ObservableObject
 
         Id = task.Id;
         Title = task.Title;
-        KindGeometry = KindIcons.GeometryOf(task.Kind);
+        KindIcon = KindIcons.IconOf(task.Kind);
         KindLabel = DisplayText.Label(task.Kind);
         Status = task.Status;
         StatusLabel = DisplayText.Label(task.Status);
@@ -54,8 +48,7 @@ public sealed class TaskRowViewModel : ObservableObject
 
     public string Title { get; }
 
-    /// <summary>The kind's icon, for the card's <c>IconData</c>.</summary>
-    public Geometry KindGeometry { get; }
+    public PhosphorIcon KindIcon { get; }
 
     public string KindLabel { get; }
 

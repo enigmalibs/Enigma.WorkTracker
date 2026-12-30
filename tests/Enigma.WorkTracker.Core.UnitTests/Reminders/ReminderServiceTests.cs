@@ -12,7 +12,7 @@ using Xunit;
 
 namespace Enigma.WorkTracker.Core.UnitTests.Reminders;
 
-public sealed class ReminderServiceTests : IDisposable
+public sealed class ReminderServiceTests : IAsyncLifetime
 {
     // 23:30 UTC on Dec 13 is Dec 14 at UTC+2: the service's "today" is the local date.
     private static readonly DateTimeOffset Start = new(2026, 12, 13, 23, 30, 0, TimeSpan.Zero);
@@ -38,13 +38,21 @@ public sealed class ReminderServiceTests : IDisposable
         _tasks = new TaskService(_store, _notifier, _time, _writeLock);
         _service = new ReminderService(_store, _settings, _time);
         _topic = Entities.Topic(_project.Id, "Migration");
-        _store.Projects.InsertAsync(_project).GetAwaiter().GetResult();
-        _store.Topics.InsertAsync(_topic).GetAwaiter().GetResult();
     }
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
-    public void Dispose() => _writeLock.Dispose();
+    public async ValueTask InitializeAsync()
+    {
+        await _store.Projects.InsertAsync(_project, Ct);
+        await _store.Topics.InsertAsync(_topic, Ct);
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        _writeLock.Dispose();
+        return ValueTask.CompletedTask;
+    }
 
     [Fact]
     public async Task GetReminders_UsesTheLocalDate_TheStoredData_AndTheConfiguredThresholds()

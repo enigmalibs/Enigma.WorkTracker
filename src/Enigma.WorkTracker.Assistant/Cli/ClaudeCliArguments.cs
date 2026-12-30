@@ -5,21 +5,6 @@ using Enigma.WorkTracker.Core.Settings;
 
 namespace Enigma.WorkTracker.Assistant.Cli;
 
-/// <summary>What one turn needs besides its prompt.</summary>
-/// <param name="Model">A model alias; blank = the CLI's own default.</param>
-/// <param name="Resume"><see langword="false"/> for the first turn of a session (<c>--session-id</c>), else <c>--resume</c>.</param>
-/// <param name="McpConfigPath">The MCP configuration file of the in-process server; <see langword="null"/> = no tools.</param>
-/// <param name="FileAccess">What the turn may do with files.</param>
-/// <param name="AppDirectory">The application's home folder; required unless <paramref name="FileAccess"/> is <see cref="AssistantFileAccess.None"/>.</param>
-public sealed record ClaudeTurnOptions(
-    string SystemPrompt,
-    string? Model,
-    Guid SessionId,
-    bool Resume,
-    string? McpConfigPath,
-    AssistantFileAccess FileAccess = AssistantFileAccess.None,
-    string? AppDirectory = null);
-
 /// <summary>The command line of one headless Claude Code turn.</summary>
 public static class ClaudeCliArguments
 {
@@ -40,10 +25,17 @@ public static class ClaudeCliArguments
     public static readonly IReadOnlyList<string> ProtectedAppPaths = ["data/**", "logs/**", "assistant/**", "settings.json*"];
 
     /// <summary>
+    /// The parts of the home folder that <see cref="AssistantFileAccess.AppDirectory"/> may not even read: the
+    /// settings file holds the API key, which is plain text wherever the system offers no encryption.
+    /// </summary>
+    public static readonly IReadOnlyList<string> UnreadableAppPaths = ["settings.json*"];
+
+    /// <summary>
     /// Headless, streamed as JSON lines, with none of the user's settings, skills or other MCP servers, and
     /// the in-process server's tools pre-approved. The built-in tools depend on
     /// <see cref="ClaudeTurnOptions.FileAccess"/>: none; files confined to the home folder; or Claude Code's
-    /// tools with every permission check bypassed. Never <c>--bare</c>: it disables the subscription login.
+    /// tools with every permission check bypassed. Never <c>--bare</c>: it disables the subscription login,
+    /// and the same command line serves both sign-ins.
     /// </summary>
     public static IReadOnlyList<string> Build(ClaudeTurnOptions options)
     {
@@ -122,6 +114,11 @@ public static class ClaudeCliArguments
                     {
                         arguments.Add($"{tool}({rulesRoot}/{protectedPath})");
                     }
+                }
+
+                foreach (string unreadablePath in UnreadableAppPaths)
+                {
+                    arguments.Add($"Read({rulesRoot}/{unreadablePath})");
                 }
 
                 break;

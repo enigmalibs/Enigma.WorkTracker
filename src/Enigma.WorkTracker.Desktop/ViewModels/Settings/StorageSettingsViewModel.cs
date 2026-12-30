@@ -2,10 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Avalonia.Platform.Storage;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Enigma.Avalonia.Desktop.Services;
 using Enigma.WorkTracker.Core.Diagnostics;
 using Enigma.WorkTracker.Core.Settings;
 using Enigma.WorkTracker.Core.Storage;
@@ -13,30 +11,24 @@ using Enigma.WorkTracker.Desktop.Services;
 
 namespace Enigma.WorkTracker.Desktop.ViewModels.Settings;
 
-/// <summary>One entry of the provider list, with the connection-string example shown as a watermark.</summary>
-public sealed record StorageProviderOption(StorageProviderKind Kind, string Label, string Watermark)
-{
-    public override string ToString() => Label;
-}
-
 /// <summary>
 /// The Storage section of the Settings page: choose, test and apply a storage for the next start. The saved
 /// connection string never travels back to the view: the box holds only what the user types.
 /// </summary>
-public sealed class StorageSettingsViewModel : ObservableObject
+public sealed class StorageSettingsViewModel : ObservableObject, ISettingsSection
 {
     private const string EnterConnectionString = "Enter a connection string.";
 
     private readonly StorageSwitchService _storage;
-    private readonly IFolderDialogService _folders;
-    private readonly IFileDialogService _files;
+    private readonly IPathPicker _picker;
+    private readonly IAppRestarter _restarter;
     private readonly IUserFeedback _feedback;
 
-    public StorageSettingsViewModel(StorageSwitchService storage, IFolderDialogService folders, IFileDialogService files, IUserFeedback feedback)
+    public StorageSettingsViewModel(StorageSwitchService storage, IPathPicker picker, IAppRestarter restarter, IUserFeedback feedback)
     {
         _storage = storage;
-        _folders = folders;
-        _files = files;
+        _picker = picker;
+        _restarter = restarter;
         _feedback = feedback;
 
         BrowseJsonDirectoryCommand = new AsyncRelayCommand(OnBrowseJsonDirectoryAsync);
@@ -55,7 +47,7 @@ public sealed class StorageSettingsViewModel : ObservableObject
         new(StorageProviderKind.Json, "JSON files", string.Empty),
         new(StorageProviderKind.Sqlite, "SQLite", WorkTrackerStoreFactory.DefaultSqliteConnectionString),
         new(StorageProviderKind.PostgreSql, "PostgreSQL", "Host=localhost;Database=worktracker;Username=me;Password=…"),
-        new(StorageProviderKind.SqlServer, "SQL Server", "Server=localhost;Database=worktracker;Trusted_Connection=True;TrustServerCertificate=True"),
+        new(StorageProviderKind.SqlServer, "SQL Server", "Server=localhost;Database=worktracker;Trusted_Connection=True"),
         new(StorageProviderKind.MySql, "MySQL / MariaDB", "Server=localhost;Database=worktracker;User ID=me;Password=…"),
     ];
 
@@ -90,6 +82,7 @@ public sealed class StorageSettingsViewModel : ObservableObject
     {
         _ when IsSavedProvider => "Leave empty to keep the saved connection string.",
         StorageProviderKind.Sqlite => "Leave empty to use worktracker.db in the application's data folder.",
+        StorageProviderKind.SqlServer => "The database must exist. WorkTracker creates its tables. Only for a test server on this computer, add TrustServerCertificate=True if its certificate is refused: it turns the check of the server's identity off.",
         _ => "The database must exist. WorkTracker creates its tables.",
     };
 
@@ -152,8 +145,7 @@ public sealed class StorageSettingsViewModel : ObservableObject
 
     private async Task OnBrowseJsonDirectoryAsync()
     {
-        IEnumerable<string> folders = await _folders.ShowOpenFolderDialogAsync(title: "Choose the data folder");
-        if (folders.FirstOrDefault() is { } folder)
+        if (await _picker.PickDataFolderAsync() is { } folder)
         {
             JsonDirectory = folder;
         }
@@ -161,13 +153,7 @@ public sealed class StorageSettingsViewModel : ObservableObject
 
     private async Task OnBrowseSqliteFileAsync()
     {
-        string? path = await _files.ShowSaveFileDialogAsync(
-            title: "Choose the SQLite database",
-            suggestedFileName: "worktracker",
-            defaultExtension: "db",
-            showOverwritePrompt: false,
-            fileTypeChoices: [new FilePickerFileType("SQLite database") { Patterns = ["*.db"] }]);
-        if (path is not null)
+        if (await _picker.PickSqliteFileAsync() is { } path)
         {
             ConnectionString = $"Data Source={path}";
         }
@@ -189,7 +175,7 @@ public sealed class StorageSettingsViewModel : ObservableObject
         }
         catch (Exception exception)
         {
-            _feedback.Error($"The storage test failed: {exception.Message}", exception);
+            _feedback.Error("The storage test failed", exception);
         }
         finally
         {
@@ -212,7 +198,7 @@ public sealed class StorageSettingsViewModel : ObservableObject
         }
         catch (Exception exception)
         {
-            _feedback.Error($"The storage could not be changed: {exception.Message}", exception);
+            _feedback.Error("The storage could not be changed", exception);
             return;
         }
         finally
@@ -226,11 +212,11 @@ public sealed class StorageSettingsViewModel : ObservableObject
         {
             try
             {
-                AppRestart.Restart();
+                _restarter.Restart();
             }
             catch (Exception exception)
             {
-                _feedback.Error($"{ProductInformation.DisplayName} could not restart itself: {exception.Message}", exception);
+                _feedback.Error($"{ProductInformation.DisplayName} could not restart itself", exception, "Start it again by hand.");
             }
         }
     }

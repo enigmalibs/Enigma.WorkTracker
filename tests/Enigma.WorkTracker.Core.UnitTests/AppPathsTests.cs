@@ -91,4 +91,64 @@ public sealed class AppPathsTests
             Environment.SetEnvironmentVariable(AppPaths.HomeEnvironmentVariable, previous);
         }
     }
+
+    [Fact]
+    public void EnsureCreated_OpensNewFolders_ToTheOwnerOnly()
+    {
+        Assert.SkipWhen(OperatingSystem.IsWindows(), "Windows has no Unix file modes.");
+        string root = Path.Combine(Path.GetTempPath(), "worktracker-paths-" + Guid.NewGuid().ToString("N"));
+        AppPaths paths = new(root);
+        try
+        {
+            paths.EnsureCreated();
+
+            Assert.All(
+                [paths.RootDirectory, paths.DefaultDataDirectory, paths.AssistantDirectory, paths.FilesDirectory, paths.LogsDirectory],
+                directory => Assert.Equal(OwnerFolder, ModeOf(directory)));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Theory]
+    [InlineData(true, OwnerFolder)]
+    [InlineData(false, SharedFolder)]
+    public void EnsureCreated_ClosesAnExistingHome_OnlyWhenTheApplicationChoseIt(bool isDefaultRoot, UnixFileMode expected)
+    {
+        Assert.SkipWhen(OperatingSystem.IsWindows(), "Windows has no Unix file modes.");
+        string root = Path.Combine(Path.GetTempPath(), "worktracker-paths-" + Guid.NewGuid().ToString("N"));
+        AppPaths paths = new(root, isDefaultRoot);
+        try
+        {
+            CreateShared(paths.RootDirectory);
+            CreateShared(paths.DefaultDataDirectory);
+
+            paths.EnsureCreated();
+
+            Assert.Equal(expected, ModeOf(paths.RootDirectory));
+            Assert.Equal(expected, ModeOf(paths.DefaultDataDirectory));
+            Assert.Equal(OwnerFolder, ModeOf(paths.LogsDirectory));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    private const UnixFileMode OwnerFolder = UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute;
+
+    private const UnixFileMode SharedFolder = OwnerFolder | UnixFileMode.GroupRead | UnixFileMode.GroupExecute | UnixFileMode.OtherRead | UnixFileMode.OtherExecute;
+
+    private static UnixFileMode ModeOf(string path) => OperatingSystem.IsWindows() ? UnixFileMode.None : File.GetUnixFileMode(path);
+
+    private static void CreateShared(string path)
+    {
+        Directory.CreateDirectory(path);
+        if (!OperatingSystem.IsWindows())
+        {
+            File.SetUnixFileMode(path, SharedFolder);
+        }
+    }
 }

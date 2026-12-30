@@ -139,6 +139,8 @@ public sealed class JsonWorkTrackerStoreTests : WorkTrackerStoreContractTests, I
         await Assert.ThrowsAsync<StorageException>(() => store.Projects.InsertAsync(MinimalProject() with { Name = "Lost" }, Ct));
         await Assert.ThrowsAsync<StorageException>(() => store.Projects.UpdateAsync(kept with { Name = "Renamed" }, Ct));
         await Assert.ThrowsAsync<StorageException>(() => store.Projects.DeleteAsync(kept.Id, Ct));
+        await Assert.ThrowsAsync<StorageException>(() => store.Projects.SaveManyAsync([kept with { Name = "Renamed" }, MinimalProject()], Ct));
+        await Assert.ThrowsAsync<StorageException>(() => store.Projects.DeleteManyAsync([kept.Id], Ct));
 
         Assert.Equal([kept], await store.Projects.GetAllAsync(Ct));
     }

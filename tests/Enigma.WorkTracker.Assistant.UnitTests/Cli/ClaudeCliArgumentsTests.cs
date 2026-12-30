@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using Enigma.WorkTracker.Assistant.Cli;
 using Enigma.WorkTracker.Core.Settings;
 using Xunit;
@@ -89,6 +90,7 @@ public sealed class ClaudeCliArgumentsTests
                 "Write(//c/Users/me/AppData/Roaming/Enigma.WorkTracker/logs/**)",
                 "Write(//c/Users/me/AppData/Roaming/Enigma.WorkTracker/assistant/**)",
                 "Write(//c/Users/me/AppData/Roaming/Enigma.WorkTracker/settings.json*)",
+                "Read(//c/Users/me/AppData/Roaming/Enigma.WorkTracker/settings.json*)",
                 "--disable-slash-commands", "--setting-sources", "", "--strict-mcp-config",
                 "--permission-prompts", "none", "--system-prompt", "Be helpful.",
                 "--mcp-config", "mcp.json", "--allowedTools", "mcp__worktracker",
@@ -96,6 +98,28 @@ public sealed class ClaudeCliArgumentsTests
             ],
             arguments);
         Assert.DoesNotContain("--dangerously-skip-permissions", arguments);
+    }
+
+    [Fact]
+    public void AppDirectory_MayNotReadTheSettingsFile_WhichHoldsTheApiKey()
+    {
+        string home = Path.Combine(Path.GetTempPath(), "worktracker-home");
+
+        List<string> arguments = [.. ClaudeCliArguments.Build(new ClaudeTurnOptions("x", null, Session, Resume: false, McpConfigPath: null, AssistantFileAccess.AppDirectory, home))];
+
+        string rule = $"Read({ClaudeCliArguments.ToRulePath(Path.GetFullPath(home))}/settings.json*)";
+        Assert.InRange(arguments.IndexOf(rule), arguments.IndexOf("--disallowedTools") + 1, arguments.IndexOf("--disable-slash-commands") - 1);
+        Assert.Single(arguments, argument => argument.StartsWith("Read(", StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData(AssistantFileAccess.None)]
+    [InlineData(AssistantFileAccess.Unlimited)]
+    public void TheOtherLevels_CarryNoReadRule(AssistantFileAccess access)
+    {
+        IReadOnlyList<string> arguments = ClaudeCliArguments.Build(new ClaudeTurnOptions("x", null, Session, Resume: false, McpConfigPath: null, access, Path.GetTempPath()));
+
+        Assert.DoesNotContain(arguments, argument => argument.StartsWith("Read(", StringComparison.Ordinal));
     }
 
     [Fact]

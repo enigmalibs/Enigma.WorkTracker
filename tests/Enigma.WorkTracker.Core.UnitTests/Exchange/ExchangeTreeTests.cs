@@ -12,23 +12,24 @@ public sealed class ExchangeTreeTests
     private readonly WorkspaceData _sample = SampleWorkspace.Create();
 
     // The sample: ERP → Migration (1 task, 2 follow-ups), Training (1 task, 1 follow-up); Legacy → Archive (1 task).
-    private ExchangeNode Erp(ExchangeTree tree) => tree.Roots[0];
+    private ExchangeProjectNode Erp(ExchangeTree tree) => tree.Roots[0];
 
-    private ExchangeNode Migration(ExchangeTree tree) => Erp(tree).Children[0];
+    private ExchangeTopicNode Migration(ExchangeTree tree) => Topic(tree, 0);
 
-    private ExchangeNode Training(ExchangeTree tree) => Erp(tree).Children[1];
+    private ExchangeTopicNode Training(ExchangeTree tree) => Topic(tree, 1);
+
+    private ExchangeTopicNode Topic(ExchangeTree tree, int index) => Assert.IsType<ExchangeTopicNode>(Erp(tree).Children[index]);
 
     [Fact]
     public void Build_HasTheShape_ProjectTopicGroupItem()
     {
         ExchangeTree tree = ExchangeTree.Build(_sample);
 
-        Assert.Equal(["ERP", "Legacy"], tree.Roots.Select(n => n.Project!.Name));
-        Assert.All(tree.Roots, n => Assert.Equal(ExchangeNodeKind.Project, n.Kind));
-        Assert.Equal(["Migration", "Training"], Erp(tree).Children.Select(n => n.Topic!.Name));
-        Assert.Equal([ExchangeNodeKind.TaskGroup, ExchangeNodeKind.FollowUpGroup], Migration(tree).Children.Select(n => n.Kind));
-        Assert.Equal(["Write the report"], Migration(tree).Children[0].Children.Select(n => n.TaskItem!.Title));
-        Assert.Equal(["Call", "Mail"], Migration(tree).Children[1].Children.Select(n => n.FollowUp!.Title));
+        Assert.Equal(["ERP", "Legacy"], tree.Roots.Select(n => n.Project.Name));
+        Assert.Equal(["Migration", "Training"], Erp(tree).Children.Cast<ExchangeTopicNode>().Select(n => n.Topic.Name));
+        Assert.Collection(Migration(tree).Children, n => Assert.IsType<ExchangeTaskGroupNode>(n), n => Assert.IsType<ExchangeFollowUpGroupNode>(n));
+        Assert.Equal(["Write the report"], Migration(tree).Children[0].Children.Cast<ExchangeTaskNode>().Select(n => n.TaskItem.Title));
+        Assert.Equal(["Call", "Mail"], Migration(tree).Children[1].Children.Cast<ExchangeFollowUpNode>().Select(n => n.FollowUp.Title));
         Assert.Same(Migration(tree), Migration(tree).Children[0].Parent);
         Assert.Null(Erp(tree).Parent);
     }
@@ -39,7 +40,7 @@ public sealed class ExchangeTreeTests
         ExchangeTree tree = ExchangeTree.Build(_sample);
 
         ExchangeNode archive = Assert.Single(tree.Roots[1].Children);
-        Assert.Equal([ExchangeNodeKind.TaskGroup], archive.Children.Select(n => n.Kind));
+        Assert.IsType<ExchangeTaskGroupNode>(Assert.Single(archive.Children));
     }
 
     [Fact]
@@ -47,8 +48,8 @@ public sealed class ExchangeTreeTests
     {
         ExchangeTree tree = ExchangeTree.Build(_sample);
 
-        Assert.True(tree.Roots[1].Project!.IsArchived);
-        Assert.True(Training(tree).Topic!.IsArchived);
+        Assert.True(tree.Roots[1].Project.IsArchived);
+        Assert.True(Training(tree).Topic.IsArchived);
     }
 
     [Fact]
@@ -67,9 +68,9 @@ public sealed class ExchangeTreeTests
 
         ExchangeTree tree = ExchangeTree.Build(data);
 
-        ExchangeNode topic = Erp(tree).Children.Single(n => n.Topic!.Id == migration);
-        Assert.Equal(["beta", "Gamma", "Alpha", "Write the report"], topic.Children[0].Children.Select(n => n.TaskItem!.Title));
-        Assert.Equal(["Call", "Same day, created later", "Mail"], topic.Children[1].Children.Select(n => n.FollowUp!.Title));
+        ExchangeTopicNode topic = Erp(tree).Children.Cast<ExchangeTopicNode>().Single(n => n.Topic.Id == migration);
+        Assert.Equal(["beta", "Gamma", "Alpha", "Write the report"], topic.Children[0].Children.Cast<ExchangeTaskNode>().Select(n => n.TaskItem.Title));
+        Assert.Equal(["Call", "Same day, created later", "Mail"], topic.Children[1].Children.Cast<ExchangeFollowUpNode>().Select(n => n.FollowUp.Title));
     }
 
     [Fact]

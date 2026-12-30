@@ -15,10 +15,10 @@ namespace Enigma.WorkTracker.Desktop.ViewModels.Settings;
 /// What the assistant may do with files. A change is saved at once and used from the next message; choosing
 /// unlimited access asks for a confirmation first, and a refusal keeps the previous level.
 /// </summary>
-public sealed class AssistantFileAccessSettingsViewModel : ObservableObject
+public sealed class AssistantFileAccessSettingsViewModel : ObservableObject, ISettingsSection
 {
     internal const string UnlimitedTitle = "Turn on unlimited file access";
-    internal const string UnlimitedMessage = "The assistant will be able to run any command and read, change or delete any file your Windows account can, without asking. Text in your notes or in files could steer it. Use it only when you need it.";
+    internal const string UnlimitedMessage = "The assistant will be able to run any command and read, change or delete any file your account can, without asking. Text in your notes or in files could steer it. Use it only when you need it.";
 
     private readonly IAppSettingsStore _settings;
     private readonly IUserFeedback _feedback;
@@ -66,9 +66,10 @@ public sealed class AssistantFileAccessSettingsViewModel : ObservableObject
                 return;
             }
 
-            _ = value.Value == AssistantFileAccess.Unlimited
+            Task change = value.Value == AssistantFileAccess.Unlimited
                 ? ConfirmUnlimitedAsync(previous)
                 : SaveAsync(value.Value);
+            change.Observe(_feedback, "The assistant settings could not be saved");
         }
     }
 
@@ -112,14 +113,7 @@ public sealed class AssistantFileAccessSettingsViewModel : ObservableObject
             return;
         }
 
-        try
-        {
-            await _settings.SaveAsync(_settings.Current with { Assistant = current with { FileAccess = access } });
-        }
-        catch (Exception exception)
-        {
-            _feedback.Error($"The assistant settings could not be saved: {exception.Message}", exception);
-        }
+        await _settings.SaveAsync(_settings.Current with { Assistant = current with { FileAccess = access } });
     }
 
     private void OnOpenFilesFolder()
@@ -130,7 +124,7 @@ public sealed class AssistantFileAccessSettingsViewModel : ObservableObject
         }
         catch (Exception exception)
         {
-            _feedback.Error($"The folder could not be opened: {exception.Message}", exception);
+            _feedback.Error("The folder could not be opened", exception);
         }
     }
 }

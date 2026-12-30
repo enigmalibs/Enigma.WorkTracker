@@ -13,7 +13,7 @@ using Enigma.WorkTracker.Desktop.Presentation;
 namespace Enigma.WorkTracker.Desktop.ViewModels.Tasks;
 
 /// <summary>The form of the task editor page: one task's values, validated as they are typed.</summary>
-public sealed class TaskEditorViewModel : ObservableValidator
+public sealed class TaskEditorViewModel : ObservableValidator, IEditorForm
 {
     private const int MaxTagSuggestions = 12;
 
@@ -32,7 +32,7 @@ public sealed class TaskEditorViewModel : ObservableValidator
     }
 
     [Required(ErrorMessage = "The title is required.")]
-    [MaxLength(200, ErrorMessage = "The title must be at most 200 characters.")]
+    [MaxLength(DomainLimits.TitleMaxLength, ErrorMessage = "The title must be at most {1:N0} characters.")]
     public string Title
     {
         get;

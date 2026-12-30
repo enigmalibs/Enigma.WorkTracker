@@ -12,6 +12,9 @@ public sealed class ClaudeCliLocatorTests
     private const string Profile = @"C:\Users\me";
     private static readonly string ProfileExe = System.IO.Path.Combine(Profile, ".local", "bin", "claude.exe");
 
+    /// <summary>The name the locator builds for a directory, whose separator is the running system's.</summary>
+    private static string ExeIn(string directory) => System.IO.Path.Combine(directory, "claude.exe");
+
     private static ClaudeCliLocator Create(string? configured, string? path, params string[] existing)
     {
         HashSet<string> files = new(existing, StringComparer.OrdinalIgnoreCase);
@@ -22,7 +25,7 @@ public sealed class ClaudeCliLocatorTests
     [Fact]
     public void ConfiguredPath_Wins_WhenTheFileExists()
     {
-        ClaudeCliLocator locator = Create(@"D:\tools\claude.exe", @"C:\bin", @"D:\tools\claude.exe", @"C:\bin\claude.exe", ProfileExe);
+        ClaudeCliLocator locator = Create(@"D:\tools\claude.exe", @"C:\bin", @"D:\tools\claude.exe", ExeIn(@"C:\bin"), ProfileExe);
 
         Assert.Equal(@"D:\tools\claude.exe", locator.Locate());
     }
@@ -30,15 +33,15 @@ public sealed class ClaudeCliLocatorTests
     [Fact]
     public void ConfiguredPath_ThatDoesNotExist_FallsBackToPath()
     {
-        Assert.Equal(System.IO.Path.Combine(@"C:\bin", "claude.exe"), Create(@"D:\missing\claude.exe", @"C:\bin", @"C:\bin\claude.exe").Locate());
+        Assert.Equal(ExeIn(@"C:\bin"), Create(@"D:\missing\claude.exe", @"C:\bin", ExeIn(@"C:\bin")).Locate());
     }
 
     [Fact]
     public void Path_IsSearchedInOrder()
     {
-        ClaudeCliLocator locator = Create(null, @"C:\first;""C:\second"";;C:\third", @"C:\second\claude.exe", @"C:\third\claude.exe", ProfileExe);
+        ClaudeCliLocator locator = Create(null, @"C:\first;""C:\second"";;C:\third", ExeIn(@"C:\second"), ExeIn(@"C:\third"), ProfileExe);
 
-        Assert.Equal(System.IO.Path.Combine(@"C:\second", "claude.exe"), locator.Locate());
+        Assert.Equal(ExeIn(@"C:\second"), locator.Locate());
     }
 
     [Fact]

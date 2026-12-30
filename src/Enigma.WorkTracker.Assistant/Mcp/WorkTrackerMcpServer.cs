@@ -21,16 +21,6 @@ using ModelContextProtocol.AspNetCore;
 
 namespace Enigma.WorkTracker.Assistant.Mcp;
 
-/// <summary>Where Claude Code reaches the in-process MCP server.</summary>
-public interface IAssistantEndpoint
-{
-    /// <summary>The MCP endpoint; <see langword="null"/> until started, after a failed start and once stopped.</summary>
-    Uri? Endpoint { get; }
-
-    /// <summary>The <c>--mcp-config</c> file naming the endpoint and its token; <see langword="null"/> like <see cref="Endpoint"/>.</summary>
-    string? McpConfigPath { get; }
-}
-
 /// <summary>
 /// Serves <see cref="WorkTrackerMcpTools"/> over Streamable HTTP (stateless) on <c>127.0.0.1</c> and a random
 /// port, behind a bearer token that is new at every start and a <c>Host</c> check against DNS rebinding.
@@ -107,9 +97,14 @@ public sealed partial class WorkTrackerMcpServer : IHostedService, IAssistantEnd
             port = new Uri(app.Urls.First()).Port;
             Uri endpoint = new($"http://127.0.0.1:{port}{McpPath}");
 
-            Directory.CreateDirectory(_paths.AssistantDirectory);
+            // The file holds the token that opens the user's data: nobody else may read it, not even briefly.
+            OwnerOnly.CreateDirectory(_paths.AssistantDirectory);
             string configPath = Path.Combine(_paths.AssistantDirectory, ConfigFileName);
-            await File.WriteAllBytesAsync(configPath, BuildConfig(endpoint, token), cancellationToken).ConfigureAwait(false);
+            FileStream config = OwnerOnly.CreateFile(configPath);
+            await using (config.ConfigureAwait(false))
+            {
+                await config.WriteAsync(BuildConfig(endpoint, token), cancellationToken).ConfigureAwait(false);
+            }
 
             _app = app;
             Endpoint = endpoint;

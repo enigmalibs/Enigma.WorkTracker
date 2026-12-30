@@ -5,23 +5,9 @@ using Enigma.WorkTracker.Core.Domain;
 
 namespace Enigma.WorkTracker.Core.Services;
 
-/// <summary>Field limits and normalization shared by the services.</summary>
+/// <summary>Checks and normalization shared by the services and the import; the limits are in <see cref="DomainLimits"/>.</summary>
 internal static class DomainRules
 {
-    public const int NameMaxLength = 100;
-    public const int TitleMaxLength = 200;
-    public const int DescriptionMaxLength = 20_000;
-    public const int RequesterMaxLength = 200;
-    public const int FollowUpDescriptionMaxLength = 500_000;
-    public const int TagMaxLength = 40;
-    public const int MaxTagsPerTask = 20;
-
-    /// <summary>The earliest year a follow-up's date may have.</summary>
-    public const int MinFollowUpYear = 1900;
-
-    /// <summary>The latest year a follow-up's date may have.</summary>
-    public const int MaxFollowUpYear = 2200;
-
     /// <summary>Trims the value; an empty result becomes <see langword="null"/>.</summary>
     public static string? TrimToNull(string? value)
     {
@@ -52,8 +38,8 @@ internal static class DomainRules
 
     /// <summary>
     /// Trims and lower-cases each tag, drops empty entries and duplicates (the first one stays) and keeps
-    /// the order given. A tag with a comma or longer than <see cref="TagMaxLength"/>, and more than
-    /// <see cref="MaxTagsPerTask"/> tags, are reported in <paramref name="errors"/>; nothing is thrown.
+    /// the order given. A tag with a comma or longer than <see cref="DomainLimits.TagMaxLength"/>, and more than
+    /// <see cref="DomainLimits.MaxTagsPerTask"/> tags, are reported in <paramref name="errors"/>; nothing is thrown.
     /// </summary>
     public static IReadOnlyList<string> NormalizeTags(IEnumerable<string>? tags, List<string> errors)
     {
@@ -78,18 +64,18 @@ internal static class DomainRules
                 continue;
             }
 
-            if (value.Length > TagMaxLength)
+            if (value.Length > DomainLimits.TagMaxLength)
             {
-                errors.Add(string.Create(CultureInfo.InvariantCulture, $"The tag \"{value}\" must be at most {TagMaxLength} characters."));
+                errors.Add(string.Create(CultureInfo.InvariantCulture, $"The tag \"{value}\" must be at most {DomainLimits.TagMaxLength} characters."));
                 continue;
             }
 
             normalized.Add(value);
         }
 
-        if (normalized.Count > MaxTagsPerTask)
+        if (normalized.Count > DomainLimits.MaxTagsPerTask)
         {
-            errors.Add(string.Create(CultureInfo.InvariantCulture, $"A task has at most {MaxTagsPerTask} tags."));
+            errors.Add(string.Create(CultureInfo.InvariantCulture, $"A task has at most {DomainLimits.MaxTagsPerTask} tags."));
         }
 
         return normalized;

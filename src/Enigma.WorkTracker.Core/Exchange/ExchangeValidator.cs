@@ -84,9 +84,9 @@ internal static class ExchangeValidator
 
             Reporter report = new(errors, "Task", task.Title, task.Id);
             CheckId(report, task.Id, seenIds);
-            report.RequireLength("the title", task.Title, DomainRules.TitleMaxLength, required: true);
-            report.RequireLength("the description", task.Description, DomainRules.DescriptionMaxLength, required: false);
-            report.RequireLength("the requester", task.Requester, DomainRules.RequesterMaxLength, required: false);
+            report.RequireLength("the title", task.Title, DomainLimits.TitleMaxLength, required: true);
+            report.RequireLength("the description", task.Description, DomainLimits.DescriptionMaxLength, required: false);
+            report.RequireLength("the requester", task.Requester, DomainLimits.RequesterMaxLength, required: false);
             CheckDefined(report, task.Status, "status");
             CheckDefined(report, task.Priority, "priority");
             CheckDefined(report, task.Kind, "kind");
@@ -111,11 +111,11 @@ internal static class ExchangeValidator
 
             Reporter report = new(errors, "Follow-up", followUp.Title, followUp.Id);
             CheckId(report, followUp.Id, seenIds);
-            report.RequireLength("the title", followUp.Title, DomainRules.TitleMaxLength, required: true);
-            report.RequireLength("the description", followUp.Description, DomainRules.FollowUpDescriptionMaxLength, required: false);
+            report.RequireLength("the title", followUp.Title, DomainLimits.TitleMaxLength, required: true);
+            report.RequireLength("the description", followUp.Description, DomainLimits.FollowUpDescriptionMaxLength, required: false);
             CheckDefined(report, followUp.Precision, "precision");
             CheckDefined(report, followUp.Kind, "kind");
-            if (followUp.OccurredAt.Year is < DomainRules.MinFollowUpYear or > DomainRules.MaxFollowUpYear)
+            if (followUp.OccurredAt.Year is < DomainLimits.MinFollowUpYear or > DomainLimits.MaxFollowUpYear)
             {
                 report.Add("the date is out of range.");
             }
@@ -143,8 +143,8 @@ internal static class ExchangeValidator
 
     private static void CheckName(Reporter report, string? name, string? description)
     {
-        report.RequireLength("the name", name, DomainRules.NameMaxLength, required: true);
-        report.RequireLength("the description", description, DomainRules.DescriptionMaxLength, required: false);
+        report.RequireLength("the name", name, DomainLimits.NameMaxLength, required: true);
+        report.RequireLength("the description", description, DomainLimits.DescriptionMaxLength, required: false);
     }
 
     private static void CheckDefined<TEnum>(Reporter report, TEnum value, string label)

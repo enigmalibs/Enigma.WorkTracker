@@ -8,36 +8,6 @@ using Enigma.WorkTracker.Core.Storage;
 
 namespace Enigma.WorkTracker.Core.Services;
 
-/// <summary>Reads, validates and changes tasks.</summary>
-public interface ITaskService
-{
-    /// <summary>
-    /// The tasks <paramref name="query"/> selects (a null query is <c>new TaskQuery()</c>): open before closed, then
-    /// by due date (none last), priority from urgent to low, and title.
-    /// </summary>
-    Task<IReadOnlyList<TaskItem>> GetAllAsync(TaskQuery? query = null, CancellationToken cancellationToken = default);
-
-    Task<TaskItem?> GetAsync(Guid id, CancellationToken cancellationToken = default);
-
-    Task<TaskItem> CreateAsync(TaskDraft draft, CancellationToken cancellationToken = default);
-
-    /// <summary>Replaces the editable fields; another <see cref="TaskDraft.TopicId"/> moves the task.</summary>
-    Task<TaskItem> UpdateAsync(Guid id, TaskDraft draft, CancellationToken cancellationToken = default);
-
-    Task<TaskItem> SetStatusAsync(Guid id, TaskItemStatus status, CancellationToken cancellationToken = default);
-
-    Task DeleteAsync(Guid id, CancellationToken cancellationToken = default);
-
-    /// <summary>
-    /// Deletes every task of <paramref name="ids"/> that exists; unknown ids and duplicates are ignored.
-    /// Returns how many tasks were deleted.
-    /// </summary>
-    Task<int> DeleteManyAsync(IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken = default);
-
-    /// <summary>Every tag in use, with the number of tasks carrying it, most used first, then by tag.</summary>
-    Task<IReadOnlyList<TagUsage>> GetTagsAsync(CancellationToken cancellationToken = default);
-}
-
 /// <summary>Default <see cref="ITaskService"/>.</summary>
 public sealed class TaskService : ITaskService
 {
@@ -57,20 +27,21 @@ public sealed class TaskService : ITaskService
     public async Task<IReadOnlyList<TaskItem>> GetAllAsync(TaskQuery? query = null, CancellationToken cancellationToken = default)
     {
         query ??= new TaskQuery();
-        IReadOnlyList<TaskItem> tasks = await _store.Tasks.GetAllAsync(cancellationToken).ConfigureAwait(false);
-        IReadOnlyList<Topic> topics = await _store.Topics.GetAllAsync(cancellationToken).ConfigureAwait(false);
-        IReadOnlyList<Project> projects = await _store.Projects.GetAllAsync(cancellationToken).ConfigureAwait(false);
-        TopicIndex index = new(topics, projects);
+        bool includeArchived = query.IncludeArchived || query.TopicId is not null;
+        IReadOnlyList<TaskItem> tasks = query.TopicId is { } parent
+            ? await _store.Tasks.GetByTopicAsync(parent, cancellationToken).ConfigureAwait(false)
+            : await _store.Tasks.GetAllAsync(cancellationToken).ConfigureAwait(false);
+        TopicIndex index = includeArchived && query.ProjectId is null
+            ? TopicIndex.Empty
+            : await TopicIndex.ReadAsync(_store, cancellationToken).ConfigureAwait(false);
 
         string? tag = DomainRules.TrimToNull(query.Tag)?.ToLowerInvariant();
         string? search = DomainRules.TrimToNull(query.Search);
         bool includeClosed = query.IncludeClosed || query.Status is not null;
-        bool includeArchived = query.IncludeArchived || query.TopicId is not null;
 
         return
         [
             .. tasks
-                .Where(t => query.TopicId is not { } topicId || t.TopicId == topicId)
                 .Where(t => query.ProjectId is not { } projectId || index.ProjectIdOf(t.TopicId) == projectId)
                 .Where(t => query.Status is not { } status || t.Status == status)
                 .Where(t => query.Priority is not { } priority || t.Priority == priority)
@@ -218,27 +189,20 @@ public sealed class TaskService : ITaskService
             return 0;
         }
 
-        List<Guid> deleted = [];
+        IReadOnlySet<Guid> deleted;
         await _writeLock.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
-            foreach (Guid id in ids.Distinct())
-            {
-                if (await _store.Tasks.DeleteAsync(id, cancellationToken).ConfigureAwait(false))
-                {
-                    deleted.Add(id);
-                }
-            }
+            deleted = await _store.Tasks.DeleteManyAsync(ids, cancellationToken).ConfigureAwait(false);
         }
         finally
         {
             _writeLock.Release();
+        }
 
-            // Also after a storage failure: the tasks deleted before it are gone and the lists must follow.
-            foreach (Guid id in deleted)
-            {
-                _notifier.Notify(DataEntityKind.Task, DataChangeKind.Deleted, id);
-            }
+        foreach (Guid id in ids.Distinct().Where(deleted.Contains))
+        {
+            _notifier.Notify(DataEntityKind.Task, DataChangeKind.Deleted, id);
         }
 
         return deleted.Count;
@@ -246,7 +210,7 @@ public sealed class TaskService : ITaskService
 
     public async Task<IReadOnlyList<TagUsage>> GetTagsAsync(CancellationToken cancellationToken = default)
     {
-        IReadOnlyList<TaskItem> tasks = await _store.Tasks.GetAllAsync(cancellationToken).ConfigureAwait(false);
+        IReadOnlyList<TaskItem> tasks = await _store.Tasks.GetWithoutDescriptionAsync(includeClosed: true, cancellationToken).ConfigureAwait(false);
         return
         [
             .. tasks
@@ -298,9 +262,9 @@ public sealed class TaskService : ITaskService
             Tags = DomainRules.NormalizeTags(draft.Tags, errors),
         };
 
-        DomainRules.RequireLength(errors, "The title", clean.Title, DomainRules.TitleMaxLength, required: true);
-        DomainRules.RequireLength(errors, "The description", clean.Description, DomainRules.DescriptionMaxLength, required: false);
-        DomainRules.RequireLength(errors, "The requester", clean.Requester, DomainRules.RequesterMaxLength, required: false);
+        DomainRules.RequireLength(errors, "The title", clean.Title, DomainLimits.TitleMaxLength, required: true);
+        DomainRules.RequireLength(errors, "The description", clean.Description, DomainLimits.DescriptionMaxLength, required: false);
+        DomainRules.RequireLength(errors, "The requester", clean.Requester, DomainLimits.RequesterMaxLength, required: false);
         if (!Enum.IsDefined(clean.Status))
         {
             errors.Add("The status is not valid.");

@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
-using System.Globalization;
+using System.Threading;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -11,6 +11,7 @@ using Enigma.WorkTracker.Core.Domain;
 using Enigma.WorkTracker.Core.Services;
 using Enigma.WorkTracker.Core.Storage;
 using Enigma.WorkTracker.Desktop.Navigation;
+using Enigma.WorkTracker.Desktop.Presentation;
 using Enigma.WorkTracker.Desktop.Services;
 using Enigma.WorkTracker.Desktop.ViewModels.Tasks;
 
@@ -115,7 +116,7 @@ public sealed class TopicTasksViewModel : ObservableObject
     public AsyncRelayCommand NewTaskCommand { get; }
 
     /// <summary>Lists the tasks of <paramref name="topicId"/>; a newer load started meanwhile wins.</summary>
-    public async Task LoadAsync(Guid topicId)
+    public async Task LoadAsync(Guid topicId, CancellationToken cancellationToken = default)
     {
         int version = ++_loadVersion;
         if (TopicId != topicId)
@@ -127,11 +128,11 @@ public sealed class TopicTasksViewModel : ObservableObject
         IReadOnlyList<TaskItem> tasks;
         try
         {
-            tasks = await _tasks.GetAllAsync(new TaskQuery { TopicId = topicId, IncludeClosed = true });
+            tasks = await _tasks.GetAllAsync(new TaskQuery { TopicId = topicId, IncludeClosed = true }, cancellationToken);
         }
         catch (StorageException exception)
         {
-            _feedback.Error($"The tasks could not be loaded: {exception.Message}", exception);
+            _feedback.Error("The tasks could not be loaded", exception);
             return;
         }
 
@@ -176,7 +177,7 @@ public sealed class TopicTasksViewModel : ObservableObject
         }
         catch (Exception exception) when (exception is DomainValidationException or KeyNotFoundException or StorageException)
         {
-            _feedback.Error($"The status could not be changed: {exception.Message}", exception);
+            _feedback.Error("The status could not be changed", exception);
         }
     }
 
@@ -193,7 +194,7 @@ public sealed class TopicTasksViewModel : ObservableObject
         }
         catch (Exception exception) when (exception is KeyNotFoundException or StorageException)
         {
-            _feedback.Error($"The task could not be deleted: {exception.Message}", exception);
+            _feedback.Error("The task could not be deleted", exception);
         }
     }
 
@@ -204,7 +205,7 @@ public sealed class TopicTasksViewModel : ObservableObject
     private void UpdateCounts()
     {
         int count = TasksView.View?.Count ?? 0;
-        CountText = count == 1 ? "1 task" : string.Create(CultureInfo.CurrentCulture, $"{count} tasks");
+        CountText = Quantity.Of(count, "task");
         IsEmpty = count == 0;
     }
 

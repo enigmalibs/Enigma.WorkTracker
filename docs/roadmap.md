@@ -147,3 +147,4 @@
 | - PHASE01        | Split the Core files                     | DONE   | (in CODE-REVIEW-C717.md)      |
 | - PHASE02        | Split the Assistant files                | DONE   | (in CODE-REVIEW-C717.md)      |
 | - PHASE03        | Split the Desktop files                  | DONE   | (in CODE-REVIEW-C717.md)      |
+| FEATURE-EDA0     | Release 2.2.0                            | DONE   | docs/plan/FEATURE-EDA0.md     |

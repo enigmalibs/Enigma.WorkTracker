@@ -2,11 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Avalonia.Platform.Storage;
-using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Enigma.Avalonia.Desktop.Services;
 using Enigma.WorkTracker.Assistant.Cli;
 using Enigma.WorkTracker.Core.Diagnostics;
 using Enigma.WorkTracker.Core.Settings;
@@ -16,29 +13,31 @@ using Enigma.WorkTracker.Desktop.Services;
 namespace Enigma.WorkTracker.Desktop.ViewModels.Settings;
 
 /// <summary>
-/// Claude Code's state for the chosen sign-in, the model and the executable. Changes are saved at once and
-/// used from the next message.
+/// Claude Code's state for the chosen sign-in, the model and the executable. Another model is saved at once, a
+/// typed path when its box is left; both are used from the next message.
 /// </summary>
-public sealed class AssistantSettingsViewModel : ObservableObject
+public sealed class AssistantSettingsViewModel : ObservableObject, ISettingsSection
 {
     internal const string NotInstalledText = "Claude Code was not found. Install it, then press Refresh.";
     internal const string SignedOutText = "Claude Code is installed but not signed in. Open a terminal, run \"claude\", then \"/login\" and choose your Claude subscription. Or choose the API key under Assistant sign-in.";
     internal const string OtherLoginText = "Claude Code is signed in with something else than a Claude subscription. Sign in with your subscription, or choose the API key under Assistant sign-in.";
     internal const string ApiKeyReadyText = "Ready: the assistant uses your Anthropic API key.";
 
+    private const string SaveFailed = "The assistant settings could not be saved";
+
     private readonly IClaudeCliStatusService _status;
-    private readonly IAppSettingsStore _settings;
-    private readonly IFileDialogService _files;
+    private readonly UiSettings _settings;
+    private readonly IPathPicker _picker;
     private readonly IUserFeedback _feedback;
     private bool _loading;
     private bool _refreshAgain;
     private (AssistantAuthentication Authentication, string? ApiKey) _signIn;
 
-    public AssistantSettingsViewModel(IClaudeCliStatusService status, IAppSettingsStore settings, IFileDialogService files, IUserFeedback feedback)
+    public AssistantSettingsViewModel(IClaudeCliStatusService status, UiSettings settings, IPathPicker picker, IUserFeedback feedback)
     {
         _status = status;
         _settings = settings;
-        _files = files;
+        _picker = picker;
         _feedback = feedback;
 
         AssistantSettings current = settings.Current.Assistant;
@@ -59,12 +58,13 @@ public sealed class AssistantSettingsViewModel : ObservableObject
         Models = models;
         _loading = true;
         SelectedModel = models.First(option => option.Value == current.Model);
-        ExecutablePath = current.ClaudeExecutablePath ?? string.Empty;
         _loading = false;
+        ExecutablePath = current.ClaudeExecutablePath ?? string.Empty;
 
         RefreshStatusCommand = new AsyncRelayCommand(OnRefreshStatusAsync);
         BrowseCommand = new AsyncRelayCommand(OnBrowseAsync);
         AutoDetectCommand = new AsyncRelayCommand(OnAutoDetectAsync);
+        CommitPathCommand = new RelayCommand(OnCommitPath);
 
         _signIn = (current.Authentication, current.ApiKey);
         settings.Changed += OnSettingsChanged;
@@ -79,24 +79,13 @@ public sealed class AssistantSettingsViewModel : ObservableObject
         {
             if (SetProperty(ref field, value) && !_loading && value is not null)
             {
-                _ = SaveAsync(_settings.Current.Assistant with { Model = value.Value });
+                SaveAsync(_settings.Current.Assistant with { Model = value.Value }).Observe(_feedback, SaveFailed);
             }
         }
     }
 
-    /// <summary>Empty = auto-detect.</summary>
-    public string ExecutablePath
-    {
-        get;
-        set
-        {
-            if (SetProperty(ref field, value) && !_loading)
-            {
-                string trimmed = value.Trim();
-                _ = SaveAsync(_settings.Current.Assistant with { ClaudeExecutablePath = trimmed.Length == 0 ? null : trimmed });
-            }
-        }
-    } = string.Empty;
+    /// <summary>Empty = auto-detect. As typed: <see cref="CommitPathCommand"/> saves it.</summary>
+    public string ExecutablePath { get; set => SetProperty(ref field, value); } = string.Empty;
 
     public string SummaryText { get; private set => SetProperty(ref field, value); } = "Press Refresh to check Claude Code.";
 
@@ -126,11 +115,18 @@ public sealed class AssistantSettingsViewModel : ObservableObject
 
     public AsyncRelayCommand AutoDetectCommand { get; }
 
-    // The store raises Changed on the thread that saved. A status shown for one sign-in says nothing of
-    // the other, so it is checked again when the sign-in or its key changes.
-    private void OnSettingsChanged(object? sender, EventArgs e) => Dispatcher.UIThread.Post(OnSignInMayHaveChanged);
+    /// <summary>Saves the typed path: its box was left, or Enter was pressed in it.</summary>
+    public RelayCommand CommitPathCommand { get; }
 
-    private void OnSignInMayHaveChanged()
+    public Task CommitAsync()
+    {
+        string trimmed = ExecutablePath.Trim();
+        return SaveAsync(_settings.Current.Assistant with { ClaudeExecutablePath = trimmed.Length == 0 ? null : trimmed });
+    }
+
+    // A status shown for one sign-in says nothing of the other, so it is checked again when the sign-in or its
+    // key changes.
+    private void OnSettingsChanged(object? sender, EventArgs e)
     {
         AssistantSettings current = _settings.Current.Assistant;
         (AssistantAuthentication Authentication, string? ApiKey) signIn = (current.Authentication, current.ApiKey);
@@ -164,7 +160,7 @@ public sealed class AssistantSettingsViewModel : ObservableObject
             catch (Exception exception)
             {
                 SummaryText = "Claude Code could not be checked.";
-                _feedback.Error($"Claude Code could not be checked: {exception.Message}", exception);
+                _feedback.Error("Claude Code could not be checked", exception);
             }
         }
         while (_refreshAgain);
@@ -196,36 +192,32 @@ public sealed class AssistantSettingsViewModel : ObservableObject
 
     private async Task OnBrowseAsync()
     {
-        IEnumerable<string> picked = await _files.ShowOpenFileDialogAsync(
-            title: "Choose the Claude Code executable",
-            fileTypeFilter: OperatingSystem.IsWindows() ? [new FilePickerFileType("Programs") { Patterns = ["*.exe"] }] : null);
-        if (picked.FirstOrDefault() is { } path)
+        if (await _picker.PickClaudeExecutableAsync() is { } path)
         {
-            ExecutablePath = path;
-            await OnRefreshStatusAsync();
+            await UseAsync(path);
         }
     }
 
-    private async Task OnAutoDetectAsync()
-    {
-        ExecutablePath = string.Empty;
-        await OnRefreshStatusAsync();
-    }
+    private Task OnAutoDetectAsync() => UseAsync(string.Empty);
 
-    private async Task SaveAsync(AssistantSettings updated)
+    private async Task UseAsync(string path)
     {
-        if (updated == _settings.Current.Assistant)
-        {
-            return;
-        }
-
+        ExecutablePath = path;
         try
         {
-            await _settings.SaveAsync(_settings.Current with { Assistant = updated });
+            // Before the check, which reads the saved path.
+            await CommitAsync();
         }
         catch (Exception exception)
         {
-            _feedback.Error($"The assistant settings could not be saved: {exception.Message}", exception);
+            _feedback.Error(SaveFailed, exception);
         }
+
+        await OnRefreshStatusAsync();
     }
+
+    private void OnCommitPath() => CommitAsync().Observe(_feedback, SaveFailed);
+
+    private Task SaveAsync(AssistantSettings updated)
+        => updated == _settings.Current.Assistant ? Task.CompletedTask : _settings.SaveAsync(_settings.Current with { Assistant = updated });
 }

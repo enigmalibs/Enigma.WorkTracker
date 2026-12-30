@@ -12,16 +12,6 @@ using Microsoft.Extensions.Logging;
 
 namespace Enigma.WorkTracker.Assistant;
 
-/// <summary>Runs one assistant turn and streams what happens.</summary>
-public interface IAssistantClient
-{
-    /// <summary>
-    /// Runs one turn. Problems the user can act on end the stream with a <see cref="TurnFailed"/>;
-    /// cancellation stops the turn and throws <see cref="OperationCanceledException"/>.
-    /// </summary>
-    IAsyncEnumerable<AssistantEvent> RunTurnAsync(string prompt, ClaudeTurnOptions options, CancellationToken cancellationToken = default);
-}
-
 /// <summary>
 /// One headless Claude Code process per turn, signed in as Settings say: with the saved API key, or with
 /// the Claude subscription Claude Code holds a login for.
@@ -127,7 +117,14 @@ public sealed partial class ClaudeCliAssistantClient : IAssistantClient
                         break;
                     }
 
-                    foreach (AssistantEvent assistantEvent in parser.Parse(lines.Current))
+                    int skipped = parser.SkippedLines;
+                    IReadOnlyList<AssistantEvent> events = parser.Parse(lines.Current);
+                    if (parser.SkippedLines > skipped)
+                    {
+                        LogLineSkipped(lines.Current.Length);
+                    }
+
+                    foreach (AssistantEvent assistantEvent in events)
                     {
                         if (assistantEvent is SessionInitialized { ApiKeySource: { } source } && UsesAKey(source) != (signIn.Authentication == AssistantAuthentication.ApiKey))
                         {
@@ -164,13 +161,13 @@ public sealed partial class ClaudeCliAssistantClient : IAssistantClient
             int? exitCode = await WaitForExitAsync(process, cancellationToken).ConfigureAwait(false);
             if (!completed)
             {
-                string error = (await process.ReadErrorAsync().ConfigureAwait(false)).Trim();
+                string error = (await process.ReadErrorAsync(cancellationToken).ConfigureAwait(false)).Trim();
                 yield return new TurnFailed(error.Length > 0
                     ? error[..Math.Min(error.Length, MaxErrorLength)]
                     : $"Claude Code exited with code {exitCode?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "unknown"}.");
             }
 
-            LogTurnFinished((long)Stopwatch.GetElapsedTime(started).TotalMilliseconds, completed);
+            LogTurnFinished((long)Stopwatch.GetElapsedTime(started).TotalMilliseconds, completed, parser.SkippedLines);
         }
         finally
         {
@@ -204,8 +201,12 @@ public sealed partial class ClaudeCliAssistantClient : IAssistantClient
     [LoggerMessage(Level = LogLevel.Information, Message = "Assistant turn starting with file access {FileAccess}, signed in with {Authentication}.")]
     private partial void LogTurnStarting(AssistantFileAccess fileAccess, AssistantAuthentication authentication);
 
-    [LoggerMessage(Level = LogLevel.Information, Message = "Assistant turn finished in {ElapsedMs} ms (result received: {Completed}).")]
-    private partial void LogTurnFinished(long elapsedMs, bool completed);
+    [LoggerMessage(Level = LogLevel.Information, Message = "Assistant turn finished in {ElapsedMs} ms (result received: {Completed}, unreadable lines: {SkippedLines}).")]
+    private partial void LogTurnFinished(long elapsedMs, bool completed, int skippedLines);
+
+    // Never the line itself: it may hold what the user or the assistant wrote.
+    [LoggerMessage(Level = LogLevel.Debug, Message = "A line of Claude Code's output, {Length} characters long, could not be read and was skipped.")]
+    private partial void LogLineSkipped(int length);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Assistant turn stopped after {ElapsedMs} ms: no answer within the time limit.")]
     private partial void LogTimedOut(long elapsedMs);

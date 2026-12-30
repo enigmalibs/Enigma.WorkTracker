@@ -13,42 +13,6 @@ using Enigma.WorkTracker.Desktop.ViewModels.Projects;
 
 namespace Enigma.WorkTracker.Desktop.Views.Pages;
 
-/// <summary>How the tasks and the timeline share the room when a topic opens.</summary>
-internal static class TopicSplit
-{
-    /// <summary>The least height a stacked section is given.</summary>
-    public const double MinSection = 120;
-
-    /// <summary>The least width a section is given side by side: room for its toolbar's search box.</summary>
-    public const double MinColumn = 280;
-
-    /// <summary>The room an empty list's message needs.</summary>
-    public const double EmptyList = 96;
-
-    /// <summary>The share side-by-side sections start with: the two lists are as tall as the page in both columns.</summary>
-    public const double SideBySideRatio = 0.5;
-
-    /// <summary>
-    /// Stacked: a section that needs less than half gets what it needs and the other takes the rest; two
-    /// sections that both need more share the height equally.
-    /// </summary>
-    public static (GridLength Tasks, GridLength Timeline) Default(double tasks, double timeline, double available)
-    {
-        GridLength star = new(1, GridUnitType.Star);
-        double half = available / 2;
-        if (tasks < half && tasks <= timeline)
-        {
-            return (new GridLength(Math.Max(tasks, MinSection)), star);
-        }
-
-        return timeline < half ? (star, new GridLength(Math.Max(timeline, MinSection))) : (star, star);
-    }
-
-    /// <summary>A split given as the tasks' share of the room.</summary>
-    public static (GridLength Tasks, GridLength Timeline) FromRatio(double ratio)
-        => (new GridLength(ratio, GridUnitType.Star), new GridLength(1 - ratio, GridUnitType.Star));
-}
-
 public partial class TopicPageView : UserControl
 {
     private bool _splitApplied;
@@ -73,6 +37,7 @@ public partial class TopicPageView : UserControl
         if (_page is not null)
         {
             _page.PropertyChanged += OnPagePropertyChanged;
+            _page.Reload.PropertyChanged += OnPagePropertyChanged;
             _layout = _page.Pane.Layout;
             _layout.PropertyChanged += OnLayoutPropertyChanged;
             ApplyOrientation(_layout.Orientation);
@@ -87,6 +52,7 @@ public partial class TopicPageView : UserControl
         if (_page is not null)
         {
             _page.PropertyChanged -= OnPagePropertyChanged;
+            _page.Reload.PropertyChanged -= OnPagePropertyChanged;
             _page = null;
         }
 
@@ -101,7 +67,7 @@ public partial class TopicPageView : UserControl
 
     private void OnPagePropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(TopicPageViewModel.IsLoading) or nameof(TopicPageViewModel.HasTopic))
+        if (e.PropertyName is nameof(PageReloader.IsLoading) or nameof(TopicPageViewModel.HasTopic))
         {
             PostSplit();
         }
@@ -157,7 +123,7 @@ public partial class TopicPageView : UserControl
     // Once per view and layout, so once per opening of the page: later reloads keep the split as it is.
     private void TryApplySplit()
     {
-        if (_splitApplied || DataContext is not TopicPageViewModel { HasTopic: true, IsLoading: false } page)
+        if (_splitApplied || DataContext is not TopicPageViewModel { HasTopic: true, Reload.IsLoading: false } page)
         {
             return;
         }
@@ -204,7 +170,7 @@ public partial class TopicPageView : UserControl
             return;
         }
 
-        SettingsCardExpander? card = source as SettingsCardExpander ?? source.FindAncestorOfType<SettingsCardExpander>();
+        SettingsCardExpander? card = source.FindAncestorOfType<SettingsCardExpander>(includeSelf: true);
         if (card is null || (card.Content is Visual content && (ReferenceEquals(content, source) || content.IsVisualAncestorOf(source))))
         {
             return;

@@ -45,5 +45,7 @@
     <!-- The Core DI test builds a real container: ServiceCollection and AddLogging. -->
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="10.0.16" />
     <PackageVersion Include="Microsoft.Extensions.Logging" Version="10.0.16" />
+    <!-- Loads the Desktop views without a screen; same version as the Avalonia set above. -->
+    <PackageVersion Include="Avalonia.Headless" Version="12.1.4" />
   </ItemGroup>
 </Project>

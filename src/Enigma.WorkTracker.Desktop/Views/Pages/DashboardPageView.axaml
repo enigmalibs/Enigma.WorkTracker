@@ -2,15 +2,28 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Enigma.WorkTracker.Desktop.ViewModels.Pages"
              xmlns:dashboard="using:Enigma.WorkTracker.Desktop.ViewModels.Dashboard"
+             xmlns:controls="using:Enigma.WorkTracker.Desktop.Controls"
              xmlns:ei="https://github.com/josueclement/Enigma.Icons"
              x:Class="Enigma.WorkTracker.Desktop.Views.Pages.DashboardPageView"
              x:DataType="vm:DashboardPageViewModel">
   <UserControl.Styles>
-    <Style Selector="TextBlock.tile-count">
-      <Setter Property="FontSize" Value="28" />
-      <Setter Property="FontWeight" Value="SemiBold" />
+    <!-- A figure over what it counts. -->
+    <Style Selector="HeaderedContentControl.count-tile">
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Classes="card">
+            <StackPanel Spacing="2">
+              <TextBlock x:Name="PART_Count" FontSize="28" FontWeight="SemiBold" Text="{TemplateBinding Content}" />
+              <TextBlock Classes="caption" Text="{TemplateBinding Header}" />
+            </StackPanel>
+          </Border>
+        </ControlTemplate>
+      </Setter>
     </Style>
-    <Style Selector="TextBlock.tile-count.alert">
+    <Style Selector="HeaderedContentControl.count-tile /template/ Border.card">
+      <Setter Property="Padding" Value="16,12" />
+    </Style>
+    <Style Selector="HeaderedContentControl.count-tile.alert /template/ TextBlock#PART_Count">
       <Setter Property="Foreground" Value="{DynamicResource EnigmaErrorBrush}" />
     </Style>
     <Style Selector="ei|Icon.critical">
@@ -18,20 +31,6 @@
     </Style>
     <Style Selector="ei|Icon.high">
       <Setter Property="Foreground" Value="{DynamicResource EnigmaWarningBrush}" />
-    </Style>
-    <!-- The location is a link-like button: no fill, underlined when hovered. -->
-    <Style Selector="Button.link">
-      <Setter Property="Background" Value="Transparent" />
-      <Setter Property="BorderThickness" Value="0" />
-      <Setter Property="Padding" Value="0" />
-      <Setter Property="Foreground" Value="{DynamicResource WorkTrackerLinkBrush}" />
-    </Style>
-    <Style Selector="Button.link:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.link:pressed /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="Transparent" />
-      <Setter Property="Foreground" Value="{DynamicResource WorkTrackerLinkBrush}" />
-    </Style>
-    <Style Selector="Button.link:pointerover TextBlock">
-      <Setter Property="TextDecorations" Value="Underline" />
     </Style>
   </UserControl.Styles>
 
@@ -43,12 +42,8 @@
       </StackPanel>
       <Button Grid.Column="1"
               VerticalAlignment="Center"
-              Command="{Binding AskAssistantCommand}"
-              AutomationProperties.Name="Ask the assistant">
-        <StackPanel Orientation="Horizontal" Spacing="6">
-          <ei:Icon Kind="Sparkle" Size="16" VerticalAlignment="Center" />
-          <TextBlock Text="Ask the assistant" VerticalAlignment="Center" />
-        </StackPanel>
+              Command="{Binding AskAssistantCommand}">
+        <controls:IconLabel Icon="Sparkle" Text="Ask the assistant" />
       </Button>
       <Button Grid.Column="2"
               VerticalAlignment="Center"
@@ -77,30 +72,10 @@
     </WrapPanel>
 
     <Grid DockPanel.Dock="Top" ColumnDefinitions="*,*,*,*" ColumnSpacing="12" Margin="0,0,0,16">
-      <Border Grid.Column="0" Classes="card" Padding="16,12">
-        <StackPanel Spacing="2">
-          <TextBlock Classes="tile-count" Classes.alert="{Binding HasOverdue}" Text="{Binding OverdueCount}" />
-          <TextBlock Classes="caption" Text="Overdue" />
-        </StackPanel>
-      </Border>
-      <Border Grid.Column="1" Classes="card" Padding="16,12">
-        <StackPanel Spacing="2">
-          <TextBlock Classes="tile-count" Text="{Binding DueTodayCount}" />
-          <TextBlock Classes="caption" Text="Due today" />
-        </StackPanel>
-      </Border>
-      <Border Grid.Column="2" Classes="card" Padding="16,12">
-        <StackPanel Spacing="2">
-          <TextBlock Classes="tile-count" Text="{Binding DueSoonCount}" />
-          <TextBlock Classes="caption" Text="Due soon" />
-        </StackPanel>
-      </Border>
-      <Border Grid.Column="3" Classes="card" Padding="16,12">
-        <StackPanel Spacing="2">
-          <TextBlock Classes="tile-count" Text="{Binding BlockedCount}" />
-          <TextBlock Classes="caption" Text="Blocked" />
-        </StackPanel>
-      </Border>
+      <HeaderedContentControl Grid.Column="0" Classes="count-tile" Classes.alert="{Binding HasOverdue}" Header="Overdue" Content="{Binding OverdueCount}" />
+      <HeaderedContentControl Grid.Column="1" Classes="count-tile" Header="Due today" Content="{Binding DueTodayCount}" />
+      <HeaderedContentControl Grid.Column="2" Classes="count-tile" Header="Due soon" Content="{Binding DueSoonCount}" />
+      <HeaderedContentControl Grid.Column="3" Classes="count-tile" Header="Blocked" Content="{Binding BlockedCount}" />
     </Grid>
 
     <Panel>
@@ -160,10 +135,7 @@
                                   Command="{Binding CompleteCommand}"
                                   AutomationProperties.Name="Mark as done"
                                   ToolTip.Tip="Mark as done">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                              <ei:Icon Kind="CheckCircle" Size="16" VerticalAlignment="Center" />
-                              <TextBlock Text="Done" VerticalAlignment="Center" />
-                            </StackPanel>
+                            <controls:IconLabel Icon="CheckCircle" Text="Done" />
                           </Button>
                         </Grid>
                       </Border>
@@ -175,14 +147,9 @@
           </ItemsControl.ItemTemplate>
         </ItemsControl>
       </ScrollViewer>
-      <TextBlock IsVisible="{Binding IsEmpty}"
-                 Classes="caption"
-                 FontSize="14"
-                 HorizontalAlignment="Center"
-                 VerticalAlignment="Center"
-                 Text="Nothing needs your attention." />
+      <TextBlock Classes="empty-state" IsVisible="{Binding IsEmpty}" Text="Nothing needs your attention." />
       <StackPanel Spacing="12" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding ShowsNoMatch}">
-        <TextBlock Classes="caption" FontSize="14" HorizontalAlignment="Center" Text="Nothing matches the filter." />
+        <TextBlock Classes="empty-state" Text="Nothing matches the filter." />
         <Button HorizontalAlignment="Center" Content="Clear filters" Command="{Binding ClearFiltersCommand}" />
       </StackPanel>
     </Panel>

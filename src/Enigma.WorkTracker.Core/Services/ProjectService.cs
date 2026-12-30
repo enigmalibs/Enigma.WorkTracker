@@ -8,33 +8,6 @@ using Enigma.WorkTracker.Core.Storage;
 
 namespace Enigma.WorkTracker.Core.Services;
 
-/// <summary>Reads, validates and changes projects.</summary>
-public interface IProjectService
-{
-    /// <summary>The projects ordered by <see cref="Project.SortOrder"/>, then name; archived ones only on request.</summary>
-    Task<IReadOnlyList<Project>> GetAllAsync(bool includeArchived = false, CancellationToken cancellationToken = default);
-
-    Task<Project?> GetAsync(Guid id, CancellationToken cancellationToken = default);
-
-    /// <summary>Creates a project, placed last.</summary>
-    Task<Project> CreateAsync(ProjectDraft draft, CancellationToken cancellationToken = default);
-
-    /// <summary>Renames, describes, archives or unarchives a project.</summary>
-    Task<Project> UpdateAsync(Guid id, ProjectDraft draft, CancellationToken cancellationToken = default);
-
-    /// <summary>
-    /// Moves the project <paramref name="offset"/> places among all projects (negative = up), clamped to the
-    /// ends, then renumbers <see cref="Project.SortOrder"/> from 0.
-    /// </summary>
-    Task<Project> MoveAsync(Guid id, int offset, CancellationToken cancellationToken = default);
-
-    /// <summary>
-    /// Deletes the project with its topics, their tasks and their follow-ups, children first, and raises one
-    /// notification for the project.
-    /// </summary>
-    Task<DeletionSummary> DeleteAsync(Guid id, CancellationToken cancellationToken = default);
-}
-
 /// <summary>Default <see cref="IProjectService"/>.</summary>
 public sealed class ProjectService : IProjectService
 {
@@ -159,10 +132,9 @@ public sealed class ProjectService : IProjectService
             _ = await _store.Projects.GetAsync(id, cancellationToken).ConfigureAwait(false) ?? throw UnknownProject(id);
 
             // Children first, the project last: a failure half-way leaves a valid tree and a retry finishes the job.
-            IReadOnlyList<Topic> allTopics = await _store.Topics.GetAllAsync(cancellationToken).ConfigureAwait(false);
             int tasks = 0;
             int followUps = 0;
-            foreach (Topic topic in allTopics.Where(t => t.ProjectId == id))
+            foreach (Topic topic in await _store.Topics.GetByProjectAsync(id, cancellationToken).ConfigureAwait(false))
             {
                 tasks += await _store.Tasks.DeleteByTopicAsync(topic.Id, cancellationToken).ConfigureAwait(false);
                 followUps += await _store.FollowUps.DeleteByTopicAsync(topic.Id, cancellationToken).ConfigureAwait(false);
@@ -195,8 +167,8 @@ public sealed class ProjectService : IProjectService
         string name = draft.Name?.Trim() ?? string.Empty;
         string? description = DomainRules.BlankToNull(draft.Description);
         List<string> errors = [];
-        DomainRules.RequireLength(errors, "The project name", name, DomainRules.NameMaxLength, required: true);
-        DomainRules.RequireLength(errors, "The description", description, DomainRules.DescriptionMaxLength, required: false);
+        DomainRules.RequireLength(errors, "The project name", name, DomainLimits.NameMaxLength, required: true);
+        DomainRules.RequireLength(errors, "The description", description, DomainLimits.DescriptionMaxLength, required: false);
         if (name.Length > 0
             && all.Any(p => p.Id != exceptId && string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase)))
         {

@@ -72,6 +72,19 @@ public sealed class WorkTrackerMcpServerTests : IAsyncLifetime
     private static string TextOf(CallToolResult result) => Assert.IsType<TextContentBlock>(Assert.Single(result.Content)).Text;
 
     [Fact]
+    public async Task Start_WritesTheToken_WhereOnlyTheOwnerCanReadIt()
+    {
+        Assert.SkipWhen(OperatingSystem.IsWindows(), "Windows has no Unix file modes.");
+        string config = _server.McpConfigPath!;
+        await _server.StopAsync(Ct);
+        await File.WriteAllTextAsync(config, "left over by a crash", Ct);
+
+        await _server.StartAsync(Ct);
+
+        Assert.Equal(UnixFileMode.UserRead | UnixFileMode.UserWrite, OperatingSystem.IsWindows() ? UnixFileMode.None : File.GetUnixFileMode(config));
+    }
+
+    [Fact]
     public void Start_ListensOnLoopback_AndWritesTheConfigFile()
     {
         Assert.NotNull(_server.Endpoint);
@@ -393,7 +406,7 @@ public sealed class WorkTrackerMcpServerTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task UnexpectedFailures_AreAnErrorResult()
+    public async Task UnexpectedFailures_AreAnErrorResult_ThatNamesNoFile()
     {
         await using McpClient client = await ConnectAsync();
         Topic topic = await AddTopicAsync();
@@ -404,7 +417,7 @@ public sealed class WorkTrackerMcpServerTests : IAsyncLifetime
         CallToolResult result = await client.CallToolAsync("create_task", new Dictionary<string, object?> { ["topicId"] = topic.Id.ToString("D"), ["title"] = "x", ["kind"] = "General" }, cancellationToken: Ct);
 
         Assert.True(result.IsError);
-        Assert.StartsWith("The operation failed: ", TextOf(result), StringComparison.Ordinal);
+        Assert.Equal("The operation failed. The application's log has the details.", TextOf(result));
     }
 
     private async Task<Topic> AddTopicAsync()

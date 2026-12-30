@@ -262,14 +262,17 @@ public sealed class WorkspaceExchangeServiceTests : IDisposable
     [Fact]
     public async Task ReadWorkspace_WaitsForTheWriteLock()
     {
+        // This store answers at once: without the lock, the call below would have read it before it returns.
+        CountingStore store = new(_store);
+        WorkspaceExchangeService service = new(store, _writeLock, new RecordingNotifier(), NullLogger<WorkspaceExchangeService>.Instance);
         await _writeLock.WaitAsync(Ct);
-        Task<WorkspaceData> reading = _service.ReadWorkspaceAsync(Ct);
-        await Task.Delay(50, Ct);
-        Assert.False(reading.IsCompleted);
+        Task<WorkspaceData> reading = service.ReadWorkspaceAsync(Ct);
+        Assert.Equal(0, store.Calls);
 
         _writeLock.Release();
 
         Assert.Equal(0, (await reading).Count);
+        Assert.Equal([1, 1, 1, 1], store.FullReads);
     }
 
     private static string Spoil(string text, string change)

@@ -37,6 +37,9 @@
     <ProjectReference Include="../Enigma.WorkTracker.Assistant/Enigma.WorkTracker.Assistant.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="Enigma.WorkTracker.Desktop.UnitTests" />
+  </ItemGroup>
+  <ItemGroup>
     <AvaloniaResource Include="Assets/**" />
   </ItemGroup>
   <!-- The icon as a file too, beside the executable in the build output and the publish folder, for

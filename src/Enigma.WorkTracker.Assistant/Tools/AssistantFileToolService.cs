@@ -7,16 +7,6 @@ using Enigma.WorkTracker.Core.Settings;
 
 namespace Enigma.WorkTracker.Assistant.Tools;
 
-/// <summary>The file operations of the assistant, which work only while file access is on.</summary>
-public interface IAssistantFileToolService
-{
-    /// <summary>
-    /// Prints an HTML file to a PDF file. A relative path is taken from the files folder. In app-folder mode
-    /// both files must be inside the home folder, and the PDF outside WorkTracker's data, logs and assistant folders.
-    /// </summary>
-    Task<SavedFileDto> SavePdfAsync(string htmlPath, string pdfPath, CancellationToken cancellationToken = default);
-}
-
 /// <inheritdoc cref="IAssistantFileToolService"/>
 /// <remarks>The file access level is read at every call, so a change in Settings applies at once.</remarks>
 public sealed class AssistantFileToolService : IAssistantFileToolService
@@ -68,7 +58,12 @@ public sealed class AssistantFileToolService : IAssistantFileToolService
             throw new AssistantToolException($"The HTML file {html} does not exist. Write it first.");
         }
 
-        Directory.CreateDirectory(Path.GetDirectoryName(pdf)!);
+        if (Path.GetDirectoryName(pdf) is not { } folder)
+        {
+            throw new AssistantToolException("pdfPath must name a file inside a folder.");
+        }
+
+        Directory.CreateDirectory(folder);
         await _converter.ConvertAsync(html, pdf, cancellationToken).ConfigureAwait(false);
         return new SavedFileDto(pdf, new FileInfo(pdf).Length);
     }

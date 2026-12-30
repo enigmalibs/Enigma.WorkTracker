@@ -75,7 +75,7 @@ public sealed class FakeProcessRunner : IProcessRunner
             }
         }
 
-        public Task<string> ReadErrorAsync() => Task.FromResult(_error);
+        public Task<string> ReadErrorAsync(CancellationToken cancellationToken = default) => Task.FromResult(_error);
 
         public Task<int> WaitForExitAsync(CancellationToken cancellationToken = default) => Task.FromResult(_exitCode);
 

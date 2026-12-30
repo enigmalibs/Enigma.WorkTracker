@@ -17,6 +17,7 @@
     <ProjectReference Include="../Enigma.WorkTracker.Core/Enigma.WorkTracker.Core.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="Enigma.WorkTracker.Assistant.IntegrationTests" />
     <InternalsVisibleTo Include="Enigma.WorkTracker.Assistant.UnitTests" />
   </ItemGroup>
 </Project>

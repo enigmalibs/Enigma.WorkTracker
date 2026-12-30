@@ -1,21 +1,7 @@
 using System;
 using System.Collections.Generic;
-using System.ComponentModel;
 
 namespace Enigma.WorkTracker.Assistant.Tools;
-
-/// <summary>One option of an <c>ask_user</c> question, as the model sends it.</summary>
-public sealed class QuestionOptionArgs
-{
-    [Description("The text of the option, 1 to 80 characters; it becomes the user's answer when clicked.")]
-    public string Label { get; init; } = string.Empty;
-
-    [Description("An optional explanation shown under the label, at most 200 characters.")]
-    public string? Description { get; init; }
-}
-
-/// <summary>A question checked by <see cref="AssistantQuestion.Validate"/>: trimmed, within the limits.</summary>
-public sealed record ValidQuestion(string Question, IReadOnlyList<QuestionOptionArgs> Options, bool MultiSelect);
 
 /// <summary>
 /// The rules of the <c>ask_user</c> tool: the page shows the question with clickable options, and the
@@ -50,10 +36,10 @@ public static class AssistantQuestion
 
         List<QuestionOptionArgs> valid = [];
         HashSet<string> labels = new(StringComparer.OrdinalIgnoreCase);
-        foreach (QuestionOptionArgs option in options)
+        foreach (QuestionOptionArgs? option in options)
         {
-            string label = option?.Label?.Trim() ?? string.Empty;
-            if (label.Length == 0 || label.Length > MaxLabelLength)
+            // The options come from the model's JSON: an entry may be null.
+            if (option?.Label?.Trim() is not { Length: > 0 and <= MaxLabelLength } label)
             {
                 throw new AssistantToolException($"Each option label must have 1 to {MaxLabelLength} characters.");
             }
@@ -63,7 +49,7 @@ public static class AssistantQuestion
                 throw new AssistantToolException($"The option \"{label}\" is given twice; option labels must differ.");
             }
 
-            string? description = string.IsNullOrWhiteSpace(option!.Description) ? null : option.Description.Trim();
+            string? description = string.IsNullOrWhiteSpace(option.Description) ? null : option.Description.Trim();
             if (description is { Length: > MaxDescriptionLength })
             {
                 throw new AssistantToolException($"An option description must have at most {MaxDescriptionLength} characters.");

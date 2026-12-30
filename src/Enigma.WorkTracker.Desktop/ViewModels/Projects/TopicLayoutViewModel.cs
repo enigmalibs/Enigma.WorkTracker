@@ -33,7 +33,7 @@ public sealed class TopicLayoutViewModel : ObservableObject
                 OnPropertyChanged(nameof(IsStacked));
                 if (value != _settings.Current.TopicSplit)
                 {
-                    _ = SaveAsync(value);
+                    SaveAsync(value).Observe(_feedback, "The layout could not be saved");
                 }
             }
         }
@@ -69,13 +69,6 @@ public sealed class TopicLayoutViewModel : ObservableObject
     // The layout has already switched; a failed save only means it is not remembered.
     private async Task SaveAsync(TopicSplitOrientation orientation)
     {
-        try
-        {
-            await _settings.SaveAsync(_settings.Current with { TopicSplit = orientation });
-        }
-        catch (Exception exception)
-        {
-            _feedback.Error($"The layout could not be saved: {exception.Message}", exception);
-        }
+        await _settings.SaveAsync(_settings.Current with { TopicSplit = orientation });
     }
 }

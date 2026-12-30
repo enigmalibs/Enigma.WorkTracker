@@ -6,10 +6,9 @@
              x:DataType="vm:ExchangeDialogViewModel"
              Width="640">
   <StackPanel Spacing="12">
-    <TextBlock IsVisible="{Binding HasError}"
-               Text="{Binding Error}"
-               TextWrapping="Wrap"
-               Foreground="{DynamicResource EnigmaErrorBrush}" />
+    <TextBlock Classes="error-line"
+               IsVisible="{Binding HasError}"
+               Text="{Binding Error}" />
 
     <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
       <TextBlock Grid.Column="0"

@@ -6,6 +6,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Dapper;
 using Enigma.WorkTracker.Core.Diagnostics;
+using Microsoft.Extensions.Logging;
 
 namespace Enigma.WorkTracker.Core.Storage.Sql;
 
@@ -20,19 +21,23 @@ public sealed class SchemaMigrator
 
     private readonly SqlDialect _dialect;
     private readonly IReadOnlyList<SchemaMigration> _migrations;
+    private readonly ILogger _logger;
 
-    public SchemaMigrator(SqlDialect dialect)
-        : this(dialect, SqlSchema.Migrations)
+    /// <param name="logger">The logger of the store whose database is migrated.</param>
+    public SchemaMigrator(SqlDialect dialect, ILogger logger)
+        : this(dialect, SqlSchema.Migrations, logger)
     {
     }
 
-    public SchemaMigrator(SqlDialect dialect, IReadOnlyList<SchemaMigration> migrations)
+    public SchemaMigrator(SqlDialect dialect, IReadOnlyList<SchemaMigration> migrations, ILogger logger)
     {
         ArgumentNullException.ThrowIfNull(dialect);
         ArgumentNullException.ThrowIfNull(migrations);
+        ArgumentNullException.ThrowIfNull(logger);
 
         _dialect = dialect;
         _migrations = [.. migrations.OrderBy(m => m.Version)];
+        _logger = logger;
     }
 
     /// <summary>The newest version this application knows.</summary>
@@ -63,28 +68,33 @@ public sealed class SchemaMigrator
                 }
             }
 
-            await using DbTransaction transaction = await connection.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
-            foreach (string statement in migration.Statements(_dialect))
+            DbTransaction transaction = await connection.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
+            await using (transaction.ConfigureAwait(false))
             {
-                await connection.ExecuteAsync(new CommandDefinition(statement, transaction: transaction, cancellationToken: cancellationToken)).ConfigureAwait(false);
+                foreach (string statement in migration.Statements(_dialect))
+                {
+                    await connection.ExecuteAsync(new CommandDefinition(statement, transaction: transaction, cancellationToken: cancellationToken)).ConfigureAwait(false);
+                }
+
+                foreach (ColumnAddition addition in missing)
+                {
+                    string addColumn = _dialect.AddColumnStatement(addition.Table, addition.Column);
+                    await connection.ExecuteAsync(new CommandDefinition(addColumn, transaction: transaction, cancellationToken: cancellationToken)).ConfigureAwait(false);
+                }
+
+                await connection.ExecuteAsync(new CommandDefinition(InsertVersion, new { migration.Version }, transaction, cancellationToken: cancellationToken)).ConfigureAwait(false);
+                await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
             }
 
-            foreach (ColumnAddition addition in missing)
-            {
-                string addColumn = _dialect.AddColumnStatement(addition.Table, addition.Column);
-                await connection.ExecuteAsync(new CommandDefinition(addColumn, transaction: transaction, cancellationToken: cancellationToken)).ConfigureAwait(false);
-            }
-
-            await connection.ExecuteAsync(new CommandDefinition(InsertVersion, new { migration.Version }, transaction, cancellationToken: cancellationToken)).ConfigureAwait(false);
-            await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
             current = migration.Version;
         }
 
         return current;
     }
 
-    // Valid on every engine and reads no row: it fails only when the column does not exist.
-    private static async Task<bool> HasColumnAsync(DbConnection connection, ColumnAddition addition, CancellationToken cancellationToken)
+    // Valid on every engine and reads no row: it should fail only when the column does not exist. The log tells
+    // that failure from another one, a missing permission or a timeout, which the ALTER TABLE then hides.
+    private async Task<bool> HasColumnAsync(DbConnection connection, ColumnAddition addition, CancellationToken cancellationToken)
     {
         try
         {
@@ -92,8 +102,9 @@ public sealed class SchemaMigrator
             await connection.ExecuteAsync(new CommandDefinition(probe, cancellationToken: cancellationToken)).ConfigureAwait(false);
             return true;
         }
-        catch (DbException)
+        catch (DbException exception) when (!cancellationToken.IsCancellationRequested)
         {
+            _logger.LogDebug(exception, "The column {Table}.{Column} could not be read; it is taken as missing and will be added.", addition.Table, addition.Column.Name);
             return false;
         }
     }

@@ -2,6 +2,9 @@ using System;
 using System.IO;
 using System.Threading.Tasks;
 using Enigma.WorkTracker.Core.Settings;
+using Enigma.WorkTracker.Core.Storage;
+using Enigma.WorkTracker.Core.UnitTests.Fakes;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
 
@@ -10,6 +13,9 @@ namespace Enigma.WorkTracker.Core.UnitTests.Settings;
 public sealed class JsonAppSettingsStoreTests : IDisposable
 {
     private readonly AppPaths _paths;
+
+    // Past midnight where the user is, the day before in UTC.
+    private readonly FixedTimeProvider _time = new(new DateTimeOffset(2026, 12, 29, 22, 30, 5, TimeSpan.Zero), TimeZoneInfo.CreateCustomTimeZone("Test", TimeSpan.FromHours(3), null, null));
 
     public JsonAppSettingsStoreTests()
     {
@@ -53,6 +59,44 @@ public sealed class JsonAppSettingsStoreTests : IDisposable
     }
 
     [Fact]
+    public async Task Save_WritesAFile_OnlyTheOwnerCanOpen()
+    {
+        Assert.SkipWhen(OperatingSystem.IsWindows(), "Windows has no Unix file modes.");
+        WriteShared(_paths.SettingsFilePath, "{}");
+        WriteShared(_paths.SettingsFilePath + ".tmp", "left over by a crash");
+
+        await CreateStore().SaveAsync(new AppSettings(), TestContext.Current.CancellationToken);
+
+        Assert.Equal(OwnerFile, ModeOf(_paths.SettingsFilePath));
+    }
+
+    [Theory]
+    [InlineData("{}")]
+    [InlineData("{ this is not json")]
+    public void Load_ClosesAnExistingFile_ToOtherUsers(string content)
+    {
+        Assert.SkipWhen(OperatingSystem.IsWindows(), "Windows has no Unix file modes.");
+        WriteShared(_paths.SettingsFilePath, content);
+
+        CreateStore().Load();
+
+        Assert.Equal(OwnerFile, ModeOf(Assert.Single(Directory.GetFiles(_paths.RootDirectory, "settings.json*"))));
+    }
+
+    private const UnixFileMode OwnerFile = UnixFileMode.UserRead | UnixFileMode.UserWrite;
+
+    private static UnixFileMode ModeOf(string path) => OperatingSystem.IsWindows() ? UnixFileMode.None : File.GetUnixFileMode(path);
+
+    private static void WriteShared(string path, string content)
+    {
+        File.WriteAllText(path, content);
+        if (!OperatingSystem.IsWindows())
+        {
+            File.SetUnixFileMode(path, OwnerFile | UnixFileMode.GroupRead | UnixFileMode.OtherRead);
+        }
+    }
+
+    [Fact]
     public void Load_InvalidFile_IsRenamed_AndDefaultsAreUsed()
     {
         File.WriteAllText(_paths.SettingsFilePath, "{ this is not json");
@@ -62,9 +106,69 @@ public sealed class JsonAppSettingsStoreTests : IDisposable
 
         Assert.Equal(new AppSettings(), store.Current);
         Assert.False(File.Exists(_paths.SettingsFilePath));
-        string[] renamed = Directory.GetFiles(_paths.RootDirectory, "settings.json.invalid-*");
-        Assert.Single(renamed);
-        Assert.Equal("{ this is not json", File.ReadAllText(renamed[0]));
+        string renamed = Assert.Single(Directory.GetFiles(_paths.RootDirectory, "settings.json.invalid-*"));
+        Assert.Equal("settings.json.invalid-20261230013005", Path.GetFileName(renamed));
+        Assert.Equal("{ this is not json", File.ReadAllText(renamed));
+    }
+
+    [Fact]
+    public async Task AFileThatCannotBeRead_IsReported_AndNeverReplaced()
+    {
+        const string content = """{ "theme": "Dark" }""";
+        File.WriteAllText(_paths.SettingsFilePath, content);
+        RecordingLogger<JsonAppSettingsStore> log = new();
+        JsonAppSettingsStore store = new(_paths, _time, log);
+        using (new FileStream(_paths.SettingsFilePath, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+        {
+            store.Load();
+        }
+
+        Assert.Equal(new AppSettings(), store.Current);
+        Assert.NotNull(store.LoadFailure);
+        Assert.IsType<IOException>(store.LoadFailure.InnerException, exactMatch: false);
+        Assert.Contains(_paths.SettingsFilePath, store.LoadFailure.Message, StringComparison.Ordinal);
+        (LogLevel level, string _, Exception? logged) = Assert.Single(log.Entries);
+        Assert.Equal((LogLevel.Error, store.LoadFailure), (level, logged));
+
+        // The file is free again, but what is in memory is still not the user's.
+        StorageException refused = await Assert.ThrowsAsync<StorageException>(
+            () => store.SaveAsync(new AppSettings { Theme = AppTheme.Light }, TestContext.Current.CancellationToken));
+        Assert.Contains("Restart", refused.Message, StringComparison.Ordinal);
+        Assert.Equal(new AppSettings(), store.Current);
+        Assert.Equal(content, await File.ReadAllTextAsync(_paths.SettingsFilePath, TestContext.Current.CancellationToken));
+
+        store.Load();
+        Assert.Null(store.LoadFailure);
+        Assert.Equal(AppTheme.Dark, store.Current.Theme);
+        await store.SaveAsync(store.Current, TestContext.Current.CancellationToken);
+    }
+
+    [Fact]
+    public async Task AnInvalidFileThatCannotBeRenamed_IsReported_AndNeverReplaced()
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            Assert.Skip("Windows has no Unix file modes.");
+            return;
+        }
+
+        File.WriteAllText(_paths.SettingsFilePath, "{ this is not json");
+        JsonAppSettingsStore store = CreateStore();
+        UnixFileMode mode = File.GetUnixFileMode(_paths.RootDirectory);
+        File.SetUnixFileMode(_paths.RootDirectory, UnixFileMode.UserRead | UnixFileMode.UserExecute);
+        try
+        {
+            store.Load();
+        }
+        finally
+        {
+            File.SetUnixFileMode(_paths.RootDirectory, mode);
+        }
+
+        Assert.Equal(new AppSettings(), store.Current);
+        Assert.IsType<UnauthorizedAccessException>(store.LoadFailure?.InnerException);
+        await Assert.ThrowsAsync<StorageException>(() => store.SaveAsync(new AppSettings(), TestContext.Current.CancellationToken));
+        Assert.Equal("{ this is not json", await File.ReadAllTextAsync(_paths.SettingsFilePath, TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -252,6 +356,20 @@ public sealed class JsonAppSettingsStoreTests : IDisposable
     }
 
     [Fact]
+    public async Task Save_ToAFileThatCannotBeWritten_SaysSo_AndKeepsTheSettings()
+    {
+        JsonAppSettingsStore store = CreateStore();
+        Directory.CreateDirectory(_paths.SettingsFilePath + ".tmp");
+
+        StorageException error = await Assert.ThrowsAsync<StorageException>(
+            () => store.SaveAsync(new AppSettings { Theme = AppTheme.Dark }, TestContext.Current.CancellationToken));
+
+        Assert.StartsWith("The settings file could not be written: ", error.Message, StringComparison.Ordinal);
+        Assert.NotNull(error.InnerException);
+        Assert.Equal(new AppSettings(), store.Current);
+    }
+
+    [Fact]
     public async Task Save_LeavesNoTemporaryFile()
     {
         JsonAppSettingsStore store = CreateStore();
@@ -263,5 +381,5 @@ public sealed class JsonAppSettingsStoreTests : IDisposable
         Assert.Empty(Directory.GetFiles(_paths.RootDirectory, "*.tmp"));
     }
 
-    private JsonAppSettingsStore CreateStore() => new(_paths, NullLogger<JsonAppSettingsStore>.Instance);
+    private JsonAppSettingsStore CreateStore() => new(_paths, _time, NullLogger<JsonAppSettingsStore>.Instance);
 }

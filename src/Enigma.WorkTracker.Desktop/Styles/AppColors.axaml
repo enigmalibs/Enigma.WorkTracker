@@ -5,9 +5,11 @@
   <ResourceDictionary.ThemeDictionaries>
     <ResourceDictionary x:Key="Dark">
       <Color x:Key="WorkTrackerLinkColor">#8AB4F8</Color>
+      <BoxShadows x:Key="WorkTrackerDragShadow">0 6 18 0 #80000000</BoxShadows>
     </ResourceDictionary>
     <ResourceDictionary x:Key="Light">
       <Color x:Key="WorkTrackerLinkColor">#3A66B8</Color>
+      <BoxShadows x:Key="WorkTrackerDragShadow">0 6 18 0 #50000000</BoxShadows>
     </ResourceDictionary>
   </ResourceDictionary.ThemeDictionaries>
 

@@ -17,7 +17,7 @@ namespace Enigma.WorkTracker.Desktop.ViewModels.Settings;
 /// choice is saved at once and used from the next message. The key is saved on request, and never shown
 /// again: the box holds only what is being typed.
 /// </summary>
-public sealed class AssistantSignInSettingsViewModel : ObservableObject
+public sealed class AssistantSignInSettingsViewModel : ObservableObject, ISettingsSection
 {
     internal const string ApiKeyDescription = "Each message is billed to your Anthropic API account, at the model's price per token. Claude Code must be installed; it does not need to be signed in.";
     internal const string SubscriptionDescription = "The assistant uses the Claude subscription Claude Code is signed in with. Its usage counts against your plan's limits.";
@@ -68,7 +68,7 @@ public sealed class AssistantSignInSettingsViewModel : ObservableObject
             OnPropertyChanged(nameof(ShowsUnusedKeyNote));
             if (!_loading && value is not null)
             {
-                _ = UseAsync(value.Value);
+                UseAsync(value.Value).Observe(_feedback, "The assistant's sign-in could not be saved");
             }
         }
     }
@@ -128,15 +128,8 @@ public sealed class AssistantSignInSettingsViewModel : ObservableObject
 
     private async Task UseAsync(AssistantAuthentication authentication)
     {
-        try
-        {
-            await _signIn.UseAsync(authentication);
-            RefreshKeyState();
-        }
-        catch (Exception exception)
-        {
-            _feedback.Error($"The assistant's sign-in could not be saved: {exception.Message}", exception);
-        }
+        await _signIn.UseAsync(authentication);
+        RefreshKeyState();
     }
 
     private async Task OnSaveKeyAsync()
@@ -152,7 +145,7 @@ public sealed class AssistantSignInSettingsViewModel : ObservableObject
         }
         catch (Exception exception)
         {
-            _feedback.Error($"The API key could not be saved: {exception.Message}", exception);
+            _feedback.Error("The API key could not be saved", exception);
             return;
         }
 
@@ -174,7 +167,7 @@ public sealed class AssistantSignInSettingsViewModel : ObservableObject
         }
         catch (Exception exception)
         {
-            _feedback.Error($"The API key could not be removed: {exception.Message}", exception);
+            _feedback.Error("The API key could not be removed", exception);
             return;
         }
 

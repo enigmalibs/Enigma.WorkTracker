@@ -23,7 +23,7 @@ public sealed class StorageSwitchServiceTests : IAsyncDisposable
     public StorageSwitchServiceTests()
     {
         _paths.EnsureCreated();
-        _settings = new JsonAppSettingsStore(_paths, NullLogger<JsonAppSettingsStore>.Instance);
+        _settings = new JsonAppSettingsStore(_paths, TimeProvider.System, NullLogger<JsonAppSettingsStore>.Instance);
         _settings.Load();
         _factory = new WorkTrackerStoreFactory(_paths, new PlainSecretProtector(), NullLoggerFactory.Instance);
         _live = new JsonWorkTrackerStore(_paths.DefaultDataDirectory, NullLogger<JsonWorkTrackerStore>.Instance);
@@ -49,6 +49,19 @@ public sealed class StorageSwitchServiceTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task Apply_WhenTheSettingsCannotBeSaved_LeavesTheNewStorageAlone()
+    {
+        FakeAppSettingsStore settings = new() { LoadFailure = new StorageException("unreadable") };
+        StorageSwitchService service = new(settings, _factory, _live, new StorageTransferService());
+        string folder = Path.Combine(_paths.RootDirectory, "elsewhere");
+
+        await Assert.ThrowsAsync<StorageException>(() => service.ApplyAsync(new StorageSettings { JsonDirectory = folder }, copyData: true, Ct));
+
+        Assert.False(Directory.Exists(folder));
+        Assert.Equal(0, settings.Saves);
+    }
+
+    [Fact]
     public async Task Apply_SavesProtectedSettings_AndCopiesTheData()
     {
         await _live.InitializeAsync(Ct);
@@ -61,7 +74,7 @@ public sealed class StorageSwitchServiceTests : IAsyncDisposable
             copyData: true,
             Ct);
 
-        JsonAppSettingsStore reloaded = new(_paths, NullLogger<JsonAppSettingsStore>.Instance);
+        JsonAppSettingsStore reloaded = new(_paths, TimeProvider.System, NullLogger<JsonAppSettingsStore>.Instance);
         reloaded.Load();
         Assert.Equal(StorageProviderKind.Sqlite, reloaded.Current.Storage.Provider);
         Assert.Equal($"plain:Data Source={sqlite};Pooling=False", reloaded.Current.Storage.ConnectionString);

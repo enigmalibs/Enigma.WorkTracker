@@ -50,7 +50,7 @@ dotnet test
 dotnet run --project src/Enigma.WorkTracker.Desktop
 ```
 
-The tests run on the Microsoft Testing Platform (see `global.json`). Tests that need a database server, Claude Code or a browser are skipped unless you turn them on: see [Tests that need something external](#tests-that-need-something-external).
+The tests run on the Microsoft Testing Platform (see `global.json`). Tests that need a database server, Claude Code or a browser are in the two `*.IntegrationTests` projects, and skipped unless you turn them on: see [Tests that need something external](#tests-that-need-something-external).
 
 ## Publish
 
@@ -139,7 +139,7 @@ Choose where the data is kept in Settings › Storage.
 | JSON files (the default) | None: a folder, `data/` by default |
 | SQLite | `Data Source=worktracker.db` |
 | PostgreSQL | `Host=localhost;Database=worktracker;Username=me;Password=…` |
-| SQL Server | `Server=localhost;Database=worktracker;Trusted_Connection=True;TrustServerCertificate=True` |
+| SQL Server | `Server=localhost;Database=worktracker;Trusted_Connection=True` |
 | MySQL / MariaDB | `Server=localhost;Database=worktracker;User ID=me;Password=…` |
 
 - **SQLite**:
@@ -147,9 +147,10 @@ Choose where the data is kept in Settings › Storage.
   - a relative file is resolved against the `data/` folder;
   - the folder of an absolute file is created if it is missing.
 - **PostgreSQL, SQL Server and MySQL**: the database must exist. Enigma Work Tracker creates its tables. A database created by an earlier version is upgraded when the app starts.
+- **SQL Server, on your own computer only**: if the server's certificate is refused, add `TrustServerCertificate=True`. It turns the check of the server's identity off: leave it out for any other server.
 - **The connection string** is saved in `settings.json`:
   - on Windows, encrypted for the current Windows user (DPAPI);
-  - elsewhere, in plain text.
+  - elsewhere, in plain text, in a file only your account can open.
 
   An encrypted value cannot be read by another user or on another system: enter it again there.
 - **Switching storage**:
@@ -207,7 +208,7 @@ Open it with the button on the right edge of the window or `Ctrl+Shift+A`, or wi
 The choice is used from the next message. Claude Code is needed in both cases. About the key:
 - It is saved in `settings.json`:
   - on Windows, encrypted for the current Windows user (DPAPI);
-  - elsewhere, in plain text.
+  - elsewhere, in plain text, in a file only your account can open.
 - It is never shown again. Enter another one to replace it, or press **Remove**.
 - It is given to Claude Code as the `ANTHROPIC_API_KEY` variable of that process only. It is never on a command line or in the log.
 - Only the key entered in Settings is used. An `ANTHROPIC_API_KEY` in your own environment is ignored, and so are `ANTHROPIC_AUTH_TOKEN`, `ANTHROPIC_BASE_URL` and the Bedrock, Vertex and Foundry switches.
@@ -221,7 +222,7 @@ An installation updated from 2.0 or earlier keeps the Claude subscription when i
 - list, read, create, update, extend and delete follow-ups, including summaries over a period;
 - choose the kind of each task and follow-up it creates (a meeting, a phone call, a bug…);
 - report what needs attention and list the tags in use;
-- print an HTML file to PDF with Edge, Chrome or Chromium, when file access is on;
+- print an HTML file to PDF with Edge, Chrome or Chromium, when file access is on. The browser gets the page from the application and reaches nothing else: no network, and no file but the images, fonts, style sheets and scripts beside the page;
 - ask you a question with options to click, when it needs you to choose.
 
 **Deleting.** The assistant may change or delete anything in your data: no setting restricts it. It is instructed:
@@ -249,12 +250,17 @@ Every deletion it makes is written to the log.
 | `src/Enigma.WorkTracker.Desktop` | The Avalonia desktop application. |
 | `tests/Enigma.WorkTracker.Core.UnitTests` | xUnit v3 tests of the Core. |
 | `tests/Enigma.WorkTracker.Assistant.UnitTests` | xUnit v3 tests of the Assistant. |
+| `tests/Enigma.WorkTracker.Desktop.UnitTests` | xUnit v3 tests of the Desktop application. |
+| `tests/Enigma.WorkTracker.Core.IntegrationTests` | The storage contract on a real PostgreSQL, SQL Server or MySQL / MariaDB. |
+| `tests/Enigma.WorkTracker.Assistant.IntegrationTests` | Real Claude Code turns and real PDF prints. |
 | `packaging/` | The application icon's sources (`packaging/icon/`), the Windows publish and installer scripts with Enigma.Msi's worker (`packaging/windows/`), and the Linux publish and install scripts with their desktop entry and icons (`packaging/linux/`). |
 | `docs/` | The roadmap (`docs/roadmap.md`), one plan per work item (`docs/plan/`), one completion record per delivered piece (`docs/done/`), and the release runbook (`docs/RELEASE.md`). |
 
+A source file holds one top-level type and has its name. Families of small records are the exception, and share a file: `Rows.cs` in Core, `AssistantEvent.cs`, `ToolArgs.cs` and `ToolDtos.cs` in Assistant.
+
 ## Tests that need something external
 
-These tests are skipped unless their environment variable is set:
+These tests are in projects of their own, and skipped unless their environment variable is set:
 
 | Variable | Set it to | Runs | Needs |
 |----------|-----------|------|-------|
@@ -263,7 +269,14 @@ These tests are skipped unless their environment variable is set:
 | `WORKTRACKER_TEST_MYSQL` | A MySQL or MariaDB connection string | The storage contract on MySQL / MariaDB | The same |
 | `WORKTRACKER_TEST_CLAUDE` | `1` | Three real Claude Code turns, which count against your Claude subscription, and one with a key Anthropic refuses, which costs nothing | Claude Code installed and signed in with a subscription |
 | `WORKTRACKER_TEST_CLAUDE_API_KEY` | An Anthropic API key | One real Claude Code turn, billed to that key | Claude Code installed |
-| `WORKTRACKER_TEST_BROWSER` | `1` | A real HTML-to-PDF print | Edge, Chrome or Chromium installed |
+| `WORKTRACKER_TEST_BROWSER` | `1` | A real HTML-to-PDF print, and a page that tries to reach a file and a server | Edge, Chrome or Chromium installed |
+
+The first three are in `Enigma.WorkTracker.Core.IntegrationTests`, the others in `Enigma.WorkTracker.Assistant.IntegrationTests`. Set the variables, then run the project:
+
+```bash
+dotnet test --project tests/Enigma.WorkTracker.Core.IntegrationTests
+dotnet test --project tests/Enigma.WorkTracker.Assistant.IntegrationTests
+```
 
 The database tests drop their tables after each test: never point them at a database that holds real data.
 
@@ -277,7 +290,7 @@ Five places to touch:
 4. Its entry, a label and an example connection string, in `StorageSettingsViewModel.Providers` (`src/Enigma.WorkTracker.Desktop/ViewModels/Settings/StorageSettingsViewModel.cs`).
 5. Its ADO.NET package: a `PackageVersion` in `Directory.Packages.props` and a `PackageReference` in `src/Enigma.WorkTracker.Core/Enigma.WorkTracker.Core.csproj`.
 
-To test it against a server, add a class that derives from `ServerStoreContractTests`, as the three existing engines do.
+To test it against a server, add a class that derives from `ServerStoreContractTests`, in `tests/Enigma.WorkTracker.Core.IntegrationTests`, as the three existing engines do.
 
 ## License
 

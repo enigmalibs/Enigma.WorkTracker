@@ -1,9 +1,11 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Enigma.WorkTracker.Core.Domain;
+using Enigma.WorkTracker.Core.Exchange;
 using Enigma.WorkTracker.Core.Storage;
 using Xunit;
 
@@ -282,6 +284,135 @@ public abstract class WorkTrackerStoreContractTests
         Assert.Equal("A", (await store.Projects.GetAsync(project.Id, Ct))!.Name);
     }
 
+    [Fact]
+    public async Task Batches_InsertSaveAndDelete_InEveryRepository()
+    {
+        await using (IWorkTrackerStore store = await OpenAsync())
+        {
+            await CheckBatchesAsync(store.Projects, i => MinimalProject() with { Name = $"P{i}", CreatedAt = Created.AddMinutes(i) }, item => item with { Description = "changed" }, item => item.Id);
+            await CheckBatchesAsync(store.Topics, i => MinimalTopic() with { Name = $"T{i}", CreatedAt = Created.AddMinutes(i) }, item => item with { Description = "changed" }, item => item.Id);
+            await CheckBatchesAsync(store.Tasks, i => MinimalTask() with { Title = $"Task {i}", Tags = NoTags, CreatedAt = Created.AddMinutes(i) }, item => item with { Description = "changed" }, item => item.Id);
+            await CheckBatchesAsync(store.FollowUps, i => MinimalFollowUp() with { Title = $"F{i}", CreatedAt = Created.AddMinutes(i) }, item => item with { Description = "changed" }, item => item.Id);
+        }
+
+        await using IWorkTrackerStore reopened = await ReopenStoreAsync();
+        await reopened.InitializeAsync(Ct);
+        Assert.Equal(["P1", "P3"], (await reopened.Projects.GetAllAsync(Ct)).Select(p => p.Name));
+        Assert.Equal(["F1", "F3"], (await reopened.FollowUps.GetAllAsync(Ct)).Select(f => f.Title));
+    }
+
+    private static async Task CheckBatchesAsync<T>(IRepository<T> repository, Func<int, T> create, Func<T, T> change, Func<T, Guid> idOf)
+        where T : class
+    {
+        T[] items = [.. Enumerable.Range(0, 4).Select(create)];
+
+        await repository.InsertManyAsync([items[0], items[1]], Ct);
+        Assert.Equal([idOf(items[0]), idOf(items[1])], (await repository.GetAllAsync(Ct)).Select(idOf));
+
+        IReadOnlySet<Guid> inserted = await repository.SaveManyAsync([items[2], change(items[1]), items[3]], Ct);
+        Assert.Equal([idOf(items[2]), idOf(items[3])], items.Select(idOf).Where(inserted.Contains));
+        Assert.Equal(2, inserted.Count);
+        Assert.Equal(items.Select(idOf), (await repository.GetAllAsync(Ct)).Select(idOf));
+
+        IReadOnlySet<Guid> deleted = await repository.DeleteManyAsync([idOf(items[2]), Guid.NewGuid(), idOf(items[0]), idOf(items[0])], Ct);
+        Assert.Equal([idOf(items[0]), idOf(items[2])], items.Select(idOf).Where(deleted.Contains));
+        Assert.Equal(2, deleted.Count);
+        Assert.Equal([idOf(items[1]), idOf(items[3])], (await repository.GetAllAsync(Ct)).Select(idOf));
+
+        await repository.InsertManyAsync([], Ct);
+        Assert.Empty(await repository.SaveManyAsync([], Ct));
+        Assert.Empty(await repository.DeleteManyAsync([], Ct));
+    }
+
+    [Fact]
+    public async Task ABatchThatFails_LeavesTheCollectionAsItWas()
+    {
+        await using IWorkTrackerStore store = await OpenAsync();
+        Project stored = MinimalProject() with { Name = "Stored" };
+        await store.Projects.InsertAsync(stored, Ct);
+
+        await Assert.ThrowsAsync<StorageException>(
+            () => store.Projects.InsertManyAsync([MinimalProject() with { Name = "New" }, stored with { Name = "Again" }], Ct));
+
+        Assert.Equal([stored], await store.Projects.GetAllAsync(Ct));
+    }
+
+    [Fact]
+    public async Task InsertAll_AddsEveryCollection()
+    {
+        await using (IWorkTrackerStore store = await OpenAsync())
+        {
+            await store.InsertAllAsync(new WorkspaceData([FullProject()], [FullTopic(), MinimalTopic()], [FullTask()], [FullFollowUp()]), Ct);
+            Assert.Equal((1, 2, 1, 1), await CountAsync(store));
+        }
+
+        await using IWorkTrackerStore reopened = await ReopenStoreAsync();
+        await reopened.InitializeAsync(Ct);
+        Assert.Equal((1, 2, 1, 1), await CountAsync(reopened));
+    }
+
+    [Fact]
+    public async Task InsertAll_ThatFailsInTheLastCollection_AddsNothing_AndCanBeTriedAgain()
+    {
+        await using IWorkTrackerStore store = await OpenAsync();
+        FollowUp followUp = MinimalFollowUp();
+        WorkspaceData data = new([MinimalProject()], [MinimalTopic()], [MinimalTask()], [followUp]);
+
+        await Assert.ThrowsAsync<StorageException>(() => store.InsertAllAsync(data with { FollowUps = [followUp, followUp] }, Ct));
+        Assert.Equal((0, 0, 0, 0), await CountAsync(store));
+
+        await store.InsertAllAsync(data, Ct);
+        Assert.Equal((1, 1, 1, 1), await CountAsync(store));
+    }
+
+    [Fact]
+    public async Task InsertAll_CancelledInTheLastCollection_AddsNothing()
+    {
+        await using IWorkTrackerStore store = await OpenAsync();
+        using CancellationTokenSource cancelled = CancellationTokenSource.CreateLinkedTokenSource(Ct);
+        ListThatCancels<FollowUp> followUps = new([MinimalFollowUp(), MinimalFollowUp()], cancelled);
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(
+            () => store.InsertAllAsync(new WorkspaceData([MinimalProject()], [MinimalTopic()], [MinimalTask()], followUps), cancelled.Token));
+
+        Assert.Equal((0, 0, 0, 0), await CountAsync(store));
+    }
+
+    private static async Task<(int Projects, int Topics, int Tasks, int FollowUps)> CountAsync(IWorkTrackerStore store)
+        => ((await store.Projects.GetAllAsync(Ct)).Count, (await store.Topics.GetAllAsync(Ct)).Count, (await store.Tasks.GetAllAsync(Ct)).Count, (await store.FollowUps.GetAllAsync(Ct)).Count);
+
+    /// <summary>Cancels when its items are read: the moment the store works on them.</summary>
+    private sealed class ListThatCancels<T>(IReadOnlyList<T> items, CancellationTokenSource source) : IReadOnlyList<T>
+    {
+        public int Count => items.Count;
+
+        public T this[int index] => items[index];
+
+        public IEnumerator<T> GetEnumerator()
+        {
+            source.Cancel();
+            return items.GetEnumerator();
+        }
+
+        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+    }
+
+    [Fact]
+    public async Task ACancelledBatch_LeavesTheCollectionAsItWas()
+    {
+        await using IWorkTrackerStore store = await OpenAsync();
+        Project stored = MinimalProject() with { Name = "Stored" };
+        await store.Projects.InsertAsync(stored, Ct);
+        using CancellationTokenSource cancelled = CancellationTokenSource.CreateLinkedTokenSource(Ct);
+        await cancelled.CancelAsync();
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => store.Projects.InsertManyAsync([MinimalProject()], cancelled.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => store.Projects.SaveManyAsync([stored with { Name = "Changed" }], cancelled.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => store.Projects.DeleteManyAsync([stored.Id], cancelled.Token));
+
+        Assert.Equal([stored], await store.Projects.GetAllAsync(Ct));
+    }
+
     /// <summary>
     /// Items are created in time order, as the services create them: a SQL table has no insertion order, so
     /// the SQL store lists by <c>created_at</c>, which then matches the order the JSON store keeps.
@@ -306,6 +437,70 @@ public abstract class WorkTrackerStoreContractTests
         Assert.Equal(topics.Select(t => t.Id), (await store.Topics.GetAllAsync(Ct)).Select(t => t.Id));
         Assert.Equal(tasks.Select(t => t.Id), (await store.Tasks.GetAllAsync(Ct)).Select(t => t.Id));
         Assert.Equal(followUps.Select(f => f.Id), (await store.FollowUps.GetAllAsync(Ct)).Select(f => f.Id));
+    }
+
+    [Fact]
+    public async Task ByParent_GivesOnlyItsChildren_Complete_InCreationOrder()
+    {
+        await using IWorkTrackerStore store = await OpenAsync();
+        Guid parent = Guid.NewGuid();
+        Topic[] topics = [FullTopic() with { ProjectId = parent }, FullTopic() with { ProjectId = parent, CreatedAt = Created.AddMinutes(1) }];
+        TaskItem[] tasks = [FullTask() with { TopicId = parent }, FullTask() with { TopicId = parent, CreatedAt = Created.AddMinutes(1) }];
+        FollowUp[] followUps = [FullFollowUp() with { TopicId = parent }, FullFollowUp() with { TopicId = parent, CreatedAt = Created.AddMinutes(1) }];
+        await store.InsertAllAsync(new WorkspaceData([], [topics[0], FullTopic(), topics[1]], [tasks[0], FullTask(), tasks[1]], [followUps[0], FullFollowUp(), followUps[1]]), Ct);
+
+        Assert.Equal(topics, await store.Topics.GetByProjectAsync(parent, Ct));
+        Assert.Equal(followUps, await store.FollowUps.GetByTopicAsync(parent, Ct));
+        IReadOnlyList<TaskItem> found = await store.Tasks.GetByTopicAsync(parent, Ct);
+        Assert.Equal(2, found.Count);
+        AssertSameTask(tasks[0], found[0]);
+        AssertSameTask(tasks[1], found[1]);
+        Assert.Empty(await store.Topics.GetByProjectAsync(Guid.NewGuid(), Ct));
+        Assert.Empty(await store.Tasks.GetByTopicAsync(Guid.NewGuid(), Ct));
+        Assert.Empty(await store.FollowUps.GetByTopicAsync(Guid.NewGuid(), Ct));
+    }
+
+    [Fact]
+    public async Task TasksWithoutDescription_AreComplete_ButForTheDescription()
+    {
+        await using IWorkTrackerStore store = await OpenAsync();
+        TaskItem[] tasks = [.. Enum.GetValues<TaskItemStatus>().Select((status, i) => FullTask() with { Status = status, CreatedAt = Created.AddMinutes(i) })];
+        await store.Tasks.InsertManyAsync(tasks, Ct);
+
+        IReadOnlyList<TaskItem> all = await store.Tasks.GetWithoutDescriptionAsync(includeClosed: true, Ct);
+        IReadOnlyList<TaskItem> open = await store.Tasks.GetWithoutDescriptionAsync(includeClosed: false, Ct);
+
+        Assert.Equal(tasks.Length, all.Count);
+        Assert.All(all.Zip(tasks), pair => AssertSameTask(pair.Second with { Description = null }, pair.First));
+        Assert.Equal(tasks.Where(task => !task.Status.IsClosed()).Select(task => task.Id), open.Select(task => task.Id));
+        Assert.NotNull((await store.Tasks.GetAsync(tasks[0].Id, Ct))!.Description);
+    }
+
+    [Fact]
+    public async Task Counts_ArePerTopic_AndPerStatusForTheTasks()
+    {
+        await using IWorkTrackerStore store = await OpenAsync();
+        Guid a = Guid.NewGuid();
+        Guid b = Guid.NewGuid();
+        TaskItem[] tasks =
+        [
+            MinimalTask() with { TopicId = a, Status = TaskItemStatus.Todo },
+            MinimalTask() with { TopicId = a, Status = TaskItemStatus.Todo },
+            MinimalTask() with { TopicId = a, Status = TaskItemStatus.Done },
+            MinimalTask() with { TopicId = b, Status = TaskItemStatus.Todo },
+        ];
+        Assert.Empty(await store.Tasks.CountByTopicAsync(Ct));
+        Assert.Empty(await store.FollowUps.CountByTopicAsync(Ct));
+
+        await store.Tasks.InsertManyAsync(tasks, Ct);
+        await store.FollowUps.InsertManyAsync([MinimalFollowUp() with { TopicId = b }, MinimalFollowUp() with { TopicId = b }], Ct);
+
+        IReadOnlyList<TaskCount> counts = await store.Tasks.CountByTopicAsync(Ct);
+        Assert.Equal(3, counts.Count);
+        Assert.Contains(new TaskCount(a, TaskItemStatus.Todo, 2), counts);
+        Assert.Contains(new TaskCount(a, TaskItemStatus.Done, 1), counts);
+        Assert.Contains(new TaskCount(b, TaskItemStatus.Todo, 1), counts);
+        Assert.Equal(new Dictionary<Guid, int> { [b] = 2 }, await store.FollowUps.CountByTopicAsync(Ct));
     }
 
     [Fact]

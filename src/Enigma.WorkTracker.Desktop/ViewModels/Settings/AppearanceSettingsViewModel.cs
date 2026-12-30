@@ -8,7 +8,7 @@ using Enigma.WorkTracker.Desktop.Services;
 namespace Enigma.WorkTracker.Desktop.ViewModels.Settings;
 
 /// <summary>The Appearance section of the Settings page: the theme, applied and saved at once.</summary>
-public sealed class AppearanceSettingsViewModel : ObservableObject
+public sealed class AppearanceSettingsViewModel : ObservableObject, ISettingsSection
 {
     private readonly IAppSettingsStore _settings;
     private readonly IThemeService _theme;
@@ -31,21 +31,14 @@ public sealed class AppearanceSettingsViewModel : ObservableObject
         {
             if (SetProperty(ref field, value) && value != _settings.Current.Theme)
             {
-                _ = ApplyAsync(value);
+                ApplyAsync(value).Observe(_feedback, "The theme could not be saved");
             }
         }
     }
 
     private async Task ApplyAsync(AppTheme theme)
     {
-        try
-        {
-            _theme.Apply(theme);
-            await _settings.SaveAsync(_settings.Current with { Theme = theme });
-        }
-        catch (Exception exception)
-        {
-            _feedback.Error($"The theme could not be saved: {exception.Message}", exception);
-        }
+        _theme.Apply(theme);
+        await _settings.SaveAsync(_settings.Current with { Theme = theme });
     }
 }

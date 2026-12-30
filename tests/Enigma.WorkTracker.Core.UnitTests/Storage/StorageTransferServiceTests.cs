@@ -7,6 +7,7 @@ using Enigma.WorkTracker.Core.Domain;
 using Enigma.WorkTracker.Core.Storage;
 using Enigma.WorkTracker.Core.Storage.Json;
 using Enigma.WorkTracker.Core.Storage.Sql;
+using Enigma.WorkTracker.Core.UnitTests.Fakes;
 using Enigma.WorkTracker.Core.UnitTests.Storage.Sql;
 using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
@@ -48,6 +49,42 @@ public sealed class StorageTransferServiceTests : IDisposable
         await new StorageTransferService().CopyAllAsync(sqlite, back, Ct);
         await data.AssertStoredInAsync(back);
         Assert.Equal(ActivityKind.Repair, (await back.Tasks.GetAsync(data.Tasks[0].Id, Ct))!.Kind);
+    }
+
+    [Fact]
+    public async Task ACopy_IsOneWrite()
+    {
+        InMemoryWorkTrackerStore source = new();
+        await Sample().InsertIntoAsync(source);
+        CountingStore target = new(new InMemoryWorkTrackerStore());
+
+        await new StorageTransferService().CopyAllAsync(source, target, Ct);
+
+        Assert.Equal(1, target.InsertedTogether);
+        Assert.Equal([0, 0, 0, 0], target.Writes);
+    }
+
+    [Fact]
+    public async Task ACopyThatFails_LeavesTheTargetEmpty_AndCanBeTriedAgain()
+    {
+        Data data = Sample();
+        InMemoryWorkTrackerStore source = new();
+        await data.InsertIntoAsync(source);
+        await using JsonWorkTrackerStore target = NewJson("target");
+        await target.InitializeAsync(Ct);
+
+        // A directory squatting on the last file makes its replacement fail, after the three others.
+        string squatter = Path.Combine(_directory, "target", "follow-ups.json");
+        Directory.CreateDirectory(squatter);
+        await Assert.ThrowsAsync<StorageException>(() => new StorageTransferService().CopyAllAsync(source, target, Ct));
+
+        Assert.Empty(await target.Projects.GetAllAsync(Ct));
+        Directory.Delete(squatter);
+        await using JsonWorkTrackerStore reopened = NewJson("target");
+        await reopened.InitializeAsync(Ct);
+        await new StorageTransferService().CopyAllAsync(source, reopened, Ct);
+        await data.AssertStoredInAsync(reopened);
+        Assert.Empty(Directory.GetFiles(Path.Combine(_directory, "target"), "*.tmp"));
     }
 
     [Theory]

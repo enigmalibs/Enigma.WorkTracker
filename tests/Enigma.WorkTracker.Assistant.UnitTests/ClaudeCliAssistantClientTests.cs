@@ -76,6 +76,22 @@ public sealed class ClaudeCliAssistantClientTests : IDisposable
     }
 
     [Fact]
+    public async Task ALineThatCannotBeRead_IsLoggedByItsLengthOnly_AndTheTurnGoesOn()
+    {
+        const string unreadable = """{"type":"assistant","text":"my secret plan""";
+        _runner.Enqueue([Fixtures.Init, unreadable, "", """{"type":"something_new"}""", Fixtures.Result]);
+
+        List<AssistantEvent> events = await CollectAsync(Create().RunTurnAsync("Hello", Options, Ct));
+
+        Assert.IsType<TurnCompleted>(events[^1]);
+        string client = typeof(ClaudeCliAssistantClient).FullName!;
+        string skipped = Assert.Single(_logs.Messages(LogLevel.Debug, client));
+        Assert.Contains($" {unreadable.Length} characters", skipped, StringComparison.Ordinal);
+        Assert.Contains(_logs.Messages(LogLevel.Information, client), message => message.Contains("unreadable lines: 1", StringComparison.Ordinal));
+        Assert.All(Enum.GetValues<LogLevel>().SelectMany(level => _logs.Messages(level, client)), message => Assert.DoesNotContain("secret", message, StringComparison.Ordinal));
+    }
+
+    [Fact]
     public async Task NoFileAccess_KeepsTheSystemPrompt_AndCreatesNoFilesFolder()
     {
         _runner.Enqueue([Fixtures.Result]);

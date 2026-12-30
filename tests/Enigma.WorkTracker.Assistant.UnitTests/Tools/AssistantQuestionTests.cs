@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
 using Enigma.WorkTracker.Assistant.Tools;
 using Xunit;
 
@@ -58,6 +60,7 @@ public sealed class AssistantQuestionTests
     public void LabelsMustBeNonEmpty_Short_AndDistinct()
     {
         Assert.Throws<AssistantToolException>(() => AssistantQuestion.Validate("Q?", Options("A", " "), false));
+        Assert.Throws<AssistantToolException>(() => AssistantQuestion.Validate("Q?", JsonSerializer.Deserialize<List<QuestionOptionArgs>>("""[{ "Label": "A" }, null]"""), false));
         Assert.Throws<AssistantToolException>(() => AssistantQuestion.Validate("Q?", Options("A", new string('b', 81)), false));
         AssistantToolException duplicate = Assert.Throws<AssistantToolException>(() => AssistantQuestion.Validate("Q?", Options("Yes", " yes "), false));
         Assert.Contains("\"yes\"", duplicate.Message, StringComparison.Ordinal);

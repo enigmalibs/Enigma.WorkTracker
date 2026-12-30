@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Enigma.WorkTracker.Core.Domain;
+using Enigma.WorkTracker.Core.Exchange;
 using Enigma.WorkTracker.Core.Storage;
 
 namespace Enigma.WorkTracker.Core.UnitTests.Fakes;
@@ -21,6 +22,14 @@ public sealed class InMemoryWorkTrackerStore : IWorkTrackerStore
 
     public Task InitializeAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
 
+    public async Task InsertAllAsync(WorkspaceData data, CancellationToken cancellationToken = default)
+    {
+        await Projects.InsertManyAsync(data.Projects, cancellationToken);
+        await Topics.InsertManyAsync(data.Topics, cancellationToken);
+        await Tasks.InsertManyAsync(data.Tasks, cancellationToken);
+        await FollowUps.InsertManyAsync(data.FollowUps, cancellationToken);
+    }
+
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;
 
     private abstract class Repository<T> : IRepository<T>
@@ -35,6 +44,14 @@ public sealed class InMemoryWorkTrackerStore : IWorkTrackerStore
             lock (_lock)
             {
                 return Task.FromResult<IReadOnlyList<T>>([.. _order.Select(id => _items[id])]);
+            }
+        }
+
+        protected IReadOnlyList<T> Where(Func<T, bool> predicate)
+        {
+            lock (_lock)
+            {
+                return [.. _order.Select(id => _items[id]).Where(predicate)];
             }
         }
 
@@ -91,6 +108,58 @@ public sealed class InMemoryWorkTrackerStore : IWorkTrackerStore
             }
         }
 
+        public Task InsertManyAsync(IReadOnlyCollection<T> items, CancellationToken cancellationToken = default)
+        {
+            lock (_lock)
+            {
+                if (items.Any(item => _items.ContainsKey(IdOf(item))))
+                {
+                    throw new StorageException("Duplicate id.");
+                }
+
+                foreach (T item in items)
+                {
+                    _items.Add(IdOf(item), item);
+                    _order.Add(IdOf(item));
+                }
+            }
+
+            return Task.CompletedTask;
+        }
+
+        public Task<IReadOnlySet<Guid>> SaveManyAsync(IReadOnlyCollection<T> items, CancellationToken cancellationToken = default)
+        {
+            lock (_lock)
+            {
+                HashSet<Guid> inserted = [];
+                foreach (T item in items)
+                {
+                    Guid id = IdOf(item);
+                    if (_items.TryAdd(id, item))
+                    {
+                        _order.Add(id);
+                        inserted.Add(id);
+                    }
+                    else
+                    {
+                        _items[id] = item;
+                    }
+                }
+
+                return Task.FromResult<IReadOnlySet<Guid>>(inserted);
+            }
+        }
+
+        public Task<IReadOnlySet<Guid>> DeleteManyAsync(IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken = default)
+        {
+            lock (_lock)
+            {
+                HashSet<Guid> deleted = [.. ids.Where(_items.Remove)];
+                _order.RemoveAll(deleted.Contains);
+                return Task.FromResult<IReadOnlySet<Guid>>(deleted);
+            }
+        }
+
         protected Task<int> DeleteWhereAsync(Func<T, bool> predicate)
         {
             lock (_lock)
@@ -116,6 +185,9 @@ public sealed class InMemoryWorkTrackerStore : IWorkTrackerStore
 
     private sealed class TopicRepository : Repository<Topic>, ITopicRepository
     {
+        public Task<IReadOnlyList<Topic>> GetByProjectAsync(Guid projectId, CancellationToken cancellationToken = default)
+            => Task.FromResult(Where(topic => topic.ProjectId == projectId));
+
         public Task<int> DeleteByProjectAsync(Guid projectId, CancellationToken cancellationToken = default)
             => DeleteWhereAsync(topic => topic.ProjectId == projectId);
 
@@ -124,6 +196,16 @@ public sealed class InMemoryWorkTrackerStore : IWorkTrackerStore
 
     private sealed class TaskRepository : Repository<TaskItem>, ITaskRepository
     {
+        public Task<IReadOnlyList<TaskItem>> GetByTopicAsync(Guid topicId, CancellationToken cancellationToken = default)
+            => Task.FromResult(Where(task => task.TopicId == topicId));
+
+        public Task<IReadOnlyList<TaskItem>> GetWithoutDescriptionAsync(bool includeClosed, CancellationToken cancellationToken = default)
+            => Task.FromResult<IReadOnlyList<TaskItem>>([.. Where(task => includeClosed || !task.Status.IsClosed()).Select(task => task with { Description = null })]);
+
+        public Task<IReadOnlyList<TaskCount>> CountByTopicAsync(CancellationToken cancellationToken = default)
+            => Task.FromResult<IReadOnlyList<TaskCount>>(
+                [.. Where(_ => true).CountBy(task => (task.TopicId, task.Status)).Select(count => new TaskCount(count.Key.TopicId, count.Key.Status, count.Value))]);
+
         public Task<int> DeleteByTopicAsync(Guid topicId, CancellationToken cancellationToken = default)
             => DeleteWhereAsync(task => task.TopicId == topicId);
 
@@ -132,6 +214,12 @@ public sealed class InMemoryWorkTrackerStore : IWorkTrackerStore
 
     private sealed class FollowUpRepository : Repository<FollowUp>, IFollowUpRepository
     {
+        public Task<IReadOnlyList<FollowUp>> GetByTopicAsync(Guid topicId, CancellationToken cancellationToken = default)
+            => Task.FromResult(Where(followUp => followUp.TopicId == topicId));
+
+        public Task<IReadOnlyDictionary<Guid, int>> CountByTopicAsync(CancellationToken cancellationToken = default)
+            => Task.FromResult<IReadOnlyDictionary<Guid, int>>(Where(_ => true).CountBy(followUp => followUp.TopicId).ToDictionary());
+
         public Task<int> DeleteByTopicAsync(Guid topicId, CancellationToken cancellationToken = default)
             => DeleteWhereAsync(followUp => followUp.TopicId == topicId);
 

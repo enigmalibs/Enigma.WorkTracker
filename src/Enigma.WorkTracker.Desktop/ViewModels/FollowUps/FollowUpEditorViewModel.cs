@@ -16,7 +16,7 @@ namespace Enigma.WorkTracker.Desktop.ViewModels.FollowUps;
 /// The form of the follow-up editor page. The date is entered as a day, an optional time and an "approximate"
 /// flag; <see cref="FollowUpDate.Compose"/> turns them into the stored date and precision.
 /// </summary>
-public sealed class FollowUpEditorViewModel : ObservableValidator
+public sealed class FollowUpEditorViewModel : ObservableValidator, IEditorForm
 {
     private readonly IWorkspaceService _workspace;
     private readonly TimeProvider _time;
@@ -29,7 +29,7 @@ public sealed class FollowUpEditorViewModel : ObservableValidator
     }
 
     [Required(ErrorMessage = "The title is required.")]
-    [MaxLength(200, ErrorMessage = "The title must be at most 200 characters.")]
+    [MaxLength(DomainLimits.TitleMaxLength, ErrorMessage = "The title must be at most {1:N0} characters.")]
     public string Title
     {
         get;
@@ -108,7 +108,7 @@ public sealed class FollowUpEditorViewModel : ObservableValidator
     }
 
     /// <summary>Markdown.</summary>
-    [MaxLength(500_000, ErrorMessage = "The description must be at most 500 000 characters.")]
+    [MaxLength(DomainLimits.FollowUpDescriptionMaxLength, ErrorMessage = "The description must be at most {1:N0} characters.")]
     public string Description
     {
         get;

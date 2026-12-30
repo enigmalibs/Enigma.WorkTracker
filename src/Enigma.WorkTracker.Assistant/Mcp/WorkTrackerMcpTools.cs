@@ -7,6 +7,7 @@ using System.Text.Json.Serialization;
 using System.Threading;
 using System.Threading.Tasks;
 using Enigma.WorkTracker.Assistant.Tools;
+using Enigma.WorkTracker.Core.Diagnostics;
 using Microsoft.Extensions.Logging;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
@@ -285,7 +286,7 @@ public sealed partial class WorkTrackerMcpTools
     // ---- Files and questions
 
     [McpServerTool(Name = "save_pdf")]
-    [Description("Print an HTML file to a PDF file with a headless browser. Write the report as a self-contained HTML file first (inline CSS, no external resources). A relative path is taken from the files folder. Only works while the user has turned on file access; in app-folder mode both files must be inside the Enigma Work Tracker folder. Returns the PDF's full path and size.")]
+    [Description("Print an HTML file to a PDF file with a headless browser. Write the report as a self-contained HTML file first (inline CSS, no external resources): the browser has no network access and reads no other file than the images, fonts, style sheets and scripts in the HTML file's folder. A relative path is taken from the files folder. Only works while the user has turned on file access; in app-folder mode both files must be inside the Enigma Work Tracker folder. Returns the PDF's full path and size.")]
     public Task<CallToolResult> SavePdfAsync(
         [Description("The HTML file to print, .html or .htm.")] string htmlPath,
         [Description("The PDF file to write, ending with .pdf; replaced if it exists.")] string pdfPath,
@@ -343,9 +344,14 @@ public sealed partial class WorkTrackerMcpTools
         }
         catch (Exception exception)
         {
-            // The model gets the message and can tell the user; the log keeps the details.
+            // What the model gets leaves this computer: the application's own words, but not the message of a database
+            // or of the system inside them, which may name a server, a user or a folder. The log has it all.
             LogToolFailed(exception, tool);
-            return Result($"The operation failed: {exception.Message}", isError: true);
+            return Result(
+                exception is ReportedException { InnerException: null }
+                    ? $"The operation failed: {exception.Message}"
+                    : "The operation failed. The application's log has the details.",
+                isError: true);
         }
     }
 

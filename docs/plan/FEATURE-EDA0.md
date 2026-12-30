@@ -1,6 +1,6 @@
 # FEATURE-EDA0 — Release 2.2.0
 
-**Status:** TODO
+**Status:** DONE
 **Type:** FEATURE
 **Branch:** `feature/feature-eda0-release-2-2-0`
 **Run:** feature/2026-12-30-release-2-2-0

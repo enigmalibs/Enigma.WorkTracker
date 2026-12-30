@@ -1,5 +1,71 @@
 # Release notes
 
+## 2.2.0 — 2026-12-30
+
+No new screen this time: the whole application was reviewed, and this release brings what came out of
+it. Your files and secrets are better protected, a failure is shown and logged instead of lost, and
+long lists build only what you look at.
+
+### Protection
+
+- **HTML to PDF.** The page the assistant prints is now given to the browser by the application itself,
+  and the browser reaches nothing else: no network, and no file but the images, fonts, style sheets and
+  scripts beside the page. Until now, nothing kept a page from opening any file your account can read.
+- **On Linux and macOS**, `settings.json`, which may hold your API key and your connection string, and
+  the assistant's `mcp-config.json` can be opened by your account only. So can the application's
+  folder. What an earlier version left open is closed at the first start. A folder of your own, set
+  with `ENIGMA_WORKTRACKER_HOME`, keeps its permissions; the two files in it are closed. Windows needed
+  no change.
+- **SQL Server.** The example connection string no longer turns off the check of the server's
+  certificate. A note under the box says when `TrustServerCertificate=True` is needed, and what it
+  does. A connection string already saved is not changed.
+
+### When something goes wrong
+
+- An unexpected error in the open window no longer closes the application: a message says so, the
+  details are in the log, and what you were typing is still there.
+- A page that cannot be loaded, and work that fails in the background, are now shown and logged.
+- When `settings.json` cannot be read, the application starts with the default settings, the default
+  storage included, and tells you, instead of not starting. Until the next start it saves no setting,
+  so your file is never replaced by the defaults.
+- Copying the data to a new storage is all or nothing: if it fails, the new storage is still empty and
+  you can try again.
+- An import writes the projects, the topics, the tasks and the follow-ups each in one go. If one of them
+  fails, nothing of it is stored; importing the same file again still finishes the job. When the
+  assistant deletes several tasks or follow-ups at once, either all go or none does.
+- Messages are in the application's own words. The technical text of an error it did not expect is in the
+  log only, and is no longer given to the assistant.
+- At each start, one line of the log gives the version, the build, the application's folder, the
+  storage, and the assistant's file access and sign-in: the line to copy into a bug report.
+
+### Everyday use
+
+- The task list, the timeline and the assistant's chat build only the items in view, however long they
+  are.
+- When the data changes, the Dashboard and the Projects page update the rows that changed and keep the
+  others, with the focus where it was.
+- In Settings, the path of Claude Code is saved when you leave its box or press Enter, and the reminders'
+  numbers shortly after the last key, instead of at every key.
+- A screen reader reads the label of the buttons that have an icon and a text; some were read as a
+  technical name.
+- On the dark theme, the shadow of a card being dragged can be seen.
+
+### Compatibility
+
+- Your data and your settings are used as they are: no change to the JSON files, the databases, the
+  export file or `settings.json`.
+- Coming from 2.0, read the 2.1.0 section below as well: it says which account the assistant uses after
+  the update.
+- The way the databases are read and written was reworked. As before, it was tested on SQLite, and not
+  on a real PostgreSQL, SQL Server or MySQL server.
+
+### Dependencies
+
+- No change. Still held back: the Avalonia set (12.1.4; 12.1.6 and 12.2.2 are out, to be moved as one),
+  MySqlConnector 3.1.0, whose storage tests need a MySQL server, the .NET 11 majors of the `Microsoft.*`
+  packages, Npgsql 11 and Serilog.Extensions.Hosting 11, and ModelContextProtocol.AspNetCore 2.5.0,
+  which asks for .NET 11 assemblies. No package has a known vulnerability.
+
 ## 2.1.0 — 2026-12-29
 
 The assistant can now be paid for in two ways, chosen in Settings: an Anthropic API key, or the Claude

@@ -10,10 +10,9 @@ namespace Enigma.WorkTracker.Desktop.Controls;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The library's <see cref="SettingsCard"/> runs its command the moment any button is pressed: a right
-/// click would open the item instead of its menu, and the press that starts a drag would open it too. This
-/// card runs its command on a tap instead (a left press and release in place, which a drag never is), and
-/// on Enter or Space when it has the focus.
+/// The library's <see cref="SettingsCard"/> runs its command the moment the left button is pressed: the
+/// press that starts a drag would open the item. This card runs its command on a tap instead (a left press
+/// and release in place, which a drag never is), and on Enter or Space when it has the focus.
 /// </para>
 /// <para>
 /// Its look is the library card's (<c>Styles/WorkCard.axaml</c>), plus a <see cref="Details"/> line under
@@ -55,7 +54,7 @@ public class WorkCard : SettingsCard
     }
 
     /// <summary>Shows the pressed look for the left button only, and runs nothing.</summary>
-    /// <remarks>Deliberately not the base, which runs the command on any press.</remarks>
+    /// <remarks>Deliberately not the base, which runs the command on the press.</remarks>
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
         if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)

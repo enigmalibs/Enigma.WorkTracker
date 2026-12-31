@@ -61,7 +61,10 @@ public sealed class UserFeedback : IUserFeedback
             dialog.Content = new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap };
             dialog.PrimaryButtonText = confirmText;
             dialog.CloseButtonText = "Cancel";
-            dialog.DefaultButton = DefaultButton.Primary;
+
+            // The default button has the focus when the dialog opens. Most confirmations cannot be undone, and an
+            // Enter still held down from the menu that asked must not answer them.
+            dialog.DefaultButton = DefaultButton.Close;
         });
         return result == DialogResult.Primary;
     }

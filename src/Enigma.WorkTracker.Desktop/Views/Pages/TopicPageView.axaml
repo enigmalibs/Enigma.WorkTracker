@@ -211,8 +211,7 @@
               <ItemsControl Classes="long-list" ItemsSource="{Binding CardsView.View}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="followUps:FollowUpCardViewModel">
-                    <!-- A click toggles the card; a right click, or the menu key, opens its menu
-                         (OnTimelinePointerPressed keeps the right press from toggling it). -->
+                    <!-- A click toggles the card; a right click, or the menu key, opens its menu. -->
                     <enigma:SettingsCardExpander Margin="0,0,0,8"
                                                  Header="{Binding HeaderText}"
                                                  Description="{Binding PreviewText}"

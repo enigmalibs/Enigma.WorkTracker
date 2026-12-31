@@ -11,7 +11,8 @@
     <TextBlock Classes="error-line"
                IsVisible="{Binding HasError}"
                Text="{Binding Error}" />
-    <editors:TextEditor Title="Name"
+    <editors:TextEditor x:Name="NameEditor"
+                        Title="Name"
                         Text="{Binding Name, Mode=TwoWay}"
                         MaxLength="{x:Static domain:DomainLimits.NameMaxLength}"
                         PlaceholderText="{Binding #Root.NamePlaceholder}" />

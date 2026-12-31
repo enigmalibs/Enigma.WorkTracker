@@ -1,6 +1,6 @@
 # FEATURE-93C4 — Update the NuGet packages
 
-**Status:** TODO
+**Status:** IN PROGRESS
 **Type:** FEATURE
 **Branch:** one per phase — `feature/feature-93c4-phase01-enigma-desktop`, `feature/feature-93c4-phase02-avalonia-set`, `feature/feature-93c4-phase03-net11-packages`, `feature/feature-93c4-phase04-database-drivers`
 **Run:** feature/2026-12-31-release-2-3-0
@@ -64,7 +64,7 @@ and the application behaves as before or better. The application itself stays on
 
 ## PHASE01 — Enigma.Avalonia.Desktop 1.4.0
 
-**Status:** TODO
+**Status:** DONE
 
 1. `Directory.Packages.props`: Enigma.Avalonia.Desktop 1.3.0 → 1.4.0.
 2. `UserFeedback.ConfirmAsync`: the default button is the one that changes nothing, **Cancel**.

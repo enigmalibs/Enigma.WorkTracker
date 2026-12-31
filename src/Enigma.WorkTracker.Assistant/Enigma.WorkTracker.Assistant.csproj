@@ -12,6 +12,8 @@
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="ModelContextProtocol.AspNetCore" />
+    <!-- One version of the Microsoft.Extensions set, in the tests too (see the Desktop's project file). -->
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../Enigma.WorkTracker.Core/Enigma.WorkTracker.Core.csproj" />

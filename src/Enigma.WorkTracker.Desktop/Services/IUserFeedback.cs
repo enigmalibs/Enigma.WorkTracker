@@ -29,8 +29,8 @@ public interface IUserFeedback
     void Error(string headline, Exception exception, string? advice = null);
 
     /// <summary>
-    /// Asks for a confirmation; <see langword="true"/> only when the confirm button was pressed. Once open, the dialog
-    /// waits for the user: a cancellation only keeps it from opening.
+    /// Asks for a confirmation; <see langword="true"/> only when the confirm button was pressed. The dialog opens with
+    /// the focus on Cancel. Once open, it waits for the user: a cancellation only keeps it from opening.
     /// </summary>
     Task<bool> ConfirmAsync(string title, string message, string confirmText, CancellationToken cancellationToken = default);
 

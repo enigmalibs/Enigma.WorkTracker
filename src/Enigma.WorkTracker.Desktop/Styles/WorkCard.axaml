@@ -6,10 +6,11 @@
   <!-- The library draws its cards' chevron with this path and does not export it. -->
   <StreamGeometry x:Key="WorkCardChevronGeometry">M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z</StreamGeometry>
 
-  <!-- The look of Enigma.Avalonia.Desktop's SettingsCard (1.2.0, Themes/Controls/SettingsCard.axaml):
+  <!-- The look of Enigma.Avalonia.Desktop's SettingsCard (1.4.0, Themes/Controls/SettingsCard.axaml):
        the same surface, border, corner, padding, icon box, header, description and chevron, and the same
        hover and pressed brushes. Added: an optional grip on the left, a details line under the
-       description, a header on two lines at most, a focus border, and a muted header. -->
+       description, a header on two lines at most, a focus border, and a muted header. Left out: the
+       disabled look, which would only flash while a card's own command runs. -->
   <ControlTheme x:Key="{x:Type controls:WorkCard}" TargetType="controls:WorkCard">
     <Setter Property="Background" Value="{DynamicResource EnigmaSurfaceBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource EnigmaBorderSubtleBrush}" />

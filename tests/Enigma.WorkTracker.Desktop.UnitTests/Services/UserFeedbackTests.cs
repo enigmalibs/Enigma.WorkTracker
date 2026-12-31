@@ -2,6 +2,9 @@ using System;
 using System.Linq;
 using System.Threading.Tasks;
 using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using Enigma.Avalonia.Desktop.Services;
 using Enigma.WorkTracker.Core.UnitTests.Fakes;
@@ -31,6 +34,33 @@ public sealed class UserFeedbackTests(HeadlessSession session)
                 "the message");
             (LogLevel level, string _, Exception? logged) = Assert.Single(log.Entries);
             Assert.Equal((LogLevel.Error, failure), (level, logged));
+        },
+        TestContext.Current.CancellationToken);
+
+    [Fact]
+    public Task AConfirmation_OpensOnCancel_SoThatEnterChangesNothing() => session.RunAsync(
+        async shell =>
+        {
+            Task<bool> confirmed = shell.Get<IUserFeedback>().ConfirmAsync("Delete task", "This cannot be undone.", "Delete", TestContext.Current.CancellationToken);
+            await shell.FindAsync<Button>(button => button is { Content: "Cancel", IsFocused: true });
+
+            shell.Window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+            shell.Window.KeyReleaseQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+
+            Assert.False(await confirmed);
+        },
+        TestContext.Current.CancellationToken);
+
+    [Fact]
+    public Task AConfirmation_IsGiven_ByItsButton() => session.RunAsync(
+        async shell =>
+        {
+            Task<bool> confirmed = shell.Get<IUserFeedback>().ConfirmAsync("Delete task", "This cannot be undone.", "Delete", TestContext.Current.CancellationToken);
+            Button delete = await shell.FindAsync<Button>(button => button is { Content: "Delete", IsEffectivelyVisible: true });
+
+            delete.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+
+            Assert.True(await confirmed);
         },
         TestContext.Current.CancellationToken);
 }

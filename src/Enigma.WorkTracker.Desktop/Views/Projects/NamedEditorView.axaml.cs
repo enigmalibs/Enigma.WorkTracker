@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Threading;
 
 namespace Enigma.WorkTracker.Desktop.Views.Projects;
 
@@ -31,5 +32,14 @@ public partial class NamedEditorView : UserControl
     {
         get => GetValue(FieldProperty);
         set => SetValue(FieldProperty, value);
+    }
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+
+        // Once laid out: the name is what a new item needs first. The dialog would focus one of its buttons,
+        // Cancel as long as there is no name.
+        Dispatcher.UIThread.Post(() => NameEditor.Focus(), DispatcherPriority.Loaded);
     }
 }

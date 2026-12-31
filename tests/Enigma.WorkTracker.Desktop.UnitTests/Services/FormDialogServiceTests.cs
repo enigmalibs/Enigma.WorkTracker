@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
+using Enigma.Avalonia.Desktop.Controls.Editors;
 using Enigma.Avalonia.Desktop.Services;
 using Enigma.WorkTracker.Core.Domain;
 using Enigma.WorkTracker.Desktop.Services;
@@ -71,6 +72,22 @@ public sealed class FormDialogServiceTests
     });
 
     [Fact]
+    public Task TheNameBox_HasTheFocus_EachTimeTheFormOpens() => RunAsync(async shell =>
+    {
+        int attempts = 0;
+        Task<bool> shown = Show(shell, () => Task.FromResult(++attempts < 0));
+        await shell.WaitAsync(() => FocusedField(shell) == "Name", "the focus on the name");
+
+        _form.Name = "ERP";
+        await PressAsync(shell, "Create");
+        await shell.WaitAsync(() => attempts == 1, "the first attempt");
+        await shell.WaitAsync(() => FocusedField(shell) == "Name", "the focus on the name again");
+
+        await PressAsync(shell, "Cancel");
+        Assert.False(await shown);
+    });
+
+    [Fact]
     public Task AnyOtherFailure_GoesToTheCaller() => RunAsync(async shell =>
     {
         Task<bool> shown = Show(shell, () => throw new InvalidOperationException("bad state"));
@@ -88,6 +105,9 @@ public sealed class FormDialogServiceTests
         _form.Load(null);
         return new FormDialogService(shell.Get<IContentDialogService>(), new DialogViewFactory()).ShowAsync(_form, "New project", "Create", submit);
     }
+
+    private static string? FocusedField(HeadlessShell shell)
+        => (shell.Window.FocusManager?.GetFocusedElement() as TextEditor)?.Title;
 
     private static async Task PressAsync(HeadlessShell shell, string text)
     {

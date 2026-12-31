@@ -93,7 +93,7 @@ against 12.1.4, and the Debug application starts without an error in its log.
 
 ## PHASE03 — .NET 11 packages, Serilog and MCP
 
-**Status:** TODO
+**Status:** DONE
 
 1. `Directory.Packages.props`: Microsoft.Extensions.* (5), System.Security.Cryptography.ProtectedData and
    Microsoft.Bcl.Cryptography → 11.0.1; Serilog.Extensions.Hosting → 11.0.1; ModelContextProtocol.AspNetCore

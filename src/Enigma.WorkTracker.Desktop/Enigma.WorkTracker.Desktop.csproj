@@ -24,12 +24,14 @@
     <PackageReference Include="Enigma.Icons.Avalonia" />
     <PackageReference Include="CommunityToolkit.Mvvm" />
     <PackageReference Include="Markdown.Avalonia.Tight" />
+    <!-- ASP.NET Core 10 has it too, at version 10. Serilog and the MCP SDK bring part of the
+         Microsoft.Extensions set at 11: with this one, the application runs on one version of it. -->
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
     <PackageReference Include="Serilog.Extensions.Hosting" />
     <PackageReference Include="Serilog.Sinks.File" />
   </ItemGroup>
   <ItemGroup>
-    <!-- The assistant's in-process MCP server runs on ASP.NET Core; the shared framework also provides
-         Microsoft.Extensions.Hosting, so it is not referenced as a package (NU1510). -->
+    <!-- The assistant's in-process MCP server runs on ASP.NET Core. -->
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
   <ItemGroup>

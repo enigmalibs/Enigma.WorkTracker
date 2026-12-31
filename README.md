@@ -160,7 +160,7 @@ Choose where the data is kept in Settings › Storage.
   4. Restart, which the app offers to do: the change takes effect then.
 - **Shared database**: several computers may use one server database, but nothing coordinates them. The last write wins, and a change made on another computer is not pushed to this one.
 
-**What was tested.** The test suite runs the storage contract on JSON files and on SQLite. The PostgreSQL, SQL Server and MySQL stores were **not** run against a real server during development: their SQL statements and connection handling are covered by statement tests. Their contract tests exist but are skipped unless you point them at a server (see below).
+**What was tested.** The test suite runs the storage contract on JSON files and on SQLite. For version 2.3.0 it was also run on real PostgreSQL 19 and MariaDB 12.3 servers. SQL Server and MySQL itself were **not** run: their SQL statements and connection handling are covered by statement tests. The contract tests of the servers are skipped unless you point them at one (see below).
 
 ## Import and export
 

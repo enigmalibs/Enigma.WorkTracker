@@ -220,7 +220,7 @@ public sealed class RowMapperTests
         FollowUpRow row = RowMapper.ToRow(followUp);
 
         Assert.Equal("2026-11-30T09:15", row.OccurredAt);
-        Assert.Equal("Exact", row.Precision);
+        Assert.Equal("Exact", row.DatePrecision);
         Assert.Equal(followUp, RowMapper.ToDomain(row));
     }
 

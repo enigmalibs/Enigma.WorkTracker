@@ -76,7 +76,8 @@ internal sealed class FollowUpRow
 
     public string OccurredAt { get; set; } = string.Empty;
 
-    public string Precision { get; set; } = string.Empty;
+    /// <summary>Not named <c>Precision</c>: the name is a column alias, and that word is reserved in MySQL, MariaDB and SQL Server.</summary>
+    public string DatePrecision { get; set; } = string.Empty;
 
     public string Title { get; set; } = string.Empty;
 

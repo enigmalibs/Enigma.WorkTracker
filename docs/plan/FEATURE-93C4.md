@@ -1,6 +1,6 @@
 # FEATURE-93C4 — Update the NuGet packages
 
-**Status:** IN PROGRESS
+**Status:** DONE
 **Type:** FEATURE
 **Branch:** one per phase — `feature/feature-93c4-phase01-enigma-desktop`, `feature/feature-93c4-phase02-avalonia-set`, `feature/feature-93c4-phase03-net11-packages`, `feature/feature-93c4-phase04-database-drivers`
 **Run:** feature/2026-12-31-release-2-3-0
@@ -108,7 +108,7 @@ Accepted when the MCP server's tests pass, the published build starts on a tempo
 
 ## PHASE04 — Database drivers
 
-**Status:** TODO
+**Status:** DONE
 
 1. `Directory.Packages.props`: Microsoft.Data.Sqlite → 11.0.1, Npgsql → 11.0.0, MySqlConnector → 3.1.1.
 2. Npgsql 11 removed multiplexing: a connection string that still has `Multiplexing` or `Write Coalescing

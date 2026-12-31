@@ -4,6 +4,7 @@ using System.Data.Common;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Dapper;
 using Enigma.WorkTracker.Core.Domain;
 using Enigma.WorkTracker.Core.Exchange;
 using Microsoft.Extensions.Logging;
@@ -229,6 +230,10 @@ public sealed class SqlWorkTrackerStore : IWorkTrackerStore
         private static readonly string[] ClosedStatuses =
             [.. Enum.GetValues<TaskItemStatus>().Where(status => status.IsClosed()).Select(RowMapper.FromEnum)];
 
+        // One parameter per status: Dapper hands a list to Npgsql as one array, which NOT IN does not take.
+        private static readonly string SelectOpenWithoutDescription =
+            SelectAllWithoutDescription + "WHERE status NOT IN (" + string.Join(", ", ClosedStatuses.Select((_, i) => ClosedParameter(i))) + ") " + CreationOrder;
+
         private const string Insert =
             "INSERT INTO tasks (id, topic_id, title, description, status, priority, requester, due_date, tags, " +
             "created_at, updated_at, completed_at, kind) VALUES (@Id, @TopicId, @Title, @Description, @Status, " +
@@ -245,7 +250,7 @@ public sealed class SqlWorkTrackerStore : IWorkTrackerStore
         public Task<IReadOnlyList<TaskItem>> GetWithoutDescriptionAsync(bool includeClosed, CancellationToken cancellationToken = default)
             => includeClosed
                 ? QueryAsync<TaskItemRow, TaskItem>(SelectAllWithoutDescription + CreationOrder, null, ToDomain, cancellationToken)
-                : QueryAsync<TaskItemRow, TaskItem>(SelectAllWithoutDescription + "WHERE status NOT IN @ClosedStatuses " + CreationOrder, new { ClosedStatuses }, ToDomain, cancellationToken);
+                : QueryAsync<TaskItemRow, TaskItem>(SelectOpenWithoutDescription, ClosedParameters(), ToDomain, cancellationToken);
 
         public Task<IReadOnlyList<TaskCount>> CountByTopicAsync(CancellationToken cancellationToken = default)
             => QueryAsync<TopicCountRow, TaskCount>(
@@ -262,23 +267,36 @@ public sealed class SqlWorkTrackerStore : IWorkTrackerStore
         protected override TaskItemRow ToRow(TaskItem item) => RowMapper.ToRow(item);
 
         protected override TaskItem ToDomain(TaskItemRow row) => RowMapper.ToDomain(row);
+
+        private static string ClosedParameter(int index) => $"@Closed{index}";
+
+        private static DynamicParameters ClosedParameters()
+        {
+            DynamicParameters parameters = new();
+            for (int i = 0; i < ClosedStatuses.Length; i++)
+            {
+                parameters.Add(ClosedParameter(i), ClosedStatuses[i]);
+            }
+
+            return parameters;
+        }
     }
 
     private sealed class SqlFollowUpRepository(SqlWorkTrackerStore store)
         : SqlRepository<FollowUpRow, FollowUp>(store, "follow_ups", Columns, Insert, Update), IFollowUpRepository
     {
         private const string Columns =
-            "id AS Id, topic_id AS TopicId, occurred_at AS OccurredAt, date_precision AS Precision, title AS Title, " +
+            "id AS Id, topic_id AS TopicId, occurred_at AS OccurredAt, date_precision AS DatePrecision, title AS Title, " +
             "description AS Description, created_at AS CreatedAt, updated_at AS UpdatedAt, kind AS Kind";
 
         private const string CountByTopic = "SELECT topic_id AS TopicId, COUNT(*) AS Items FROM follow_ups GROUP BY topic_id";
 
         private const string Insert =
             "INSERT INTO follow_ups (id, topic_id, occurred_at, date_precision, title, description, created_at, updated_at, kind) " +
-            "VALUES (@Id, @TopicId, @OccurredAt, @Precision, @Title, @Description, @CreatedAt, @UpdatedAt, @Kind)";
+            "VALUES (@Id, @TopicId, @OccurredAt, @DatePrecision, @Title, @Description, @CreatedAt, @UpdatedAt, @Kind)";
 
         private const string Update =
-            "UPDATE follow_ups SET topic_id = @TopicId, occurred_at = @OccurredAt, date_precision = @Precision, title = @Title, " +
+            "UPDATE follow_ups SET topic_id = @TopicId, occurred_at = @OccurredAt, date_precision = @DatePrecision, title = @Title, " +
             "description = @Description, created_at = @CreatedAt, updated_at = @UpdatedAt, kind = @Kind WHERE id = @Id";
 
         public Task<IReadOnlyList<FollowUp>> GetByTopicAsync(Guid topicId, CancellationToken cancellationToken = default)

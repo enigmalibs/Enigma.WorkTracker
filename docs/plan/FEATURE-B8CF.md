@@ -1,6 +1,6 @@
 # FEATURE-B8CF — Release 2.3.0
 
-**Status:** TODO
+**Status:** DONE
 **Type:** FEATURE
 **Branch:** `feature/feature-b8cf-release-2-3-0`
 **Run:** feature/2026-12-31-release-2-3-0

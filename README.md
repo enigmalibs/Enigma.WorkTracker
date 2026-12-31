@@ -2,7 +2,7 @@
 
 Enigma Work Tracker is a desktop application to track your work by project and topic. Each topic holds its tasks and a timeline of follow-ups: calls, meetings, decisions, notes. A Dashboard shows what needs attention, and an AI assistant reads and changes your data, with your own Anthropic API key or Claude subscription.
 
-> **What's new in 2.2** — your files and secrets are better protected, and a failure is shown and logged instead of lost. See RELEASENOTES.md.
+> **What's new in 2.3** — every library is at its latest version, confirmations open on Cancel, and follow-ups on MariaDB and reminders on PostgreSQL work. See RELEASENOTES.md.
 
 ## Concepts
 

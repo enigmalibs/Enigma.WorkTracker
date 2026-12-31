@@ -1,5 +1,49 @@
 # Release notes
 
+## 2.3.0 — 2026-12-31
+
+Every library the application is built on is now at its latest version. That changes how dialogs open, and
+two errors with database servers were found and fixed on the way. If your data is on a PostgreSQL, MySQL or
+MariaDB server, read *Database servers* before you update.
+
+### Dialogs
+
+- **A confirmation opens on Cancel.** Pressing Enter as soon as it appears changes nothing: to delete, choose
+  the other button. Until now the keyboard stayed on the page behind the dialog.
+- The forms of a project and of a topic open with the cursor in the name box, as those of a task and of a
+  follow-up already did.
+- The export and import dialogs open on their main button.
+
+### Database servers
+
+- **Fixed: follow-ups could not be read on MariaDB**: the database reported an error in the SQL syntax. The
+  cause is a word that MySQL and SQL Server reserve as well, so the correction should hold for them too.
+- **Fixed: the open tasks could not be read on PostgreSQL**, which the reminders need.
+- **PostgreSQL:** take `Multiplexing` and `Write Coalescing Buffer Threshold Bytes` out of your connection
+  string, even if they are turned off. The driver no longer knows them, and the storage does not open.
+- **MySQL and MariaDB:** the driver fixes four security advisories, and checks certificates more strictly. With
+  `SslMode=VerifyCA` or `VerifyFull`, a certificate your computer does not trust is now refused. Have your
+  computer trust it; for MariaDB, `DeferCertificateValidation=True` brings the previous behaviour back.
+
+### Compatibility
+
+- Your data and your settings are used as they are: no change to the JSON files, the databases, the export
+  file or `settings.json`.
+- The application still runs on .NET 10 and ASP.NET Core 10: there is nothing new to install.
+- The storage was tested on JSON files, SQLite, PostgreSQL 19 and MariaDB 12.3, and not on a real SQL Server or
+  MySQL server.
+
+### Dependencies
+
+- Enigma.Avalonia.Desktop 1.3.0 → 1.4.0, which no longer brings Enigma.Core and BouncyCastle.Cryptography;
+  Enigma.Icons.Avalonia 1.0.0 → 1.1.1.
+- Avalonia, as one set: 12.1.4 → 12.2.2.
+- `Microsoft.Extensions.*`, Microsoft.Bcl.Cryptography and System.Security.Cryptography.ProtectedData 10.0.16 →
+  11.0.1; Serilog.Extensions.Hosting 10.0.0 → 11.0.1; ModelContextProtocol.AspNetCore 2.4.1 → 2.5.0.
+- Microsoft.Data.Sqlite 10.0.16 → 11.0.1, with SQLite 3.53.4; Npgsql 10.0.4 → 11.0.0; MySqlConnector 3.0.0 →
+  3.1.1.
+- Nothing is held back, and no package has a known vulnerability.
+
 ## 2.2.0 — 2026-12-30
 
 No new screen this time: the whole application was reviewed, and this release brings what came out of

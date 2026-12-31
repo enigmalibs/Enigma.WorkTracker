@@ -12,12 +12,12 @@
   </ItemGroup>
   <!-- Desktop (Avalonia): the four Avalonia.* packages share one version; the Enigma packages carry an Avalonia floor -->
   <ItemGroup>
-    <PackageVersion Include="Avalonia" Version="12.1.4" />
-    <PackageVersion Include="Avalonia.Desktop" Version="12.1.4" />
-    <PackageVersion Include="Avalonia.Themes.Fluent" Version="12.1.4" />
-    <PackageVersion Include="Avalonia.Fonts.Inter" Version="12.1.4" />
+    <PackageVersion Include="Avalonia" Version="12.2.2" />
+    <PackageVersion Include="Avalonia.Desktop" Version="12.2.2" />
+    <PackageVersion Include="Avalonia.Themes.Fluent" Version="12.2.2" />
+    <PackageVersion Include="Avalonia.Fonts.Inter" Version="12.2.2" />
     <PackageVersion Include="Enigma.Avalonia.Desktop" Version="1.4.0" />
-    <PackageVersion Include="Enigma.Icons.Avalonia" Version="1.0.0" />
+    <PackageVersion Include="Enigma.Icons.Avalonia" Version="1.1.1" />
     <PackageVersion Include="AvaloniaUI.DiagnosticsSupport" Version="2.2.3" />
     <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <PackageVersion Include="Markdown.Avalonia.Tight" Version="12.0.2" />
@@ -46,6 +46,6 @@
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="10.0.16" />
     <PackageVersion Include="Microsoft.Extensions.Logging" Version="10.0.16" />
     <!-- Loads the Desktop views without a screen; same version as the Avalonia set above. -->
-    <PackageVersion Include="Avalonia.Headless" Version="12.1.4" />
+    <PackageVersion Include="Avalonia.Headless" Version="12.2.2" />
   </ItemGroup>
 </Project>

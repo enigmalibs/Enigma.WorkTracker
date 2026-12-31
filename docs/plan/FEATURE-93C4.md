@@ -80,7 +80,7 @@ main pages and of a dialog look as before.
 
 ## PHASE02 — Avalonia 12.2.2 and the icons
 
-**Status:** TODO
+**Status:** DONE
 
 1. `Directory.Packages.props`: the five `Avalonia*` packages 12.1.4 → 12.2.2, as one set;
    Enigma.Icons.Avalonia 1.0.0 → 1.1.1. Correct the group's comment if it counts wrong.

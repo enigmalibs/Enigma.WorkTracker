@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls.Primitives;
 using Enigma.Icons.Phosphor;
 
@@ -15,6 +16,12 @@ public sealed class IconLabel : TemplatedControl
     public static readonly StyledProperty<string?> TextProperty =
         AvaloniaProperty.Register<IconLabel, string?>(nameof(Text));
 
+    public IconLabel()
+    {
+        // A button without an automation name of its own is read to the user by its content's.
+        Bind(AutomationProperties.NameProperty, this.GetObservable(TextProperty));
+    }
+
     public PhosphorIcon Icon
     {
         get => GetValue(IconProperty);
@@ -26,7 +33,4 @@ public sealed class IconLabel : TemplatedControl
         get => GetValue(TextProperty);
         set => SetValue(TextProperty, value);
     }
-
-    /// <summary>The label: a button without an automation name of its own is read to the user as its content's string.</summary>
-    public override string ToString() => Text ?? string.Empty;
 }

@@ -150,7 +150,7 @@
 | FEATURE-EDA0     | Release 2.2.0                            | DONE        | docs/plan/FEATURE-EDA0.md     |
 | FEATURE-93C4     | Update the NuGet packages                | IN PROGRESS | docs/plan/FEATURE-93C4.md     |
 | - PHASE01        | Enigma.Avalonia.Desktop 1.4.0            | DONE        | (in FEATURE-93C4.md)          |
-| - PHASE02        | Avalonia 12.2.2 and the icons            | TODO        | (in FEATURE-93C4.md)          |
+| - PHASE02        | Avalonia 12.2.2 and the icons            | DONE        | (in FEATURE-93C4.md)          |
 | - PHASE03        | .NET 11 packages, Serilog and MCP        | TODO        | (in FEATURE-93C4.md)          |
 | - PHASE04        | Database drivers                         | TODO        | (in FEATURE-93C4.md)          |
 | FEATURE-B8CF     | Release 2.3.0                            | TODO        | docs/plan/FEATURE-B8CF.md     |

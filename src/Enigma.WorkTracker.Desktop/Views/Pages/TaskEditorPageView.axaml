@@ -31,35 +31,35 @@
     <StackPanel Grid.Row="1" Spacing="12">
       <WrapPanel Orientation="Horizontal" ItemSpacing="16" LineSpacing="12">
         <StackPanel Spacing="4">
-          <TextBlock Classes="caption" Text="Topic" />
+          <TextBlock Classes="field-label" Text="Topic" />
           <ComboBox Width="360"
                     ItemsSource="{Binding Form.Topics}"
                     SelectedItem="{Binding Form.SelectedTopic, Mode=TwoWay}"
                     AutomationProperties.Name="Topic" />
         </StackPanel>
         <StackPanel Spacing="4">
-          <TextBlock Classes="caption" Text="Status" />
+          <TextBlock Classes="field-label" Text="Status" />
           <ComboBox Width="180"
                     ItemsSource="{Binding Form.Statuses}"
                     SelectedItem="{Binding Form.SelectedStatus, Mode=TwoWay}"
                     AutomationProperties.Name="Status" />
         </StackPanel>
         <StackPanel Spacing="4">
-          <TextBlock Classes="caption" Text="Priority" />
+          <TextBlock Classes="field-label" Text="Priority" />
           <ComboBox Width="180"
                     ItemsSource="{Binding Form.Priorities}"
                     SelectedItem="{Binding Form.SelectedPriority, Mode=TwoWay}"
                     AutomationProperties.Name="Priority" />
         </StackPanel>
         <StackPanel Spacing="4">
-          <TextBlock Classes="caption" Text="Due date" />
+          <TextBlock Classes="field-label" Text="Due date" />
           <StackPanel Orientation="Horizontal" Spacing="8">
             <CalendarDatePicker Width="200" SelectedDate="{Binding Form.DueDate, Mode=TwoWay}" AutomationProperties.Name="Due date" />
             <Button Content="Clear" Command="{Binding Form.ClearDueDateCommand}" />
           </StackPanel>
         </StackPanel>
         <StackPanel Spacing="4">
-          <TextBlock Classes="caption" Text="Requester" />
+          <TextBlock Classes="field-label" Text="Requester" />
           <editors:TextEditor Width="260"
                               Text="{Binding Form.Requester, Mode=TwoWay}"
                               MaxLength="{x:Static domain:DomainLimits.RequesterMaxLength}"
@@ -91,7 +91,7 @@
     </StackPanel>
 
     <DockPanel Grid.Row="2">
-      <TextBlock DockPanel.Dock="Top" Classes="caption" Text="Description" Margin="0,0,0,4" />
+      <TextBlock DockPanel.Dock="Top" Classes="field-label" Text="Description" Margin="0,0,0,4" />
       <TextBox Text="{Binding Form.Description, Mode=TwoWay}"
                AcceptsReturn="True"
                TextWrapping="Wrap"

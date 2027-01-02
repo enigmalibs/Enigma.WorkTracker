@@ -21,11 +21,11 @@
 
     <WrapPanel Grid.Row="1" Orientation="Horizontal" ItemSpacing="16" LineSpacing="8">
       <StackPanel Spacing="4">
-        <TextBlock Classes="caption" Text="Date" />
+        <TextBlock Classes="field-label" Text="Date" />
         <CalendarDatePicker Width="180" SelectedDate="{Binding Form.Date, Mode=TwoWay}" AutomationProperties.Name="Date" />
       </StackPanel>
       <StackPanel Spacing="4">
-        <TextBlock Classes="caption" Text="Time" />
+        <TextBlock Classes="field-label" Text="Time" />
         <StackPanel Orientation="Horizontal" Spacing="8">
           <TimePicker ClockIdentifier="24HourClock"
                       SelectedTime="{Binding Form.Time, Mode=TwoWay}"
@@ -39,7 +39,7 @@
         <TextBlock Classes="caption" Text="Check when you do not remember the exact day." />
       </StackPanel>
       <StackPanel Spacing="4">
-        <TextBlock Classes="caption" Text="Topic" />
+        <TextBlock Classes="field-label" Text="Topic" />
         <ComboBox Width="360"
                   ItemsSource="{Binding Form.Topics}"
                   SelectedItem="{Binding Form.SelectedTopic, Mode=TwoWay}"
@@ -48,7 +48,7 @@
     </WrapPanel>
 
     <DockPanel Grid.Row="2">
-      <TextBlock DockPanel.Dock="Top" Classes="caption" Text="Description (markdown)" Margin="0,0,0,4" />
+      <TextBlock DockPanel.Dock="Top" Classes="field-label" Text="Description (markdown)" Margin="0,0,0,4" />
       <TabControl>
         <TabItem Header="Write">
           <TextBox Text="{Binding Form.Description, Mode=TwoWay}"

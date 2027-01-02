@@ -1,6 +1,6 @@
 # FEATURE-DDAB — Shell window and its settings
 
-**Status:** TODO
+**Status:** IN PROGRESS
 **Type:** FEATURE
 **Run:** feature/2027-01-02-shell-window-editors
 
@@ -34,7 +34,7 @@ the choices are saved.
 
 ## PHASE01 — Enigma.Avalonia.Desktop 1.6.0
 
-**Status:** TODO
+**Status:** DONE
 
 1. `Directory.Packages.props`: 1.4.0 → 1.6.0.
 2. Compare the library's card theme with the copy in `Styles/WorkCard.axaml`, and the styles of `AppStyles.axaml`

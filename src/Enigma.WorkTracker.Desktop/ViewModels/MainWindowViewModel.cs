@@ -10,19 +10,22 @@ using Enigma.WorkTracker.Desktop.ViewModels.Pages;
 namespace Enigma.WorkTracker.Desktop.ViewModels;
 
 /// <summary>
-/// The shell's ViewModel: exposes the navigation state bound by the rail and the content area, the assistant panel
-/// beside every page, and F5's refresh of the current page.
+/// The shell's ViewModel: exposes the title bar's buttons, the navigation state bound by the rail and the content area,
+/// the assistant panel beside every page, and F5's refresh of the current page.
 /// </summary>
 public sealed class MainWindowViewModel : ObservableObject
 {
-    public MainWindowViewModel(INavigationService navigation, AssistantPanelViewModel assistant, AssistantLauncher launcher)
+    public MainWindowViewModel(TitleBarViewModel titleBar, INavigationService navigation, AssistantPanelViewModel assistant, AssistantLauncher launcher)
     {
         ArgumentNullException.ThrowIfNull(launcher);
+        TitleBar = titleBar;
         Navigation = navigation;
         Assistant = assistant;
         RefreshCommand = new AsyncRelayCommand(OnRefreshAsync);
         launcher.Requested += (_, suggestedPrompt) => Assistant.Open(suggestedPrompt);
     }
+
+    public TitleBarViewModel TitleBar { get; }
 
     public INavigationService Navigation { get; }
 

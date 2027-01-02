@@ -3,16 +3,23 @@ using System.Threading;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Automation;
 using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.VisualTree;
 using Enigma.Avalonia.Desktop.Controls.Navigation;
+using Enigma.Avalonia.Desktop.Controls.Shell;
+using Enigma.Avalonia.Desktop.Services;
 using Enigma.WorkTracker.Core.Diagnostics;
+using Enigma.WorkTracker.Core.Settings;
 using Enigma.WorkTracker.Desktop.Navigation;
+using Enigma.WorkTracker.Desktop.Services;
 using Enigma.WorkTracker.Desktop.UnitTests.Headless;
 using Enigma.WorkTracker.Desktop.ViewModels.Assistant;
 using Enigma.WorkTracker.Desktop.ViewModels.Pages;
+using Enigma.WorkTracker.Desktop.ViewModels.Settings;
 using Enigma.WorkTracker.Desktop.Views.Assistant;
+using Enigma.WorkTracker.Desktop.Views.Dialogs;
 using Enigma.WorkTracker.Desktop.Views.Pages;
 using Xunit;
 
@@ -95,4 +102,55 @@ public sealed class ShellTests(HeadlessSession session)
             Assert.False(assistant.IsOpen);
         },
         Ct);
+
+    [Fact]
+    public Task TheTitleBar_SwitchesTheTheme_AndSettingsFollows() => session.RunAsync(
+        async shell =>
+        {
+            IThemeService theme = shell.Get<IThemeService>();
+            AppearanceSettingsViewModel section = shell.Get<AppearanceSettingsViewModel>();
+            try
+            {
+                section.SelectedTheme = AppTheme.Dark;
+                ShellTitleBarButton button = await shell.FindAsync<ShellTitleBarButton>(view => AutomationProperties.GetName(view) == "Switch to the light theme");
+
+                Click(shell, button);
+                Assert.Equal((false, AppTheme.Light, "Switch to the dark theme"), (theme.IsDark, section.SelectedTheme, AutomationProperties.GetName(button)));
+                await shell.WaitAsync(() => shell.Get<IAppSettingsStore>().Current.Theme == AppTheme.Light, "the saved theme");
+
+                Click(shell, button);
+                Assert.Equal((true, AppTheme.Dark), (theme.IsDark, section.SelectedTheme));
+            }
+            finally
+            {
+                // The application is shared by the tests.
+                theme.Apply(AppTheme.System);
+            }
+        },
+        Ct);
+
+    [Fact]
+    public Task TheTitleBar_OpensSettings_AndTheAboutDialog() => session.RunAsync(
+        async shell =>
+        {
+            shell.Navigator.NavigateTo(AppPage.Dashboard);
+            await shell.FindAsync<DashboardPageView>();
+
+            Click(shell, await shell.FindAsync<ShellTitleBarButton>(view => AutomationProperties.GetName(view) == "Settings"));
+            await shell.FindAsync<SettingsPageView>();
+
+            Click(shell, await shell.FindAsync<ShellTitleBarButton>(view => AutomationProperties.GetName(view) == "About"));
+            await shell.FindAsync<AboutView>();
+            await shell.Get<IContentDialogService>().HideAsync();
+        },
+        Ct);
+
+    private static void Click(HeadlessShell shell, Control control)
+    {
+        shell.Window.UpdateLayout();
+        Point? middle = control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), shell.Window);
+        Assert.NotNull(middle);
+        shell.Window.MouseDown(middle.Value, MouseButton.Left);
+        shell.Window.MouseUp(middle.Value, MouseButton.Left);
+    }
 }

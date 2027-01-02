@@ -43,6 +43,35 @@
            AutomationProperties.AccessibilityView="Raw" />
   </shell:ShellWindow.TitleBarIcon>
 
+  <!-- The library's own buttons for a title bar: as high as the bar, disabled while a dialog is open, and no tab stops,
+       like the window's. The keyboard has all three on the Settings page. -->
+  <shell:ShellWindow.TitleBarTrailingContent>
+    <StackPanel Orientation="Horizontal" DataContext="{Binding TitleBar}">
+      <shell:ShellTitleBarButton x:Name="ThemeButton"
+                                 Command="{Binding SwitchThemeCommand}"
+                                 ToolTip.Tip="{Binding SwitchThemeText}"
+                                 AutomationProperties.Name="{Binding SwitchThemeText}">
+        <Panel>
+          <!-- What a click gives. -->
+          <ei:Icon Kind="Sun" Size="16" IsVisible="{Binding IsDark}" />
+          <ei:Icon Kind="Moon" Size="16" IsVisible="{Binding !IsDark}" />
+        </Panel>
+      </shell:ShellTitleBarButton>
+      <shell:ShellTitleBarButton x:Name="AboutButton"
+                                 Command="{Binding OpenAboutCommand}"
+                                 ToolTip.Tip="About"
+                                 AutomationProperties.Name="About">
+        <ei:Icon Kind="Info" Size="16" />
+      </shell:ShellTitleBarButton>
+      <shell:ShellTitleBarButton x:Name="SettingsButton"
+                                 Command="{Binding OpenSettingsCommand}"
+                                 ToolTip.Tip="Settings"
+                                 AutomationProperties.Name="Settings">
+        <ei:Icon Kind="Gear" Size="16" />
+      </shell:ShellTitleBarButton>
+    </StackPanel>
+  </shell:ShellWindow.TitleBarTrailingContent>
+
   <!-- The page, with the assistant beside it. The assistant is not the shell's right panel: its strip is always
        visible, and the user resizes it. -->
   <DockPanel x:Name="WorkArea">

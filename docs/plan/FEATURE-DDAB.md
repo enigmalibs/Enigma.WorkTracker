@@ -60,7 +60,7 @@ Accepted when those tests pass and the keyboard shortcuts (F5, Ctrl+Shift+A) sti
 
 ## PHASE03 — Title bar buttons
 
-**Status:** TODO
+**Status:** DONE
 
 1. `IThemeService` tells whether the dark theme is on screen, and when that changes.
 2. `TitleBarViewModel`: switch between light and dark (through the Appearance section, which applies and saves),

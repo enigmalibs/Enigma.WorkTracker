@@ -1,14 +1,21 @@
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using Avalonia.Controls;
+using Avalonia.Data;
 using Avalonia.Input;
+using Enigma.Avalonia.Desktop.Controls.Navigation;
+using Enigma.Avalonia.Desktop.Controls.Shell;
 using Enigma.WorkTracker.Desktop.ViewModels;
 using Enigma.WorkTracker.Desktop.ViewModels.Assistant;
 
 namespace Enigma.WorkTracker.Desktop.Views;
 
-/// <summary>View logic only: the assistant panel's width follows its grip, and focus leaves the panel when it closes.</summary>
-public partial class MainWindow : Window
+/// <summary>
+/// View logic only: the shell gets its navigation rail, the assistant panel's width follows its grip, and focus leaves
+/// the panel when it closes.
+/// </summary>
+public partial class MainWindow : ShellWindow
 {
     private const double MinAssistantWidth = 320;
     private const double MaxAssistantWidth = 720;
@@ -22,8 +29,27 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        AddRail();
+
+        DialogHost.DialogMinWidth = 420;
+        DialogHost.DialogMaxWidth = 900;
+        DialogHost.DialogMaxHeight = 720;
+
+        WorkArea.SizeChanged += OnWorkAreaSizeChanged;
         AssistantResizeGrip.DragDelta += OnAssistantGripDragDelta;
     }
+
+    // Added here and not in the markup: the shell then turns a rail, and moves its line, with the side it is on.
+    // Without the navigation service: the shell would make the page its whole content, with no place for the assistant.
+    private void AddRail() => this.AddNavigationBar(navigation =>
+    {
+        navigation.DisplayMode = NavigationDisplayMode.SmallIconWithTooltip;
+
+        NavigationView rail = navigation.View;
+        rail.Bind(NavigationView.ItemsProperty, CompiledBinding.Create<MainWindowViewModel, IReadOnlyList<NavigationItem>>(window => window.Navigation.Items));
+        rail.Bind(NavigationView.FooterItemsProperty, CompiledBinding.Create<MainWindowViewModel, IReadOnlyList<NavigationItem>>(window => window.Navigation.FooterItems));
+        rail.Bind(NavigationView.SelectedItemProperty, CompiledBinding.Create<MainWindowViewModel, NavigationItem?>(window => window.Navigation.SelectedItem, mode: BindingMode.TwoWay));
+    });
 
     protected override void OnDataContextChanged(EventArgs e)
     {
@@ -40,11 +66,7 @@ public partial class MainWindow : Window
         }
     }
 
-    protected override void OnSizeChanged(SizeChangedEventArgs e)
-    {
-        base.OnSizeChanged(e);
-        AssistantHost.Width = ClampAssistantWidth(_preferredAssistantWidth);
-    }
+    private void OnWorkAreaSizeChanged(object? sender, SizeChangedEventArgs e) => AssistantHost.Width = ClampAssistantWidth(_preferredAssistantWidth);
 
     // The grip moves with the panel's left edge, so each delta is relative to its last position.
     private void OnAssistantGripDragDelta(object? sender, VectorEventArgs e)
@@ -53,10 +75,10 @@ public partial class MainWindow : Window
         AssistantHost.Width = _preferredAssistantWidth;
     }
 
-    // The page keeps at least MinPageWidth beside the rail and the strip; the panel never gets narrower than its minimum.
+    // The page keeps at least MinPageWidth beside the strip; the panel never gets narrower than its minimum.
     private double ClampAssistantWidth(double width)
     {
-        double roomLeft = Bounds.Width - Rail.Bounds.Width - AssistantStrip.Bounds.Width - MinPageWidth;
+        double roomLeft = WorkArea.Bounds.Width - AssistantStrip.Width - MinPageWidth;
         return Math.Clamp(width, MinAssistantWidth, Math.Max(MinAssistantWidth, Math.Min(MaxAssistantWidth, roomLeft)));
     }
 

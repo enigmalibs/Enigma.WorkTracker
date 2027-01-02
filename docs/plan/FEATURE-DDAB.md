@@ -45,7 +45,7 @@ Accepted when the build has no warning, the suite passes, and step 3 shows no un
 
 ## PHASE02 — The main window is the shell
 
-**Status:** TODO
+**Status:** DONE
 
 1. `MainWindow` derives from `ShellWindow`: the icon before the title, `CornerRadius` 8, no background of its own.
 2. The rail is added with `AddNavigationBar`, on the left, `SmallIconWithTooltip`, and bound to the navigation

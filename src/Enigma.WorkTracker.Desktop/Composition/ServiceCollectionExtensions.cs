@@ -37,6 +37,7 @@ public static class ServiceCollectionExtensions
         {
             services.AddSingleton<MainWindow>();
             services.AddSingleton<MainWindowViewModel>();
+            services.AddSingleton<TitleBarViewModel>();
             services.AddSingleton<IThemeService, ThemeService>();
             services.AddSingleton<IAppRestarter, AppRestarter>();
             services.AddSingleton<IPathPicker, PathPicker>();
@@ -85,8 +86,13 @@ public static class ServiceCollectionExtensions
             services.AddTransient<SettingsPageView>();
             services.AddSingleton<SettingsPageViewModel>();
 
+            // The window uses these two sections too.
+            services.AddSingleton<AppearanceSettingsViewModel>();
+            services.AddSingleton<ShellSettingsViewModel>();
+
             // The order of the cards on the Settings page.
-            services.AddSingleton<ISettingsSection, AppearanceSettingsViewModel>();
+            services.AddSingleton<ISettingsSection>(provider => provider.GetRequiredService<AppearanceSettingsViewModel>());
+            services.AddSingleton<ISettingsSection>(provider => provider.GetRequiredService<ShellSettingsViewModel>());
             services.AddSingleton<ISettingsSection, StorageSettingsViewModel>();
             services.AddSingleton<ISettingsSection, ReminderSettingsViewModel>();
             services.AddSingleton<ISettingsSection, AssistantSettingsViewModel>();

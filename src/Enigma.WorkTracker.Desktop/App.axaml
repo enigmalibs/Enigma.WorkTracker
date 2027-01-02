@@ -5,6 +5,7 @@
   <Application.Styles>
     <FluentTheme />
     <StyleInclude Source="avares://Enigma.WorkTracker.Desktop/Styles/AppStyles.axaml" />
+    <StyleInclude Source="avares://Enigma.WorkTracker.Desktop/Styles/Editors.axaml" />
   </Application.Styles>
   <Application.Resources>
     <ResourceDictionary>

@@ -127,6 +127,7 @@ public sealed class JsonAppSettingsStore : IAppSettingsStore
         AssistantSettings assistant = loaded.Assistant ?? new AssistantSettings();
         return loaded with
         {
+            Shell = loaded.Shell ?? new ShellSettings(),
             Storage = loaded.Storage ?? new StorageSettings(),
             Reminders = loaded.Reminders ?? new ReminderSettings(),
             Assistant = assistant with

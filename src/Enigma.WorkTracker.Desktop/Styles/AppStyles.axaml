@@ -94,6 +94,12 @@
     <Setter Property="FontSize" Value="12" />
     <Setter Property="Foreground" Value="{DynamicResource EnigmaForegroundSecondaryBrush}" />
   </Style>
+  <!-- The label above a list, a picker or a box: the look the library gives an editor's own title. -->
+  <Style Selector="TextBlock.field-label">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource EnigmaForegroundBrush}" />
+  </Style>
   <!-- What went wrong, above the page or the form it is about. -->
   <Style Selector="TextBlock.error-line">
     <Setter Property="TextWrapping" Value="Wrap" />

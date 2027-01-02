@@ -1,0 +1,109 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:editors="using:Enigma.Avalonia.Desktop.Controls.Editors">
+
+  <!-- The library's editors have no context menu of their own: this is the one of any other text field, with Cut,
+       Copy and Paste. -->
+  <Style Selector=":is(editors|BaseEditor)">
+    <Setter Property="ContextFlyout" Value="{DynamicResource DefaultTextBoxContextFlyout}" />
+  </Style>
+
+  <!-- The template of Enigma.Avalonia.Desktop's MultiLineTextEditor (1.6.0,
+       Themes/Controls/Editors/MultiLineTextEditor.axaml); its colours, sizes and states stay the library's, which finds
+       the parts by their names. What differs:
+       - a DockPanel in place of a StackPanel: the frame fills the room the editor is given, and the text scrolls in it;
+       - the ScrollViewer has the name TextBox looks for: MinLines and MaxLines work;
+       - its horizontal scrolling is what TextBox asks for, which is none when the text wraps: with the library's
+         "Hidden", a long line is never wrapped.
+       - a long placeholder wraps too, and the bottom row takes no room when it is empty.
+       To be removed once the library does the same. -->
+  <Style Selector="editors|MultiLineTextEditor">
+    <Setter Property="Template">
+      <ControlTemplate>
+        <DockPanel>
+          <TextBlock x:Name="PART_Title"
+                     DockPanel.Dock="Top"
+                     Text="{Binding Title, RelativeSource={RelativeSource TemplatedParent}}"
+                     Foreground="{DynamicResource EnigmaForegroundBrush}"
+                     FontWeight="SemiBold"
+                     FontSize="12"
+                     Margin="0,0,0,4"
+                     IsVisible="{Binding Title, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+          <TextBlock x:Name="PART_ErrorMessage"
+                     DockPanel.Dock="Bottom"
+                     Text="{Binding ValidationErrorMessage, RelativeSource={RelativeSource TemplatedParent}}"
+                     Foreground="{DynamicResource EnigmaErrorBrush}"
+                     FontSize="12"
+                     Margin="2,4,0,0"
+                     IsVisible="False" />
+
+          <Border x:Name="PART_Border"
+                  Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}"
+                  CornerRadius="{TemplateBinding CornerRadius}"
+                  Margin="1">
+            <Grid RowDefinitions="*,Auto" ColumnDefinitions="Auto,*">
+              <ContentPresenter x:Name="PART_LeadingContent"
+                                Grid.Row="0" Grid.Column="0"
+                                Content="{Binding LeadingContent, RelativeSource={RelativeSource TemplatedParent}}"
+                                VerticalAlignment="Top"
+                                Margin="10,8,0,0"
+                                IsVisible="{Binding LeadingContent, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+              <ScrollViewer x:Name="PART_ScrollViewer"
+                            Grid.Row="0" Grid.Column="1"
+                            Cursor="IBeam"
+                            HorizontalScrollBarVisibility="{TemplateBinding (ScrollViewer.HorizontalScrollBarVisibility)}"
+                            VerticalScrollBarVisibility="Auto">
+                <Panel Margin="{TemplateBinding Padding}">
+                  <TextBlock x:Name="PART_Watermark"
+                             Text="{TemplateBinding PlaceholderText}"
+                             Foreground="{DynamicResource EnigmaForegroundTertiaryBrush}"
+                             TextWrapping="{TemplateBinding TextWrapping}"
+                             IsVisible="False"
+                             VerticalAlignment="Top"
+                             IsHitTestVisible="False" />
+                  <TextPresenter x:Name="PART_TextPresenter"
+                                 Text="{TemplateBinding Text, Mode=TwoWay}"
+                                 CaretBrush="{TemplateBinding CaretBrush}"
+                                 CaretIndex="{TemplateBinding CaretIndex}"
+                                 SelectionStart="{TemplateBinding SelectionStart}"
+                                 SelectionEnd="{TemplateBinding SelectionEnd}"
+                                 SelectionBrush="{TemplateBinding SelectionBrush}"
+                                 SelectionForegroundBrush="{TemplateBinding SelectionForegroundBrush}"
+                                 TextAlignment="{TemplateBinding TextAlignment}"
+                                 TextWrapping="{TemplateBinding TextWrapping}"
+                                 PasswordChar="{TemplateBinding PasswordChar}"
+                                 RevealPassword="{TemplateBinding RevealPassword}"
+                                 LetterSpacing="{TemplateBinding LetterSpacing}"
+                                 LineHeight="{TemplateBinding LineHeight}"
+                                 VerticalAlignment="Top" />
+                </Panel>
+              </ScrollViewer>
+
+              <StackPanel Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
+                          Orientation="Horizontal"
+                          HorizontalAlignment="Right">
+                <TextBlock x:Name="PART_UnitLabel"
+                           Text="{Binding Unit, RelativeSource={RelativeSource TemplatedParent}}"
+                           Foreground="{DynamicResource EnigmaForegroundTertiaryBrush}"
+                           FontSize="12"
+                           VerticalAlignment="Center"
+                           Margin="4,0,8,6"
+                           IsVisible="{Binding Unit, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                <ContentPresenter x:Name="PART_ActionContent"
+                                  Cursor="Arrow"
+                                  Content="{Binding ActionContent, RelativeSource={RelativeSource TemplatedParent}}"
+                                  VerticalAlignment="Center"
+                                  Margin="0,0,8,6"
+                                  IsVisible="{Binding ActionContent, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static ObjectConverters.IsNotNull}}" />
+              </StackPanel>
+            </Grid>
+          </Border>
+        </DockPanel>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+</Styles>

@@ -7,7 +7,7 @@
   <projects:NamedEditorView NamePlaceholder="What is the topic called?">
     <projects:NamedEditorView.Field>
       <StackPanel Spacing="4">
-        <TextBlock Classes="caption" Text="Project" />
+        <TextBlock Classes="field-label" Text="Project" />
         <ComboBox HorizontalAlignment="Stretch"
                   ItemsSource="{Binding Projects}"
                   SelectedItem="{Binding SelectedProject, Mode=TwoWay}"

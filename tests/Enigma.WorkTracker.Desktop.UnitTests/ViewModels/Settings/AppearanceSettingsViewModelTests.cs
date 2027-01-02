@@ -1,8 +1,6 @@
-using System.Collections.Generic;
 using System.IO;
 using Enigma.WorkTracker.Core.Settings;
 using Enigma.WorkTracker.Core.UnitTests.Fakes;
-using Enigma.WorkTracker.Desktop.Services;
 using Enigma.WorkTracker.Desktop.UnitTests.Fakes;
 using Enigma.WorkTracker.Desktop.ViewModels.Settings;
 using Xunit;
@@ -49,10 +47,15 @@ public sealed class AppearanceSettingsViewModelTests
         Assert.Equal([failure], _feedback.Exceptions);
     }
 
-    private sealed class RecordingTheme : IThemeService
+    [Fact]
+    public void AfterAFailedSave_GoingBack_IsStillApplied()
     {
-        public List<AppTheme> Applied { get; } = [];
+        AppearanceSettingsViewModel section = new(_settings, _theme, _feedback);
+        _settings.SaveFailure = new IOException("disk full");
 
-        public void Apply(AppTheme theme) => Applied.Add(theme);
+        section.SelectedTheme = AppTheme.Dark;
+        section.SelectedTheme = AppTheme.Light;
+
+        Assert.Equal([AppTheme.Dark, AppTheme.Light], _theme.Applied);
     }
 }

@@ -83,6 +83,7 @@ public sealed class ViewLoadTests(HeadlessSession session)
             shell.Navigator.NavigateTo(AppPage.Settings);
             await shell.FindAsync<SettingsPageView>();
             await shell.FindAsync<AppearanceSettingsView>();
+            await shell.FindAsync<ShellSettingsView>();
             await shell.FindAsync<StorageSettingsView>();
             await shell.FindAsync<ReminderSettingsView>();
             await shell.FindAsync<AssistantSettingsView>();
@@ -150,7 +151,7 @@ public sealed class ViewLoadTests(HeadlessSession session)
             typeof(MainWindow), typeof(LoadingCard), typeof(MarkdownView), typeof(AssistantPanelView), typeof(AboutView), typeof(ExchangeDialogView),
             typeof(DashboardPageView), typeof(ProjectsPageView), typeof(TopicPageView), typeof(TaskEditorPageView), typeof(FollowUpEditorPageView), typeof(EditorHeaderView), typeof(SettingsPageView),
             typeof(ProjectEditorView), typeof(TopicEditorView), typeof(NamedEditorView),
-            typeof(AppearanceSettingsView), typeof(StorageSettingsView), typeof(ReminderSettingsView), typeof(AssistantSettingsView), typeof(AssistantSignInSettingsView), typeof(AssistantFileAccessSettingsView),
+            typeof(AppearanceSettingsView), typeof(ShellSettingsView), typeof(StorageSettingsView), typeof(ReminderSettingsView), typeof(AssistantSettingsView), typeof(AssistantSignInSettingsView), typeof(AssistantFileAccessSettingsView),
         ];
 
         Type[] views = [.. typeof(MainWindow).Assembly.GetTypes().Where(type => type.IsSubclassOf(typeof(UserControl)) || type.IsSubclassOf(typeof(Window)))];

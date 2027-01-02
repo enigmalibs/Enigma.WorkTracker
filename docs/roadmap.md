@@ -154,3 +154,10 @@
 | - PHASE03        | .NET 11 packages, Serilog and MCP        | DONE   | (in FEATURE-93C4.md)          |
 | - PHASE04        | Database drivers                         | DONE   | (in FEATURE-93C4.md)          |
 | FEATURE-B8CF     | Release 2.3.0                            | DONE   | docs/plan/FEATURE-B8CF.md     |
+| FEATURE-DDAB     | Shell window and its settings            | DONE   | docs/plan/FEATURE-DDAB.md     |
+| - PHASE01        | Enigma.Avalonia.Desktop 1.6.0            | DONE   | (in FEATURE-DDAB.md)          |
+| - PHASE02        | The main window is the shell             | DONE   | (in FEATURE-DDAB.md)          |
+| - PHASE03        | Title bar buttons                        | DONE   | (in FEATURE-DDAB.md)          |
+| - PHASE04        | Shell settings section                   | DONE   | (in FEATURE-DDAB.md)          |
+| FEATURE-82CB     | Library editors for long texts           | DONE   | docs/plan/FEATURE-82CB.md     |
+| FEATURE-2B65     | Release 2.4.0                            | DONE   | docs/plan/FEATURE-2B65.md     |

@@ -11,7 +11,7 @@
                                  IconData="{ei:IconGeometry FolderLock}">
     <StackPanel Spacing="12" Margin="0,4">
       <StackPanel Spacing="4">
-        <TextBlock Classes="caption" Text="File access" />
+        <TextBlock Classes="field-label" Text="File access" />
         <ComboBox MinWidth="320"
                   ItemsSource="{Binding Options}"
                   SelectedItem="{Binding SelectedOption, Mode=TwoWay}"

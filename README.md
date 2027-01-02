@@ -2,7 +2,7 @@
 
 Enigma Work Tracker is a desktop application to track your work by project and topic. Each topic holds its tasks and a timeline of follow-ups: calls, meetings, decisions, notes. A Dashboard shows what needs attention, and an AI assistant reads and changes your data, with your own Anthropic API key or Claude subscription.
 
-> **What's new in 2.3** — every library is at its latest version, confirmations open on Cancel, and follow-ups on MariaDB and reminders on PostgreSQL work. See RELEASENOTES.md.
+> **What's new in 2.4** — a window with its own title bar and a narrow navigation bar, which Settings › Shell changes, and long descriptions that wrap in every form. See RELEASENOTES.md.
 
 ## Concepts
 
@@ -28,6 +28,8 @@ Enigma Work Tracker is a desktop application to track your work by project and t
 A topic's page shows its tasks and its timeline side by side (the default) or one above the other. The two buttons at the top of the page switch between them, and the choice is remembered. Drag the bar between the two lists to share the room differently.
 
 The Dashboard lists the tasks that need attention: overdue, due today, due soon (3 days by default), blocked, of high or urgent priority, to test, or waiting for too long (7 days by default). Settings › Reminders changes both durations.
+
+The window has a navigation bar on the left and its own title bar, with three buttons: switch between the light and the dark theme, About, and Settings. Settings › Shell puts the navigation bar on another side, shows the names of its entries or larger icons, and chooses what the title bar shows.
 
 ## Requirements
 
@@ -122,7 +124,7 @@ To use another folder, set `ENIGMA_WORKTRACKER_HOME`.
 
 | Path | Holds |
 |------|-------|
-| `settings.json` | The settings: storage, reminders, appearance, assistant, with the assistant's API key when one is saved. It is written the first time a setting is changed; until then the defaults apply. |
+| `settings.json` | The settings: appearance, shell, storage, reminders, assistant, with the assistant's API key when one is saved. It is written the first time a setting is changed; until then the defaults apply. |
 | `data/` | The JSON files (`projects.json`, `topics.json`, `tasks.json`, `follow-ups.json`) and the default SQLite database, `worktracker.db`. |
 | `assistant/` | The assistant's working folder, with `mcp-config.json`, rewritten at each start. |
 | `files/` | The files the assistant creates, unless told to save them elsewhere. |

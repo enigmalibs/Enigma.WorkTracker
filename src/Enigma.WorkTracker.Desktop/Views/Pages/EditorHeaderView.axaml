@@ -38,7 +38,7 @@
                           MaxLength="{x:Static domain:DomainLimits.TitleMaxLength}"
                           PlaceholderText="{Binding #Root.TitlePlaceholder}" />
       <StackPanel Spacing="4">
-        <TextBlock Classes="caption" Text="Kind" />
+        <TextBlock Classes="field-label" Text="Kind" />
         <ListBox Classes="kind-picker"
                  ItemsSource="{Binding Form.Kinds}"
                  SelectedItem="{Binding Form.SelectedKind, Mode=TwoWay}"

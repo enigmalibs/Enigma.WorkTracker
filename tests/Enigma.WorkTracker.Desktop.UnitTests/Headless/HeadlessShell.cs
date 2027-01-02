@@ -112,9 +112,9 @@ public sealed class HeadlessShell : IAsyncDisposable
         await SeedAsync();
 
         Window.DataContext = Get<MainWindowViewModel>();
-        Get<IContentDialogService>().RegisterHost(Window.HostDialog);
-        Get<IOverlayService>().RegisterHost(Window.HostOverlay);
-        Get<IInfoBarService>().RegisterHost(Window.HostInfoBar);
+        Get<IContentDialogService>().RegisterHost(Window.DialogHost);
+        Get<IOverlayService>().RegisterHost(Window.OverlayHost);
+        Get<IInfoBarService>().RegisterHost(Window.InfoBarHost);
         Get<IFileDialogService>().SetStorageProvider(Window.StorageProvider);
         Get<IFolderDialogService>().SetStorageProvider(Window.StorageProvider);
         Navigator.Initialize();

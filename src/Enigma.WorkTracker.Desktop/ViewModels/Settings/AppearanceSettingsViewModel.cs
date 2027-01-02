@@ -7,12 +7,13 @@ using Enigma.WorkTracker.Desktop.Services;
 
 namespace Enigma.WorkTracker.Desktop.ViewModels.Settings;
 
-/// <summary>The Appearance section of the Settings page: the theme, applied and saved at once.</summary>
+/// <summary>The Appearance section of the Settings page: the theme, applied and saved at once. The title bar changes it too.</summary>
 public sealed class AppearanceSettingsViewModel : ObservableObject, ISettingsSection
 {
     private readonly IAppSettingsStore _settings;
     private readonly IThemeService _theme;
     private readonly IUserFeedback _feedback;
+    private readonly bool _isLoaded;
 
     public AppearanceSettingsViewModel(IAppSettingsStore settings, IThemeService theme, IUserFeedback feedback)
     {
@@ -20,6 +21,7 @@ public sealed class AppearanceSettingsViewModel : ObservableObject, ISettingsSec
         _theme = theme;
         _feedback = feedback;
         SelectedTheme = settings.Current.Theme;
+        _isLoaded = true;
     }
 
     public IReadOnlyList<AppTheme> Themes { get; } = Enum.GetValues<AppTheme>();
@@ -29,7 +31,8 @@ public sealed class AppearanceSettingsViewModel : ObservableObject, ISettingsSec
         get;
         set
         {
-            if (SetProperty(ref field, value) && value != _settings.Current.Theme)
+            // Not compared with the saved theme: after a save that failed, going back to it must still be applied.
+            if (SetProperty(ref field, value) && _isLoaded)
             {
                 ApplyAsync(value).Observe(_feedback, "The theme could not be saved");
             }

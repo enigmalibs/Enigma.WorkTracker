@@ -23,7 +23,7 @@
       </Grid>
 
       <StackPanel Spacing="4">
-        <TextBlock Classes="caption" Text="Model" />
+        <TextBlock Classes="field-label" Text="Model" />
         <ComboBox MinWidth="220"
                   ItemsSource="{Binding Models}"
                   SelectedItem="{Binding SelectedModel, Mode=TwoWay}"

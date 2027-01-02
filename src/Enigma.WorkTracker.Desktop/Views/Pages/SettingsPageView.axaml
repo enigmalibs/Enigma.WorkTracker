@@ -22,6 +22,9 @@
             <DataTemplate DataType="sections:AppearanceSettingsViewModel">
               <settings:AppearanceSettingsView />
             </DataTemplate>
+            <DataTemplate DataType="sections:ShellSettingsViewModel">
+              <settings:ShellSettingsView />
+            </DataTemplate>
             <DataTemplate DataType="sections:StorageSettingsViewModel">
               <settings:StorageSettingsView />
             </DataTemplate>

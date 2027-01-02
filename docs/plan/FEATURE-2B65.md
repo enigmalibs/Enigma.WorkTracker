@@ -1,6 +1,6 @@
 # FEATURE-2B65 — Release 2.4.0
 
-**Status:** TODO
+**Status:** DONE
 **Type:** FEATURE
 **Run:** feature/2027-01-02-shell-window-editors
 

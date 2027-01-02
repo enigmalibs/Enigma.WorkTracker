@@ -1,5 +1,46 @@
 # Release notes
 
+## 2.4.0 — 2027-01-02
+
+The application has a new window: it draws its own title bar, and the navigation bar takes less room. You
+choose what both show. **The new window was run on Linux only, not yet on Windows or macOS.**
+
+### The window
+
+- **The title bar** has the icon and the title on the left, and three buttons on the right: switch between the
+  light and the dark theme, About, and Settings. Switching the theme is the same as choosing it in Settings: it is
+  saved, and a system theme is no longer followed until you choose *System* again.
+- **The navigation bar** shows small icons, with the name in a tooltip. For the former look, choose *Large icons
+  with names* in Settings › Shell.
+- **Settings › Shell** is new. It puts the navigation bar on the left, on the right, at the top or at the bottom,
+  draws its entries in one of four ways, and shows or hides the icon, the title and each button of the title bar.
+  A change applies at once.
+- On Linux with X11, the window has rounded corners. Windows and macOS draw the corners themselves.
+- The assistant has not moved: its button and its panel are on the right of the page.
+
+### Text fields
+
+- **Fixed: in the description of a project or of a topic, a long line was not wrapped** and ran out of the box. The
+  box was also one line high when the form opened; it now shows six.
+- The descriptions of tasks and follow-ups and the assistant's message box look and behave like the other fields.
+- Every text field has a menu with Cut, Copy and Paste on a right click. Most had none.
+- The names of the fields are easier to read, and a field stands out more when it has the cursor.
+
+### Settings
+
+- **Fixed:** when a new theme could not be saved, going back to the former one did nothing.
+
+### Compatibility
+
+- Your data and your settings are used as they are. `settings.json` gets a `shell` part the first time a setting is
+  changed; 2.3.0 ignores it, and drops it when it saves a setting itself.
+- The application still runs on .NET 10 and ASP.NET Core 10: there is nothing new to install.
+
+### Dependencies
+
+- Enigma.Avalonia.Desktop 1.4.0 → 1.6.0.
+- Nothing is held back, and no package has a known vulnerability.
+
 ## 2.3.0 — 2026-12-31
 
 Every library the application is built on is now at its latest version. That changes how dialogs open, and

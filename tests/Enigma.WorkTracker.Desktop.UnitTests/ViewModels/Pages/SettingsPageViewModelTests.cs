@@ -29,6 +29,7 @@ public sealed class SettingsPageViewModelTests
             Assert.Equal(
                 [
                     typeof(AppearanceSettingsViewModel),
+                    typeof(ShellSettingsViewModel),
                     typeof(StorageSettingsViewModel),
                     typeof(ReminderSettingsViewModel),
                     typeof(AssistantSettingsViewModel),

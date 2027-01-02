@@ -174,7 +174,7 @@ public sealed class JsonAppSettingsStoreTests : IDisposable
     [Fact]
     public void Load_NullSections_FallBackToTheirDefaults()
     {
-        File.WriteAllText(_paths.SettingsFilePath, """{ "theme": "Dark", "storage": null, "reminders": null, "assistant": null }""");
+        File.WriteAllText(_paths.SettingsFilePath, """{ "theme": "Dark", "shell": null, "storage": null, "reminders": null, "assistant": null }""");
         JsonAppSettingsStore store = CreateStore();
 
         store.Load();
@@ -182,6 +182,22 @@ public sealed class JsonAppSettingsStoreTests : IDisposable
         Assert.Equal(new AppSettings { Theme = AppTheme.Dark, Assistant = new AssistantSettings { Authentication = AssistantAuthentication.Subscription } }, store.Current);
         Assert.Equal(3, store.Current.Reminders.DueSoonDays);
         Assert.Equal("opus", store.Current.Assistant.Model);
+    }
+
+    [Fact]
+    public async Task ShellSettings_RoundTrip_AndAFileWithoutThem_ReadsAsTheDefaults()
+    {
+        ShellSettings shell = new() { NavigationSide = NavigationBarSide.Top, NavigationStyle = NavigationBarStyle.LargeIconWithTitle, ShowIcon = false, ShowAboutButton = false };
+        await CreateStore().SaveAsync(new AppSettings { Shell = shell }, TestContext.Current.CancellationToken);
+        JsonAppSettingsStore store = CreateStore();
+
+        store.Load();
+        Assert.Equal(shell, store.Current.Shell);
+
+        File.WriteAllText(_paths.SettingsFilePath, """{ "theme": "Dark" }""");
+        store.Load();
+        Assert.Equal(new ShellSettings(), store.Current.Shell);
+        Assert.Equal((NavigationBarSide.Left, NavigationBarStyle.SmallIconWithTooltip, true), (store.Current.Shell.NavigationSide, store.Current.Shell.NavigationStyle, store.Current.Shell.ShowSettingsButton));
     }
 
     [Fact]

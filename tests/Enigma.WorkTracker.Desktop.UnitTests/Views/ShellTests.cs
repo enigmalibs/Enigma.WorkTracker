@@ -129,6 +129,63 @@ public sealed class ShellTests(HeadlessSession session)
         },
         Ct);
 
+    [Theory]
+    [InlineData(NavigationBarSide.Left, NavigationOrientation.Vertical)]
+    [InlineData(NavigationBarSide.Right, NavigationOrientation.Vertical)]
+    [InlineData(NavigationBarSide.Top, NavigationOrientation.Horizontal)]
+    [InlineData(NavigationBarSide.Bottom, NavigationOrientation.Horizontal)]
+    public Task TheRail_MovesToTheSideChosen_AndTheAssistantKeepsItsRoom(NavigationBarSide side, NavigationOrientation orientation) => session.RunAsync(
+        async shell =>
+        {
+            ShellSettingsViewModel settings = shell.Get<ShellSettingsViewModel>();
+            NavigationView rail = await shell.FindAsync<NavigationView>();
+            Control content = Assert.IsAssignableFrom<Control>(shell.Window.Content);
+            shell.Navigator.NavigateTo(AppPage.Dashboard);
+            shell.Get<AssistantPanelViewModel>().Open();
+            shell.Window.Width = shell.Window.MinWidth;
+
+            settings.SelectedStyle = settings.Styles.Single(option => option.Value == NavigationBarStyle.SmallIconWithTitle);
+            settings.SelectedSide = settings.Sides.Single(option => option.Value == side);
+            shell.Window.UpdateLayout();
+
+            Assert.Equal((orientation, NavigationDisplayMode.SmallIconWithTitleBeside), (rail.Orientation, rail.DisplayMode));
+            Point railAt = Assert.NotNull(rail.TranslatePoint(default, shell.Window));
+            Point contentAt = Assert.NotNull(content.TranslatePoint(default, shell.Window));
+            Assert.True(
+                side switch
+                {
+                    NavigationBarSide.Left => railAt.X + rail.Bounds.Width <= contentAt.X,
+                    NavigationBarSide.Right => railAt.X >= contentAt.X + content.Bounds.Width,
+                    NavigationBarSide.Top => railAt.Y + rail.Bounds.Height <= contentAt.Y,
+                    _ => railAt.Y >= contentAt.Y + content.Bounds.Height,
+                },
+                $"The rail is at {railAt}, the content at {contentAt}.");
+
+            AssistantPanelView panel = await shell.FindAsync<AssistantPanelView>(view => view.IsEffectivelyVisible);
+            Point panelAt = Assert.NotNull(panel.TranslatePoint(default, content));
+            Assert.True(panel.Bounds.Width >= 300 && panelAt.X + panel.Bounds.Width <= content.Bounds.Width, $"The panel is at {panelAt}, {panel.Bounds.Width} wide.");
+        },
+        Ct);
+
+    [Fact]
+    public Task TheTitleBar_ShowsWhatIsChosen() => session.RunAsync(
+        async shell =>
+        {
+            ShellSettingsViewModel settings = shell.Get<ShellSettingsViewModel>();
+            await shell.FindAsync<ShellTitleBarButton>(button => button.IsEffectivelyVisible);
+            Assert.Equal(3, VisibleButtons());
+
+            settings.ShowIcon = settings.ShowTitle = settings.ShowThemeButton = settings.ShowAboutButton = settings.ShowSettingsButton = false;
+            Assert.Equal((null, false, 0), (shell.Window.TitleBarIcon, shell.Window.IsTitleVisible, VisibleButtons()));
+
+            settings.ShowIcon = settings.ShowTitle = settings.ShowSettingsButton = true;
+            Assert.IsType<Image>(shell.Window.TitleBarIcon);
+            Assert.Equal((true, 1), (shell.Window.IsTitleVisible, VisibleButtons()));
+
+            int VisibleButtons() => shell.Window.GetVisualDescendants().OfType<ShellTitleBarButton>().Count(button => button.IsEffectivelyVisible);
+        },
+        Ct);
+
     [Fact]
     public Task TheTitleBar_OpensSettings_AndTheAboutDialog() => session.RunAsync(
         async shell =>

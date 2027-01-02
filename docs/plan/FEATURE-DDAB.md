@@ -1,6 +1,6 @@
 # FEATURE-DDAB — Shell window and its settings
 
-**Status:** IN PROGRESS
+**Status:** DONE
 **Type:** FEATURE
 **Run:** feature/2027-01-02-shell-window-editors
 
@@ -74,7 +74,7 @@ Accepted when those tests pass.
 
 ## PHASE04 — Shell settings section
 
-**Status:** TODO
+**Status:** DONE
 
 1. Core: `ShellSettings` in `AppSettings` (`settings.json`, `shell`): the side of the navigation bar, how its
    entries are drawn, and whether the title bar shows the icon, the title and each of the three buttons. A file

@@ -12,6 +12,7 @@
                    Width="1280" Height="800"
                    MinWidth="960" MinHeight="600"
                    CornerRadius="8"
+                   IsTitleVisible="{Binding Shell.ShowTitle}"
                    WindowStartupLocation="CenterScreen">
   <!-- The shell draws the title bar and owns the dialog, overlay and info bar hosts; the navigation rail is added in
        the code-behind. CornerRadius is for X11: Windows and macOS draw the corners themselves. -->
@@ -46,25 +47,28 @@
   <!-- The library's own buttons for a title bar: as high as the bar, disabled while a dialog is open, and no tab stops,
        like the window's. The keyboard has all three on the Settings page. -->
   <shell:ShellWindow.TitleBarTrailingContent>
-    <StackPanel Orientation="Horizontal" DataContext="{Binding TitleBar}">
+    <StackPanel Orientation="Horizontal">
       <shell:ShellTitleBarButton x:Name="ThemeButton"
-                                 Command="{Binding SwitchThemeCommand}"
-                                 ToolTip.Tip="{Binding SwitchThemeText}"
-                                 AutomationProperties.Name="{Binding SwitchThemeText}">
+                                 IsVisible="{Binding Shell.ShowThemeButton}"
+                                 Command="{Binding TitleBar.SwitchThemeCommand}"
+                                 ToolTip.Tip="{Binding TitleBar.SwitchThemeText}"
+                                 AutomationProperties.Name="{Binding TitleBar.SwitchThemeText}">
         <Panel>
           <!-- What a click gives. -->
-          <ei:Icon Kind="Sun" Size="16" IsVisible="{Binding IsDark}" />
-          <ei:Icon Kind="Moon" Size="16" IsVisible="{Binding !IsDark}" />
+          <ei:Icon Kind="Sun" Size="16" IsVisible="{Binding TitleBar.IsDark}" />
+          <ei:Icon Kind="Moon" Size="16" IsVisible="{Binding !TitleBar.IsDark}" />
         </Panel>
       </shell:ShellTitleBarButton>
       <shell:ShellTitleBarButton x:Name="AboutButton"
-                                 Command="{Binding OpenAboutCommand}"
+                                 IsVisible="{Binding Shell.ShowAboutButton}"
+                                 Command="{Binding TitleBar.OpenAboutCommand}"
                                  ToolTip.Tip="About"
                                  AutomationProperties.Name="About">
         <ei:Icon Kind="Info" Size="16" />
       </shell:ShellTitleBarButton>
       <shell:ShellTitleBarButton x:Name="SettingsButton"
-                                 Command="{Binding OpenSettingsCommand}"
+                                 IsVisible="{Binding Shell.ShowSettingsButton}"
+                                 Command="{Binding TitleBar.OpenSettingsCommand}"
                                  ToolTip.Tip="Settings"
                                  AutomationProperties.Name="Settings">
         <ei:Icon Kind="Gear" Size="16" />

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using Avalonia.Controls;
 using Avalonia.Data;
+using Avalonia.Data.Converters;
 using Avalonia.Input;
 using Enigma.Avalonia.Desktop.Controls.Navigation;
 using Enigma.Avalonia.Desktop.Controls.Shell;
@@ -12,7 +13,7 @@ using Enigma.WorkTracker.Desktop.ViewModels.Assistant;
 namespace Enigma.WorkTracker.Desktop.Views;
 
 /// <summary>
-/// View logic only: the shell gets its navigation rail, the assistant panel's width follows its grip, and focus leaves
+/// View logic only: the shell gets its navigation rail and its icon, the assistant panel's width follows its grip, and focus leaves
 /// the panel when it closes.
 /// </summary>
 public partial class MainWindow : ShellWindow
@@ -30,6 +31,7 @@ public partial class MainWindow : ShellWindow
     {
         InitializeComponent();
         AddRail();
+        BindTitleBarIcon();
 
         DialogHost.DialogMinWidth = 420;
         DialogHost.DialogMaxWidth = 900;
@@ -41,15 +43,28 @@ public partial class MainWindow : ShellWindow
 
     // Added here and not in the markup: the shell then turns a rail, and moves its line, with the side it is on.
     // Without the navigation service: the shell would make the page its whole content, with no place for the assistant.
-    private void AddRail() => this.AddNavigationBar(navigation =>
+    private void AddRail()
     {
-        navigation.DisplayMode = NavigationDisplayMode.SmallIconWithTooltip;
+        this.AddNavigationBar(navigation => BindRail(navigation.View));
 
-        NavigationView rail = navigation.View;
+        // After the rail is added, which sets a side of its own.
+        Bind(NavigationBarPlacementProperty, CompiledBinding.Create<MainWindowViewModel, Dock>(window => window.Shell.Placement));
+    }
+
+    private static void BindRail(NavigationView rail)
+    {
+        rail.Bind(NavigationView.DisplayModeProperty, CompiledBinding.Create<MainWindowViewModel, NavigationDisplayMode>(window => window.Shell.DisplayMode));
         rail.Bind(NavigationView.ItemsProperty, CompiledBinding.Create<MainWindowViewModel, IReadOnlyList<NavigationItem>>(window => window.Navigation.Items));
         rail.Bind(NavigationView.FooterItemsProperty, CompiledBinding.Create<MainWindowViewModel, IReadOnlyList<NavigationItem>>(window => window.Navigation.FooterItems));
         rail.Bind(NavigationView.SelectedItemProperty, CompiledBinding.Create<MainWindowViewModel, NavigationItem?>(window => window.Navigation.SelectedItem, mode: BindingMode.TwoWay));
-    });
+    }
+
+    // The whole icon is taken away and not only hidden: the title bar keeps a margin for an icon it has.
+    private void BindTitleBarIcon()
+    {
+        object? icon = TitleBarIcon;
+        Bind(TitleBarIconProperty, CompiledBinding.Create<MainWindowViewModel, bool>(window => window.Shell.ShowIcon, converter: new FuncValueConverter<bool, object?>(isShown => isShown ? icon : null)));
+    }
 
     protected override void OnDataContextChanged(EventArgs e)
     {

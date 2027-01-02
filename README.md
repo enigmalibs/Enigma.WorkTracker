@@ -29,6 +29,8 @@ A topic's page shows its tasks and its timeline side by side (the default) or on
 
 The Dashboard lists the tasks that need attention: overdue, due today, due soon (3 days by default), blocked, of high or urgent priority, to test, or waiting for too long (7 days by default). Settings › Reminders changes both durations.
 
+The window has a navigation bar on the left and its own title bar, with three buttons: switch between the light and the dark theme, About, and Settings. Settings › Shell puts the navigation bar on another side, shows the names of its entries or larger icons, and chooses what the title bar shows.
+
 ## Requirements
 
 - The .NET 10 SDK, to build.
@@ -122,7 +124,7 @@ To use another folder, set `ENIGMA_WORKTRACKER_HOME`.
 
 | Path | Holds |
 |------|-------|
-| `settings.json` | The settings: storage, reminders, appearance, assistant, with the assistant's API key when one is saved. It is written the first time a setting is changed; until then the defaults apply. |
+| `settings.json` | The settings: appearance, shell, storage, reminders, assistant, with the assistant's API key when one is saved. It is written the first time a setting is changed; until then the defaults apply. |
 | `data/` | The JSON files (`projects.json`, `topics.json`, `tasks.json`, `follow-ups.json`) and the default SQLite database, `worktracker.db`. |
 | `assistant/` | The assistant's working folder, with `mcp-config.json`, rewritten at each start. |
 | `files/` | The files the assistant creates, unless told to save them elsewhere. |

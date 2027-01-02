@@ -86,11 +86,13 @@ public static class ServiceCollectionExtensions
             services.AddTransient<SettingsPageView>();
             services.AddSingleton<SettingsPageViewModel>();
 
-            // The window uses this section too.
+            // The window uses these two sections too.
             services.AddSingleton<AppearanceSettingsViewModel>();
+            services.AddSingleton<ShellSettingsViewModel>();
 
             // The order of the cards on the Settings page.
             services.AddSingleton<ISettingsSection>(provider => provider.GetRequiredService<AppearanceSettingsViewModel>());
+            services.AddSingleton<ISettingsSection>(provider => provider.GetRequiredService<ShellSettingsViewModel>());
             services.AddSingleton<ISettingsSection, StorageSettingsViewModel>();
             services.AddSingleton<ISettingsSection, ReminderSettingsViewModel>();
             services.AddSingleton<ISettingsSection, AssistantSettingsViewModel>();

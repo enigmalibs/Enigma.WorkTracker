@@ -159,5 +159,5 @@
 | - PHASE02        | The main window is the shell             | DONE   | (in FEATURE-DDAB.md)          |
 | - PHASE03        | Title bar buttons                        | DONE   | (in FEATURE-DDAB.md)          |
 | - PHASE04        | Shell settings section                   | DONE   | (in FEATURE-DDAB.md)          |
-| FEATURE-82CB     | Library editors for long texts           | TODO   | docs/plan/FEATURE-82CB.md     |
+| FEATURE-82CB     | Library editors for long texts           | DONE   | docs/plan/FEATURE-82CB.md     |
 | FEATURE-2B65     | Release 2.4.0                            | TODO   | docs/plan/FEATURE-2B65.md     |

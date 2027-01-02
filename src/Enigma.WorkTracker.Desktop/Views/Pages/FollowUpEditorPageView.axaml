@@ -3,6 +3,7 @@
              xmlns:vm="using:Enigma.WorkTracker.Desktop.ViewModels.Pages"
              xmlns:controls="using:Enigma.WorkTracker.Desktop.Controls"
              xmlns:pages="using:Enigma.WorkTracker.Desktop.Views.Pages"
+             xmlns:editors="using:Enigma.Avalonia.Desktop.Controls.Editors"
              x:Class="Enigma.WorkTracker.Desktop.Views.Pages.FollowUpEditorPageView"
              x:DataType="vm:FollowUpEditorPageViewModel">
   <UserControl.KeyBindings>
@@ -51,14 +52,10 @@
       <TextBlock DockPanel.Dock="Top" Classes="field-label" Text="Description (markdown)" Margin="0,0,0,4" />
       <TabControl>
         <TabItem Header="Write">
-          <TextBox Text="{Binding Form.Description, Mode=TwoWay}"
-                   AcceptsReturn="True"
-                   AcceptsTab="True"
-                   TextWrapping="Wrap"
-                   FontFamily="Cascadia Mono,Consolas,Menlo,monospace"
-                   VerticalContentAlignment="Top"
-                   ScrollViewer.VerticalScrollBarVisibility="Auto"
-                   AutomationProperties.Name="Description" />
+          <editors:MultiLineTextEditor Text="{Binding Form.Description, Mode=TwoWay}"
+                                       AcceptsTab="True"
+                                       FontFamily="Cascadia Mono,Consolas,Menlo,monospace"
+                                       AutomationProperties.Name="Description" />
         </TabItem>
         <TabItem Header="Preview">
           <controls:MarkdownView Markdown="{Binding Form.Description}" />

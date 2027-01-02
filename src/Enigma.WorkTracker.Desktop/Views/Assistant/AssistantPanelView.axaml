@@ -3,6 +3,7 @@
              xmlns:chat="using:Enigma.WorkTracker.Desktop.ViewModels.Assistant"
              xmlns:controls="using:Enigma.WorkTracker.Desktop.Controls"
              xmlns:ei="https://github.com/josueclement/Enigma.Icons"
+             xmlns:editors="using:Enigma.Avalonia.Desktop.Controls.Editors"
              x:Class="Enigma.WorkTracker.Desktop.Views.Assistant.AssistantPanelView"
              x:DataType="chat:AssistantPanelViewModel">
   <UserControl.Styles>
@@ -100,14 +101,14 @@
     </StackPanel>
 
     <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="0,12,0,0">
-      <TextBox x:Name="InputBox"
-               Grid.Column="0"
-               Text="{Binding InputText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-               PlaceholderText="{Binding InputPlaceholder}"
-               AcceptsReturn="True"
-               TextWrapping="Wrap"
-               MaxHeight="160"
-               AutomationProperties.Name="Message" />
+      <!-- One line high when empty, as the editors of a single line are. -->
+      <editors:MultiLineTextEditor x:Name="InputBox"
+                                   Grid.Column="0"
+                                   Text="{Binding InputText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                   PlaceholderText="{Binding InputPlaceholder}"
+                                   MinHeight="34"
+                                   MaxHeight="160"
+                                   AutomationProperties.Name="Message" />
       <Panel Grid.Column="1" VerticalAlignment="Bottom">
         <Button Command="{Binding SendCommand}"
                 IsVisible="{Binding !IsBusy}"

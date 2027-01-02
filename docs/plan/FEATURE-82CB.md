@@ -1,6 +1,6 @@
 # FEATURE-82CB — Library editors for long texts
 
-**Status:** TODO
+**Status:** DONE
 **Type:** FEATURE
 **Run:** feature/2027-01-02-shell-window-editors
 

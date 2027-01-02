@@ -90,14 +90,9 @@
       </StackPanel>
     </StackPanel>
 
-    <DockPanel Grid.Row="2">
-      <TextBlock DockPanel.Dock="Top" Classes="field-label" Text="Description" Margin="0,0,0,4" />
-      <TextBox Text="{Binding Form.Description, Mode=TwoWay}"
-               AcceptsReturn="True"
-               TextWrapping="Wrap"
-               VerticalContentAlignment="Top"
-               ScrollViewer.VerticalScrollBarVisibility="Auto"
-               AutomationProperties.Name="Description" />
-    </DockPanel>
+    <editors:MultiLineTextEditor Grid.Row="2"
+                                 Title="Description"
+                                 Text="{Binding Form.Description, Mode=TwoWay}"
+                                 AutomationProperties.Name="Description" />
   </Grid>
 </UserControl>
